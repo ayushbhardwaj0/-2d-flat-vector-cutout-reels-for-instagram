@@ -1,9 +1,11 @@
 // Mythology kit: flat-vector puppet characters (separate rotating parts) + backgrounds + particles.
 // Design space 540x960. Characters are drawn with origin at their FEET centre (0,0), y going up negative.
 import React from 'react';
+import { RDefs, Mouth, FaceShade, Sparkle, Talk } from './royal';
 
 export const P = {
-  gold: '#F2B630', goldD: '#C9861A', goldL: '#FFE07A', red: '#D2352B', green: '#2E9E5B', pearl: '#FFF6E0',
+  // gold/gems are glossy animated gradients (defined in royal.tsx RDefs, included by <Defs/>)
+  gold: 'url(#rGold)', goldD: '#9A6414', goldL: 'url(#rDome)', red: 'url(#rRuby)', green: 'url(#rEmerald)', pearl: 'url(#rPearl)',
   vSkin: '#5C82D9', vSkinD: '#4565BB', vSkinL: '#86A6EC', vLine: '#22336E', hair: '#1A1630',
   dhoti: '#F4C63A', dhotiD: '#D99D1C', lip: '#9E3E52',
 };
@@ -73,8 +75,8 @@ export const Padma: React.FC<{ s?: number }> = ({ s = 1 }) => (
   </g>
 );
 
-export type VishnuP = { x: number; y: number; s?: number; f: number; blink?: boolean; chakraGlow?: number; armsUp?: number; look?: number; halo?: number };
-export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakraGlow = 0.6, armsUp = 0.6, look = 0, halo = 0 }) => {
+export type VishnuP = { x: number; y: number; s?: number; f: number; blink?: boolean; chakraGlow?: number; armsUp?: number; look?: number; halo?: number; talk?: number };
+export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakraGlow = 0.6, armsUp = 0.6, look = 0, halo = 0, talk = 0 }) => {
   const sk = P.vSkin, ln = P.vLine;
   const sw = Math.sin(f / 24) * 3;
   const br = Math.sin(f / 30) * 1.2;
@@ -128,6 +130,7 @@ export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakr
       <rect x={-11} y={-428} width={22} height={34} fill={P.vSkinD} />
       <g transform={`translate(0,-466) rotate(${sw * 0.4})`}>
         <ellipse rx={34} ry={42} fill={sk} stroke={ln} strokeWidth={1.4} />
+        <FaceShade />
         <ellipse cx={-34} cy={4} rx={6} ry={10} fill={P.vSkinD} />
         <ellipse cx={34} cy={4} rx={6} ry={10} fill={P.vSkinD} />
         <circle cx={-36} cy={18} r={6} fill={P.gold} stroke={P.goldD} strokeWidth={1} />
@@ -146,7 +149,8 @@ export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakr
           </g>
         ))}
         <path d="M0 4 Q-4 16 -1 19 Q2 20 4 18" stroke={P.vSkinD} strokeWidth={1.8} fill="none" strokeLinecap="round" />
-        <path d="M-8 28 Q0 33 8 28 Q0 30 -8 28Z" fill={P.lip} stroke={P.lip} strokeWidth={1.4} strokeLinejoin="round" />
+        <Mouth lip={P.lip} talk={talk} />
+        <Sparkle x={-38} y={14} r={5} phase={1} />
         <path d="M-7 -36 L-4 -16 L4 -16 L7 -36" stroke="#FFF6E0" strokeWidth={2.6} fill="none" />
         <rect x={-1.2} y={-34} width={2.4} height={16} fill={P.red} />
         <g transform="translate(0,-30) scale(1,0.72)">
@@ -166,6 +170,8 @@ export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakr
           <path d="M-10 -150 Q0 -176 10 -150Z" fill={P.gold} stroke={P.goldD} strokeWidth={1.2} />
           <path d="M0 -168 L0 -190" stroke={P.goldD} strokeWidth={3} strokeLinecap="round" />
           <circle cy={-192} r={4} fill={P.goldL} stroke={P.goldD} strokeWidth={1} />
+          <Sparkle x={0} y={-192} r={10} />
+          <Sparkle x={-16} y={-60} r={7} phase={3} />
         </g>
       </g>
     </g>
@@ -173,6 +179,8 @@ export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakr
 };
 
 export const Defs: React.FC = () => (
+  <>
+  <RDefs />
   <defs>
     <radialGradient id="chakraGlow"><stop offset="0" stopColor="#FFF3B0" stopOpacity="1" /><stop offset="0.4" stopColor="#FFC94A" stopOpacity="0.6" /><stop offset="1" stopColor="#FF9A2A" stopOpacity="0" /></radialGradient>
     <radialGradient id="haloGlow"><stop offset="0.55" stopColor="#FFE9A0" stopOpacity="0.55" /><stop offset="1" stopColor="#FFE9A0" stopOpacity="0" /></radialGradient>
@@ -183,6 +191,7 @@ export const Defs: React.FC = () => (
     <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0B1233" /><stop offset="0.6" stopColor="#26386E" /><stop offset="1" stopColor="#4B4B78" /></linearGradient>
     <linearGradient id="skyKailash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1A2A66" /><stop offset="0.55" stopColor="#4E74C2" /><stop offset="1" stopColor="#9DB6E6" /></linearGradient>
   </defs>
+  </>
 );
 
 export const Embers: React.FC<{ f: number; n?: number }> = ({ f, n = 34 }) => (
@@ -325,7 +334,7 @@ export const Palm: React.FC<{ skin: string; line: string }> = ({ skin, line }) =
   </g>
 );
 
-export type ShivP = { x: number; y: number; s?: number; f: number; blink?: boolean; calm?: boolean; thirdEye?: number; look?: number; halo?: number; bless?: number; sit?: boolean };
+export type ShivP = { x: number; y: number; s?: number; f: number; blink?: boolean; calm?: boolean; thirdEye?: number; look?: number; halo?: number; bless?: number; sit?: boolean; talk?: number };
 /** gyan mudra hand resting on the knee (thumb + index ring) */
 export const Mudra: React.FC<{ skin: string; line: string }> = ({ skin, line }) => (
   <g>
@@ -338,7 +347,7 @@ export const Mudra: React.FC<{ skin: string; line: string }> = ({ skin, line }) 
 /** Shiv: light-blue skin, jata with moon + Ganga, tripundra + third eye, neelkanth with snake, rudraksh, trishul with damru, tiger-skin.
  *  sit = padmasana meditation on a rock with tiger-skin, hands in gyan mudra on the knees, trishul planted beside (origin = ground under the rock).
  *  calm = half-closed meditative eyes; thirdEye 0..1 = third eye opens with red-fire glow (anger); bless 0..1 raises the right hand (standing only). */
-export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = false, thirdEye = 0, look = 0, halo = 0, bless = 1, sit = false }) => {
+export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = false, thirdEye = 0, look = 0, halo = 0, bless = 1, sit = false, talk = 0 }) => {
   const sk = PS.skin, ln = PS.line;
   const sw = Math.sin(f / 26) * (sit ? 0.8 : 2.5), br = Math.sin(f / 32) * (sit ? 1.6 : 1.2);
   const ganga = Array.from({ length: 6 }).map((_, i) => ((f * 2 + i * 14) % 84));
@@ -423,6 +432,7 @@ export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = fa
         </g>
         <g transform={`translate(0,-470) rotate(${sw * 0.4})`}>
           <ellipse rx={34} ry={42} fill={sk} stroke={ln} strokeWidth={1.4} />
+          <FaceShade />
           <ellipse cx={-34} cy={4} rx={6} ry={10} fill={PS.skinD} />
           <ellipse cx={34} cy={4} rx={6} ry={10} fill={PS.skinD} />
           <circle cx={-36} cy={18} r={6} fill="none" stroke={P.gold} strokeWidth={2.4} />
@@ -439,7 +449,7 @@ export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = fa
             </g>
           ))}
           <path d="M0 4 Q-4 16 -1 19 Q2 20 4 18" stroke={PS.skinD} strokeWidth={1.8} fill="none" strokeLinecap="round" />
-          <path d={calm ? 'M-8 28 Q0 33 8 28' : 'M-8 28 Q0 32 8 28 Q0 30 -8 28Z'} fill={calm ? 'none' : '#8E4A5A'} stroke="#8E4A5A" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+          <Mouth lip="#8E4A5A" talk={talk} calm={calm} />
           {[-32, -27, -22].map((yy) => <path key={yy} d={`M-18 ${yy} Q0 ${yy - 3} 18 ${yy}`} stroke={PS.ash} strokeWidth={2} fill="none" />)}
           {thirdEye > 0 && <circle cy={-27} r={18 * thirdEye} fill="url(#fireGlow)" opacity={thirdEye} />}
           <g transform={`translate(0,-27) scale(${0.35 + 0.65 * thirdEye},1)`}>

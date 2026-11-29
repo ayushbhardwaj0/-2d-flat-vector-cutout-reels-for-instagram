@@ -26,4 +26,42 @@ wav('shimmer', make(1.2, (t) => [1, 1.5, 2, 3].reduce((v, m, k) => v + Math.sin(
 { let lp = 0; wav('fire', make(4, (t) => { lp += 0.08 * (rnd() - lp); const c = Math.random() < 0.002 ? rnd() * 0.8 : 0; return (lp * 0.6 + c) * Math.min(1, t * 4) * Math.min(1, (4 - t) * 4); })); }
 // pad: tanpura-like drone (Sa-Pa), full video length
 { const notes = [130.81, 196.0, 261.63, 130.81 * 0.5]; wav('pad', make(DUR, (t) => { let v = 0; notes.forEach((f, k) => { v += Math.sin(2 * Math.PI * f * t + Math.sin(t * 0.3 + k)) * 0.12 + Math.sin(2 * Math.PI * f * 2.003 * t) * 0.04; }); const lfo = 0.75 + 0.25 * Math.sin((2 * Math.PI * t) / 6); return v * lfo * Math.min(1, t / 3) * Math.min(1, (DUR - t) / 3) * 0.5; })); }
+
+// ---------- action + weather SFX (all procedural) ----------
+const lpN = (k) => { let v = 0; return () => (v += k * (rnd() - v)); };
+// thunder: sharp crack then long rolling rumble (use with <Lightning/>)
+{ const a = lpN(0.03), b = lpN(0.4); wav('thunder', make(4.5, (t) => { const crack = b() * Math.exp(-t * 18) * 1.6; const roll = a() * 3.2 * Math.min(1, t * 6) * Math.exp(-t * 0.7) * (0.75 + 0.25 * Math.sin(t * 9) * Math.sin(t * 2.3)); return crack + roll; })); }
+// clouds: low distant rumble bed (stormy sky, 6 s, loopable feel)
+{ const a = lpN(0.012); wav('clouds', make(6, (t) => a() * 4 * (0.6 + 0.4 * Math.sin(t * 1.7) * Math.sin(t * 0.6)) * Math.min(1, t) * Math.min(1, (6 - t)))); }
+// rain: soft hiss with drops
+{ const a = lpN(0.5); wav('rain', make(6, (t) => (a() * 0.25 + (Math.random() < 0.004 ? rnd() * 0.5 : 0)) * Math.min(1, t * 2) * Math.min(1, (6 - t) * 2))); }
+// wind: slow swelling filtered noise
+{ const a = lpN(0.02); wav('wind', make(5, (t) => a() * 2.6 * (0.5 + 0.5 * Math.sin(t * 1.3)) * Math.min(1, t) * Math.min(1, 5 - t))); }
+// gada: heavy mace impact (low thump + metallic clank)
+{ let ph = 0; wav('gada', make(1.4, (t) => { ph += (2 * Math.PI * (90 * Math.exp(-t * 8) + 40)) / SR; const thump = Math.sin(ph) * Math.exp(-t * 5) * 1.1; const clank = [1, 2.4, 3.9].reduce((v, m) => v + Math.sin(2 * Math.PI * 320 * m * t) * Math.exp(-t * 9) * 0.16, 0); return thump + clank + rnd() * Math.exp(-t * 60) * 0.5; })); }
+// punch / body hit
+{ let ph = 0; wav('punch', make(0.4, (t) => { ph += (2 * Math.PI * (160 * Math.exp(-t * 20) + 60)) / SR; return Math.sin(ph) * Math.exp(-t * 14) + rnd() * Math.exp(-t * 80) * 0.6; })); }
+// clang: sword clash, bright metal ring
+wav('clang', make(1.6, (t) => [1, 2.76, 4.1, 5.9].reduce((v, m, k) => v + Math.sin(2 * Math.PI * 880 * m * t + k) * Math.exp(-t * (3 + k * 2)) * (0.3 / (k + 1)), 0) + rnd() * Math.exp(-t * 90) * 0.5));
+// swish: weapon swing through air
+{ const a = lpN(0.25); wav('swish', make(0.35, (t) => a() * 2.2 * Math.sin((Math.PI * t) / 0.35) ** 2)); }
+// arrow: bowstring twang then fast whizz (use 'arrowhit' when it lands)
+{ const a = lpN(0.35); wav('arrow', make(0.9, (t) => Math.sin(2 * Math.PI * 140 * t * (1 - t * 0.3)) * Math.exp(-t * 9) * 0.6 + (t > 0.08 ? a() * 1.8 * Math.exp(-(t - 0.08) * 4) * Math.sin(2 * Math.PI * 30 * t) : 0))); }
+{ let ph = 0; wav('arrowhit', make(0.35, (t) => { ph += (2 * Math.PI * (260 * Math.exp(-t * 25) + 90)) / SR; return Math.sin(ph) * Math.exp(-t * 18) * 0.8 + rnd() * Math.exp(-t * 70) * 0.5; })); }
+// shankh: conch blow (divine call, war start)
+wav('shankh', make(2.6, (t) => { const env = Math.min(1, t * 3) * Math.min(1, (2.6 - t) * 2); const vib = 1 + 0.004 * Math.sin(t * 30); return [1, 2, 3, 4, 5].reduce((v, m) => v + Math.sin(2 * Math.PI * 233 * m * vib * t) * (0.32 / m), 0) * env * 0.8 + rnd() * 0.03 * env; }));
+// damru: fast double-headed drum roll (Shiv)
+{ let ph = 0; wav('damru', make(1.6, (t) => { const beat = (t * 14) % 1; ph += (2 * Math.PI * (200 + 120 * Math.exp(-beat * 20))) / SR; return Math.sin(ph) * Math.exp(-beat * 9) * 0.7 * Math.min(1, (1.6 - t) * 3); })); }
+// roar: asur/rakshas growl
+{ const a = lpN(0.06); wav('roar', make(2, (t) => { const env = Math.min(1, t * 4) * Math.exp(-t * 0.9); return (a() * 3 * (0.6 + 0.4 * Math.sin(2 * Math.PI * 38 * t)) + Math.sin(2 * Math.PI * 70 * t) * 0.2) * env; })); }
+// laugh: deep villain "ha-ha-ha" (rakshas / Ravan); 'giggle' is a light happy laugh
+const laugh = (f0, n, gap, dec) => make(n * gap + 0.4, (t) => { const k = Math.floor(t / gap), u = t - k * gap; if (k >= n) return 0; const f = f0 * (1 - k * dec); const env = Math.min(1, u * 40) * Math.exp(-u * 9); const buzz = Math.sign(Math.sin(2 * Math.PI * f * t)) * 0.25 + Math.sin(2 * Math.PI * f * 2 * t) * 0.2; const form = Math.sin(2 * Math.PI * 750 * t) * 0.5 + 0.5; return (buzz * form + rnd() * 0.15) * env * 0.7; });
+wav('laugh', laugh(95, 6, 0.2, 0.05));
+wav('giggle', laugh(240, 5, 0.13, 0.03));
+// flash: bright magic burst (divine power, boon, astra)
+wav('flash', make(1.4, (t) => [1, 1.5, 2, 2.5, 3].reduce((v, m, k) => v + Math.sin(2 * Math.PI * (600 + 1400 * t) * m * t + k) * 0.06, 0) * Math.exp(-t * 2) + rnd() * Math.exp(-t * 12) * 0.3));
+// chakra: spinning whirr (Sudarshan)
+{ const a = lpN(0.2); wav('chakra', make(1.5, (t) => a() * 2 * (0.6 + 0.4 * Math.sin(2 * Math.PI * 18 * t)) * Math.sin((Math.PI * t) / 1.5))); }
+// step: one footstep
+{ const a = lpN(0.3); wav('step', make(0.25, (t) => a() * 2 * Math.exp(-t * 30))); }
 console.log('sfx written, pad =', DUR, 's');

@@ -15,3 +15,13 @@ export const mouthOpen = (who: string, t: number) => {
   if (!w.some(([a, b]) => t >= a && t <= b)) return false;
   return (RMS[Math.floor(t * 30)] ?? 0) > 0.2;
 };
+
+/** lip-sync: mouth opening 0..1 for `who` at absolute second t (0 outside its SPEAK windows).
+ *  Follows the voice loudness frame by frame, lightly smoothed. Pass to a character as talk={mouth('ram', t)}. */
+export const mouth = (who: string, t: number) => {
+  const w = SPEAK[who] || [];
+  if (!w.some(([a, b]) => t >= a && t <= b)) return 0;
+  const i = Math.floor(t * 30);
+  const r = ((RMS[i - 1] ?? 0) + 2 * (RMS[i] ?? 0) + (RMS[i + 1] ?? 0)) / 4;
+  return Math.max(0, Math.min(1, (r - 0.07) / 0.45));
+};

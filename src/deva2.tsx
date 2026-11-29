@@ -2,6 +2,7 @@
 // Origin = feet centre (0,0); y negative upward. Head centre at (0,-466). Shoulders at (+-50,-384).
 import React from 'react';
 import { P, Arm, Shankh, Chakra, Gada, Padma, Trishul, Palm } from './deva';
+import { Mouth, FaceShade, Sparkle, Talk, Kavach } from './royal';
 
 export const Sword: React.FC = () => (
   <g>
@@ -98,9 +99,9 @@ export type Look = {
   back?: React.ReactNode;
   front?: React.ReactNode;
   base?: React.ReactNode;
-  chest?: 'gold' | 'rudraksh' | 'armor' | 'none';
+  chest?: 'gold' | 'rudraksh' | 'armor' | 'kavach' | 'none';
 };
-export const Figure: React.FC<{ x: number; y: number; s?: number; f: number; look: Look }> = ({ x, y, s = 1, f, look: L }) => {
+export const Figure: React.FC<{ x: number; y: number; s?: number; f: number; look: Look; talk?: number }> = ({ x, y, s = 1, f, look: L, talk = 0 }) => {
   const br = Math.sin(f / 30) * 1.2;
   const sw = Math.sin(f / 24) * 2;
   const arm = (a: ArmSpec, i: number) => <Arm key={i} x={a.x} y={a.y ?? -384} a1={a.a1 + sw * 0.4} a2={a.a2} skin={L.skin} line={L.line} item={a.item} />;
@@ -158,7 +159,8 @@ export const Figure: React.FC<{ x: number; y: number; s?: number; f: number; loo
             {!L.stout && <path d="M-30 -350 Q-16 -338 -4 -350 M30 -350 Q16 -338 4 -350" stroke={L.skinD} strokeWidth={1.4} fill="none" />}
             {L.chest === 'armor' && <path d="M-50 -392 Q0 -404 50 -392 L44 -300 Q0 -286 -44 -300Z" fill="#4A4F5A" stroke="#2A2E36" strokeWidth={1.6} />}
             {L.chest === 'armor' && [-24, 0, 24].map((ax) => <circle key={ax} cx={ax} cy={-350} r={5} fill={P.gold} />)}
-            {L.sash && <path d="M-48 -392 Q-10 -330 34 -270 L42 -282 Q2 -340 -36 -398Z" fill={L.sash} stroke="#0002" strokeWidth={1} />}
+            {L.chest === 'kavach' && <Kavach />}
+            {L.sash && L.chest !== 'kavach' && <path d="M-48 -392 Q-10 -330 34 -270 L42 -282 Q2 -340 -36 -398Z" fill={L.sash} stroke="#0002" strokeWidth={1} />}
           </>
         )}
         <rect x={-40} y={-278} width={80} height={12} rx={4} fill={P.gold} stroke={P.goldD} strokeWidth={1} />
@@ -173,23 +175,24 @@ export const Figure: React.FC<{ x: number; y: number; s?: number; f: number; loo
       </g>
       {L.arms.filter((a) => a.front).map(arm)}
       <rect x={-11} y={-430} width={22} height={36} fill={L.skinD} />
-      <g transform={`translate(0,-466) rotate(${sw * 0.3})`}>{L.head}</g>
+      <g transform={`translate(0,-466) rotate(${sw * 0.3})`}><Talk value={talk}>{L.head}</Talk></g>
       {L.front}
     </g>
   );
 };
 
-type FaceP = { skin: string; skinD: string; line: string; hair?: string; eyes?: 'normal' | 'calm' | 'angry' | 'big'; tilak?: 'vaishnav' | 'bindi' | 'red' | 'none' | 'tripundra'; beard?: string; mustache?: string; fangs?: boolean; lip?: string; earring?: boolean; female?: boolean; blink?: boolean; noHairTop?: boolean };
-export const Face: React.FC<FaceP & { children?: React.ReactNode }> = ({ skin, skinD, line, hair = '#1A1630', eyes = 'normal', tilak = 'none', beard, mustache, fangs, lip = '#9E3E52', earring = true, female, blink, noHairTop, children }) => (
+type FaceP = { skin: string; skinD: string; line: string; hair?: string; eyes?: 'normal' | 'calm' | 'angry' | 'big'; tilak?: 'vaishnav' | 'bindi' | 'red' | 'none' | 'tripundra'; beard?: string; mustache?: string; fangs?: boolean; lip?: string; earring?: boolean; female?: boolean; blink?: boolean; noHairTop?: boolean; laugh?: boolean };
+export const Face: React.FC<FaceP & { children?: React.ReactNode }> = ({ skin, skinD, line, hair = '#1A1630', eyes = 'normal', tilak = 'none', beard, mustache, fangs, lip = '#9E3E52', earring = true, female, blink, noHairTop, laugh, children }) => (
   <g>
     <ellipse rx={female ? 32 : 34} ry={female ? 40 : 42} fill={skin} stroke={line} strokeWidth={1.4} />
+    <FaceShade rx={female ? 32 : 34} ry={female ? 40 : 42} />
     <ellipse cx={-33} cy={4} rx={6} ry={10} fill={skinD} /><ellipse cx={33} cy={4} rx={6} ry={10} fill={skinD} />
-    {earring && <><circle cx={-35} cy={18} r={female ? 7 : 6} fill={P.gold} stroke={P.goldD} strokeWidth={1} /><circle cx={35} cy={18} r={female ? 7 : 6} fill={P.gold} stroke={P.goldD} strokeWidth={1} /></>}
+    {earring && <><circle cx={-35} cy={18} r={female ? 7 : 6} fill={P.gold} stroke={P.goldD} strokeWidth={1} /><circle cx={35} cy={18} r={female ? 7 : 6} fill={P.gold} stroke={P.goldD} strokeWidth={1} /><Sparkle x={-37} y={14} r={5} phase={1} /></>}
     {!noHairTop && <path d="M-33 -16 Q-30 -38 0 -40 Q30 -38 33 -16 Q20 -26 0 -26 Q-20 -26 -33 -16Z" fill={hair} />}
     {!noHairTop && <path d="M-33 -14 Q-38 30 -44 60 L-35 62 Q-30 30 -27 -6Z M33 -14 Q38 30 44 60 L35 62 Q30 30 27 -6Z" fill={hair} />}
     <path d={eyes === 'angry' ? 'M-25 -16 L-5 -8 M25 -16 L5 -8' : 'M-24 -10 Q-14 -16 -5 -11 M24 -10 Q14 -16 5 -11'} stroke={beard && !mustache ? beard : hair} strokeWidth={eyes === 'angry' ? 3.4 : 2.4} fill="none" strokeLinecap="round" />
     {[-14, 14].map((ex) => (
-      <g key={ex} transform={`translate(${ex},0) scale(1,${blink ? 0.08 : eyes === 'calm' ? 0.4 : 1})`}>
+      <g key={ex} transform={`translate(${ex},0) scale(1,${blink ? 0.08 : laugh ? 0.3 : eyes === 'calm' ? 0.4 : 1})`}>
         <path d={eyes === 'big' ? 'M-11 0 Q0 -10 11 0 Q0 7 -11 0Z' : 'M-10 0 Q0 -8 10 0 Q0 6 -10 0Z'} fill={eyes === 'angry' ? '#FFE0C8' : '#fff'} />
         <circle cy={0} r={4.3} fill={eyes === 'angry' ? '#B01E14' : '#1A1220'} />
         <circle cx={1.4} cy={-1.6} r={1.2} fill="#fff" />
@@ -200,7 +203,8 @@ export const Face: React.FC<FaceP & { children?: React.ReactNode }> = ({ skin, s
     <path d="M0 4 Q-4 16 -1 19 Q2 20 4 18" stroke={skinD} strokeWidth={1.8} fill="none" strokeLinecap="round" />
     {mustache && <path d="M-14 24 Q-6 20 0 24 Q6 20 14 24 Q10 30 0 26 Q-10 30 -14 24Z" fill={mustache} />}
     {beard && <path d="M-30 14 Q-32 64 0 84 Q32 64 30 14 Q20 40 0 40 Q-20 40 -30 14Z" fill={beard} stroke="#0002" strokeWidth={1} />}
-    {!beard && <path d="M-8 28 Q0 33 8 28 Q0 30 -8 28Z" fill={lip} stroke={lip} strokeWidth={1.4} strokeLinejoin="round" />}
+    {laugh ? <g><path d="M-12 25 Q0 42 12 25 Q0 29 -12 25Z" fill="#3A0C14" stroke={lip} strokeWidth={2} strokeLinejoin="round" /><path d="M-10 26 Q0 29 10 26 L9 29 Q0 31 -9 29Z" fill="#F6F0E6" /></g>
+      : <Mouth lip={beard ? '#5A2A28' : lip} w={beard ? 6 : 8} calm={eyes === 'calm' && !beard} />}
     {fangs && <path d="M-9 30 L-6 40 L-3 30Z M9 30 L6 40 L3 30Z" fill="#fff" stroke="#888" strokeWidth={0.6} />}
     {tilak === 'vaishnav' && <><path d="M-7 -36 L-4 -16 L4 -16 L7 -36" stroke="#FFF6E0" strokeWidth={2.6} fill="none" /><rect x={-1.2} y={-34} width={2.4} height={16} fill={P.red} /></>}
     {tilak === 'bindi' && <><circle cy={-18} r={3.6} fill={P.red} /><path d="M0 -40 L0 -30" stroke={P.red} strokeWidth={2.4} /></>}
@@ -215,6 +219,7 @@ export const Mukut: React.FC<{ y?: number; w?: number; h?: number }> = ({ y = -3
     <rect x={-w} y={-6} width={w * 2} height={8} rx={3} fill={P.goldD} />
     {[-w * 0.55, 0, w * 0.55].map((cx, i) => <circle key={i} cx={cx} cy={-h * (i === 1 ? 0.55 : 0.25)} r={i === 1 ? 4.5 : 3.2} fill={i === 1 ? P.red : P.green} stroke={P.goldD} strokeWidth={0.8} />)}
     {[-24, -12, 0, 12, 24].map((cx) => <circle key={cx} cx={cx} cy={-2} r={2.2} fill={P.pearl} />)}
+    <Sparkle x={0} y={-h} r={8} /><Sparkle x={-w * 0.55} y={-h * 0.3} r={5} phase={3} />
   </g>
 );
 export const DeviCrown: React.FC<{ tall?: number }> = ({ tall = 1 }) => (
@@ -224,6 +229,7 @@ export const DeviCrown: React.FC<{ tall?: number }> = ({ tall = 1 }) => (
     <circle cy={-30 * tall} r={6} fill={P.red} stroke={P.goldD} strokeWidth={1} />
     {[-18, 18].map((cx) => <circle key={cx} cx={cx} cy={-18 * tall} r={3.4} fill={P.green} />)}
     <circle cy={-74 * tall} r={4} fill={P.goldL} stroke={P.goldD} strokeWidth={1} />
+    <Sparkle x={0} y={-74 * tall} r={8} /><Sparkle x={-18} y={-30 * tall} r={5} phase={2} />
     <rect x={-36} y={-6} width={72} height={8} rx={3} fill={P.goldD} />
     {[-24, -12, 0, 12, 24].map((cx) => <circle key={cx} cx={cx} cy={-2} r={2.2} fill={P.pearl} />)}
   </g>

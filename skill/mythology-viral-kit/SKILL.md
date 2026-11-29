@@ -1,6 +1,6 @@
 ---
 name: "mythology-viral-kit"
-description: "Builds a 9:16 Hindi mythology reel (MP4) from the user's voice MP3 + SRT, in the "Royal" 2D flat-vector cut-out style (glossy jewelled gold crowns, softly shaded skin, maroon night palettes, straight natural arms) with code-made deity and king puppets (Vishnu, Shiv, Krishna, Ram, Ganesh, Hanuman, Devis, Brahma, Rishi, Asur, Ravan, kings), gold Hindi titles, captions and devotional SFX. Use when the user sends an MP3 + SRT for a mythology reel."
+description: "Builds a 9:16 Hindi mythology reel (MP4) from the user's voice MP3 + SRT, in the "Royal" 2D flat-vector cut-out style (glossy jewelled gold crowns, softly shaded skin, maroon night palettes, straight natural arms, lip-sync, shining crowns/kundal/kavach, lightning and action sound effects) with code-made deity, rishi, king and asur puppets (Vishnu, Shiv, Krishna, Ram, Ganesh, Hanuman, Devis, Brahma, Rishi, Asur, Ravan, kings), gold Hindi titles, captions and devotional SFX. Use when the user sends an MP3 + SRT for a mythology reel."
 ---
 
 # Mythology Viral Kit (Hindi mythology reels)
@@ -23,6 +23,9 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 
 7. **Arms always straight and natural.** Arms hang straight at the sides or swing as one straight limb; the elbow bends at most ~28° (`RArm` caps it with `MAX_BEND`). Never zig-zag, broken or crooked arms, never hands-on-hips with sharp elbows, never a visible gap at the shoulder or elbow. For the older `<Arm>` rig in deva.tsx/deva2.tsx keep `a2` within +-28 as well. Check arms on every contact sheet.
 8. **Royal look is the default** (see "Royal style"): every crown is the glossy `RoyalMukut`, every scene includes `<RDefs />`, and night/palace/court scenes use `BgRoyalNight`.
+9. **Lip-sync:** whenever a character speaks in the SRT (dialogue, not narration), put that speaker's time windows in `SPEAK` and pass `talk={mouth('<who>', t)}` to that character; the mouth then opens and closes with the voice loudness frame by frame. Narration with no on-screen speaker: mouths stay closed (blink + eye glances only).
+10. **Every action has its sound, at the exact frame:** strike, arrow, laugh, roar, lightning, conch, damru, magic. See "Lip-sync, shine, weather and action". Big hits also get `shake` and a short flash.
+11. **When unsure, ask the user** (in Hindi, one short question) instead of guessing: e.g. which deity form, whether a character speaks or is narrated, which weapon.
 
 ## Procedure
 0. **Environment:** `node -v` (>=18), `ffmpeg -version`, `python3 -c "import numpy, PIL"` (else `pip install numpy pillow --break-system-packages`), a browser for Remotion: `ls /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell` or `which chromium google-chrome`; else `npx remotion browser ensure`. If no browser can run, tell the user (Hindi) that video cannot be rendered here and stop. Use `--concurrency` = min(`nproc`, 2).
@@ -65,9 +68,34 @@ The user's chosen look: semi-shaded flat vector, no thick outlines, glossy "oil-
 - **Crowns:** `<RoyalMukut y w h />` - gold dome with pointed finial, radial-gradient shine and a white gloss streak, ruby + emerald cabochons with a white specular dot, pearl edges, pearl/ruby band. Use it on every crowned character, also deities: `<Face ...><RoyalMukut y={-30} w={34} h={44} /></Face>` instead of `Mukut`. Small parts: `<Gem r c="ruby|emerald" />`, `<Pearl />`.
 - **Kings / Ravan / asur-rajas:** `<RoyalKing x y s f blink angry beard dhoti="crimson|purple" sash heads armL armR itemL itemR look />` - brown shaded skin, curled mustache, white tilak lines + red dot, gold hoops, pearl strands with emerald pendant, diagonal sash, jewelled belt, pleated dhoti. `heads={10}` = Ravan (side heads behind). Origin = feet; full shot `s` 0.95 feet y~900; close-up `s` ~1.05 feet y~1000. Two kings: `s` ~0.75 at x~170 and x~370.
 - **Arms:** `armL`/`armR` = `[a1, a2]` (a1 shoulder: 0 = straight down, + = toward screen-left; a2 elbow, capped at +-28). Defaults hang straight: `armL [7,-4]`, `armR [-7,4]`. Raise a weapon by animating only a1, keeping the arm straight: e.g. `armL={[7 + 143*up, -4 + 14*up]} itemL={<g transform="rotate(180)"><RSword /></g>}`. Items: `RSword`.
+- **Rishi (royal):** `<RoyalRishi x y s f blink look talk laugh angry sit robe pothi bless />` - white top-knot with rudraksh band, long striped white beard, tripundra + red dot, gold hoops, rudraksh mala, janeu, saffron dhoti. `sit` (default) = seated on a cushion holding a palm-leaf `Pothi` (full shot `s` ~1.25, `y` ~800); `sit={false}` = standing (`s` ~1.0, `y` ~830); `bless` 0..1 raises the blessing hand. Use it for every rishi/muni/guru (Vishwamitra, Vashishtha, Narad without veena, Durvasa with `angry`).
 - **Background:** `<BgRoyalNight f fire? />` - maroon-to-plum sky, twinkling stars, peach moon with soft rings, palace silhouettes with lit windows, optional fire bowls, floating ember bokeh. Prefer it over `BgYagya`/`BgNight` unless the SRT needs Kailash, day or a specific place.
 - **Palette:** gold `#F0C252` (hi `#FFF4C2`, dark `#9A6414`), ruby `#D3162A`, emerald `#1E9A52`, pearl `#FFF8EA`, skin `#8C5A3A`, crimson `#A8223C`, purple `#5E2A8C`, sky `#1C0610`->`#40122A`. New props and characters use these gradients (`url(#rGold)`, `url(#rDome)`, `url(#rSkin)`, ...), not flat fills.
 - Example scenes: `src/scenes.royal-sample.tsx` (king entry + ten-headed Ravan raising a sword).
+
+## Lip-sync, shine, weather and action (all built in)
+- **Lip-sync:** `mouth(who, t)` (kit.tsx) returns 0..1 from the voice RMS inside `SPEAK[who]` windows. Every character takes `talk`: `<Vishnu talk>`, `<Shiv talk>`, `<Figure look talk>`, `<RoyalKing talk>` (main head only), `<RoyalRishi talk>`. The `Mouth` component draws closed lips at 0 and an open mouth with teeth, dark inside and tongue as it opens, alternating wide/round shapes. Bearded faces show the mouth over the beard.
+- **Laugh:** `laugh` prop on `RoyalRishi`, `<Face laugh>` in deva2 looks (closed happy eyes + open grin). For Ravan/asur villain laughter use `talk={laughPulse}` pulses (see `scenes.action-demo.tsx`) with SFX `laugh`; light happy laugh = `giggle`.
+- **Shine:** all gold (`P.gold` = `url(#rGold)`) is a glossy gradient with a bright band that sweeps down every 4 s on crowns, kundal, armlets, belts, weapons. Gems are glossy rubies/emeralds, pearls are shaded. `Sparkle` twinkles on crown tips, kundal and armour automatically; add `<Sparkle x y r phase />` on any weapon tip or ornament. `FaceShade` gives every face soft roundness and cheek warmth.
+- **Kavach:** `look.chest = 'kavach'` gives a deva2 Figure a gold sun-medallion chest armour with shoulder guards (warriors: Ram in war, Karna, Arjun, Indra...). `chest: 'armor'` = dark iron armour (asur).
+- **Weather:** `<StormClouds f />` drifting dark clouds; `<Lightning f at={[localFrames]} x flash />` bolt + sky flash (pair every strike with `thunder`); `<g transform={shake(f, [hitFrames], amp)}>` shakes the scene on impacts/thunder. Rain/wind are sound beds (`rain`, `wind`, `clouds`).
+- **Action SFX (`SFX` entries `[name, second, volume]`), place each exactly on its frame:**
+  | action | sound |
+  |---|---|
+  | lightning / thunder / storm sky | `thunder` (0.6-0.8), `clouds` bed (0.4), `rain`, `wind` |
+  | gada / mace hit | `swish` on the swing, `gada` on impact (+ `shake`, flash) |
+  | sword clash | `swish` + `clang` |
+  | punch / fall / body hit | `punch` |
+  | arrow shot / arrow lands | `arrow` / `arrowhit` |
+  | Sudarshan chakra spinning | `chakra` |
+  | divine power, astra, boon, glow | `flash`, `shimmer` |
+  | deity entry, blessing | `bell`, `shankh` (war start, Vishnu/Krishna) |
+  | Shiv / tandav | `damru` |
+  | asur / rakshas anger | `roar`; villain laugh `laugh`; happy laugh `giggle` |
+  | anger, curse, big reveal | `boom` |
+  | yagya | `fire` |
+  | footsteps | `step` |
+- **Demos:** `src/scenes.action-demo.tsx` (storm + Ravan laugh, Rishi lip-sync, gada strike, arrow) and `src/scenes.character-sheet.tsx` (all characters, one per second).
 
 ## Characters
 - **Shiv (ready):** `<Shiv x y s f blink calm thirdEye look halo bless sit />` - light-blue skin, jatajoot with crescent moon and flowing Ganga, tripundra + third eye, neelkanth with a green snake, rudraksh malas, tiger-skin.
@@ -80,7 +108,7 @@ The user's chosen look: semi-shaded flat vector, no thick outlines, glossy "oil-
 - Items: `Shankh`, `Chakra`, `Gada`, `Padma`, `Trishul` (with damru), `Palm` (blessing hand), `Mudra` (gyan mudra hand), `Om` (floating glowing ॐ); in deva2.tsx: `Sword`, `Parshu`, `Pasha`, `Modak`, `Book`, `Kamandal`, `JapMala`, `Bow`, `Arrow`, `Flute`, `Coins`, `Shield`, `Veena`, plus `Face`, `Mukut`, `DeviCrown`, `PeacockFeather`. Props: `Flame`, `Toran`, `Diya`, `GlowRing`. Particles: `Embers`, `Snow`, `Stars`, `GodRays`. Draw any new prop as simple flat SVG shapes in the same palette (`P`).
 
 ## Known gaps
-Royal: `RoyalKing` (1 or 10 heads), `RoyalMukut`, `RSword`, `BgRoyalNight`. Ready: Vishnu, Shiv (standing + seated), Krishna, Ram, Ganesh, Hanuman, Parvati, Durga, Lakshmi, Saraswati, Brahma, Rishi, Asur (all standing). Other deities, animals (lion, Nandi, Garuda) and poses (sitting, fighting, flying) are built on demand in the same style before use. No walking cycle (use rise, slide and float). No lip-sync beyond `mouthOpen`.
+Royal: `RoyalKing` (1 or 10 heads), `RoyalRishi`, `RoyalMukut`, `RSword`, `Kavach`, `BgRoyalNight`, `Lightning`, `StormClouds`. Lip-sync is loudness-based (mouth follows the voice, not exact phonemes). No walk cycle: characters slide in (as in the reference style). Ready: Vishnu, Shiv (standing + seated), Krishna, Ram, Ganesh, Hanuman, Parvati, Durga, Lakshmi, Saraswati, Brahma, Rishi, Asur (all standing). Other deities, animals (lion, Nandi, Garuda) and poses (sitting, fighting, flying) are built on demand in the same style before use. No walking cycle (use rise, slide and float). No lip-sync beyond `mouthOpen`.
 
 ## Embedded project files
 Do not edit these here; step 1 writes them to disk.
@@ -137,6 +165,44 @@ wav('shimmer', make(1.2, (t) => [1, 1.5, 2, 3].reduce((v, m, k) => v + Math.sin(
 { let lp = 0; wav('fire', make(4, (t) => { lp += 0.08 * (rnd() - lp); const c = Math.random() < 0.002 ? rnd() * 0.8 : 0; return (lp * 0.6 + c) * Math.min(1, t * 4) * Math.min(1, (4 - t) * 4); })); }
 // pad: tanpura-like drone (Sa-Pa), full video length
 { const notes = [130.81, 196.0, 261.63, 130.81 * 0.5]; wav('pad', make(DUR, (t) => { let v = 0; notes.forEach((f, k) => { v += Math.sin(2 * Math.PI * f * t + Math.sin(t * 0.3 + k)) * 0.12 + Math.sin(2 * Math.PI * f * 2.003 * t) * 0.04; }); const lfo = 0.75 + 0.25 * Math.sin((2 * Math.PI * t) / 6); return v * lfo * Math.min(1, t / 3) * Math.min(1, (DUR - t) / 3) * 0.5; })); }
+
+// ---------- action + weather SFX (all procedural) ----------
+const lpN = (k) => { let v = 0; return () => (v += k * (rnd() - v)); };
+// thunder: sharp crack then long rolling rumble (use with <Lightning/>)
+{ const a = lpN(0.03), b = lpN(0.4); wav('thunder', make(4.5, (t) => { const crack = b() * Math.exp(-t * 18) * 1.6; const roll = a() * 3.2 * Math.min(1, t * 6) * Math.exp(-t * 0.7) * (0.75 + 0.25 * Math.sin(t * 9) * Math.sin(t * 2.3)); return crack + roll; })); }
+// clouds: low distant rumble bed (stormy sky, 6 s, loopable feel)
+{ const a = lpN(0.012); wav('clouds', make(6, (t) => a() * 4 * (0.6 + 0.4 * Math.sin(t * 1.7) * Math.sin(t * 0.6)) * Math.min(1, t) * Math.min(1, (6 - t)))); }
+// rain: soft hiss with drops
+{ const a = lpN(0.5); wav('rain', make(6, (t) => (a() * 0.25 + (Math.random() < 0.004 ? rnd() * 0.5 : 0)) * Math.min(1, t * 2) * Math.min(1, (6 - t) * 2))); }
+// wind: slow swelling filtered noise
+{ const a = lpN(0.02); wav('wind', make(5, (t) => a() * 2.6 * (0.5 + 0.5 * Math.sin(t * 1.3)) * Math.min(1, t) * Math.min(1, 5 - t))); }
+// gada: heavy mace impact (low thump + metallic clank)
+{ let ph = 0; wav('gada', make(1.4, (t) => { ph += (2 * Math.PI * (90 * Math.exp(-t * 8) + 40)) / SR; const thump = Math.sin(ph) * Math.exp(-t * 5) * 1.1; const clank = [1, 2.4, 3.9].reduce((v, m) => v + Math.sin(2 * Math.PI * 320 * m * t) * Math.exp(-t * 9) * 0.16, 0); return thump + clank + rnd() * Math.exp(-t * 60) * 0.5; })); }
+// punch / body hit
+{ let ph = 0; wav('punch', make(0.4, (t) => { ph += (2 * Math.PI * (160 * Math.exp(-t * 20) + 60)) / SR; return Math.sin(ph) * Math.exp(-t * 14) + rnd() * Math.exp(-t * 80) * 0.6; })); }
+// clang: sword clash, bright metal ring
+wav('clang', make(1.6, (t) => [1, 2.76, 4.1, 5.9].reduce((v, m, k) => v + Math.sin(2 * Math.PI * 880 * m * t + k) * Math.exp(-t * (3 + k * 2)) * (0.3 / (k + 1)), 0) + rnd() * Math.exp(-t * 90) * 0.5));
+// swish: weapon swing through air
+{ const a = lpN(0.25); wav('swish', make(0.35, (t) => a() * 2.2 * Math.sin((Math.PI * t) / 0.35) ** 2)); }
+// arrow: bowstring twang then fast whizz (use 'arrowhit' when it lands)
+{ const a = lpN(0.35); wav('arrow', make(0.9, (t) => Math.sin(2 * Math.PI * 140 * t * (1 - t * 0.3)) * Math.exp(-t * 9) * 0.6 + (t > 0.08 ? a() * 1.8 * Math.exp(-(t - 0.08) * 4) * Math.sin(2 * Math.PI * 30 * t) : 0))); }
+{ let ph = 0; wav('arrowhit', make(0.35, (t) => { ph += (2 * Math.PI * (260 * Math.exp(-t * 25) + 90)) / SR; return Math.sin(ph) * Math.exp(-t * 18) * 0.8 + rnd() * Math.exp(-t * 70) * 0.5; })); }
+// shankh: conch blow (divine call, war start)
+wav('shankh', make(2.6, (t) => { const env = Math.min(1, t * 3) * Math.min(1, (2.6 - t) * 2); const vib = 1 + 0.004 * Math.sin(t * 30); return [1, 2, 3, 4, 5].reduce((v, m) => v + Math.sin(2 * Math.PI * 233 * m * vib * t) * (0.32 / m), 0) * env * 0.8 + rnd() * 0.03 * env; }));
+// damru: fast double-headed drum roll (Shiv)
+{ let ph = 0; wav('damru', make(1.6, (t) => { const beat = (t * 14) % 1; ph += (2 * Math.PI * (200 + 120 * Math.exp(-beat * 20))) / SR; return Math.sin(ph) * Math.exp(-beat * 9) * 0.7 * Math.min(1, (1.6 - t) * 3); })); }
+// roar: asur/rakshas growl
+{ const a = lpN(0.06); wav('roar', make(2, (t) => { const env = Math.min(1, t * 4) * Math.exp(-t * 0.9); return (a() * 3 * (0.6 + 0.4 * Math.sin(2 * Math.PI * 38 * t)) + Math.sin(2 * Math.PI * 70 * t) * 0.2) * env; })); }
+// laugh: deep villain "ha-ha-ha" (rakshas / Ravan); 'giggle' is a light happy laugh
+const laugh = (f0, n, gap, dec) => make(n * gap + 0.4, (t) => { const k = Math.floor(t / gap), u = t - k * gap; if (k >= n) return 0; const f = f0 * (1 - k * dec); const env = Math.min(1, u * 40) * Math.exp(-u * 9); const buzz = Math.sign(Math.sin(2 * Math.PI * f * t)) * 0.25 + Math.sin(2 * Math.PI * f * 2 * t) * 0.2; const form = Math.sin(2 * Math.PI * 750 * t) * 0.5 + 0.5; return (buzz * form + rnd() * 0.15) * env * 0.7; });
+wav('laugh', laugh(95, 6, 0.2, 0.05));
+wav('giggle', laugh(240, 5, 0.13, 0.03));
+// flash: bright magic burst (divine power, boon, astra)
+wav('flash', make(1.4, (t) => [1, 1.5, 2, 2.5, 3].reduce((v, m, k) => v + Math.sin(2 * Math.PI * (600 + 1400 * t) * m * t + k) * 0.06, 0) * Math.exp(-t * 2) + rnd() * Math.exp(-t * 12) * 0.3));
+// chakra: spinning whirr (Sudarshan)
+{ const a = lpN(0.2); wav('chakra', make(1.5, (t) => a() * 2 * (0.6 + 0.4 * Math.sin(2 * Math.PI * 18 * t)) * Math.sin((Math.PI * t) / 1.5))); }
+// step: one footstep
+{ const a = lpN(0.3); wav('step', make(0.25, (t) => a() * 2 * Math.exp(-t * 30))); }
 console.log('sfx written, pad =', DUR, 's');
 ```
 
@@ -246,6 +312,16 @@ export const mouthOpen = (who: string, t: number) => {
   const w = SPEAK[who] || [];
   if (!w.some(([a, b]) => t >= a && t <= b)) return false;
   return (RMS[Math.floor(t * 30)] ?? 0) > 0.2;
+};
+
+/** lip-sync: mouth opening 0..1 for `who` at absolute second t (0 outside its SPEAK windows).
+ *  Follows the voice loudness frame by frame, lightly smoothed. Pass to a character as talk={mouth('ram', t)}. */
+export const mouth = (who: string, t: number) => {
+  const w = SPEAK[who] || [];
+  if (!w.some(([a, b]) => t >= a && t <= b)) return 0;
+  const i = Math.floor(t * 30);
+  const r = ((RMS[i - 1] ?? 0) + 2 * (RMS[i] ?? 0) + (RMS[i + 1] ?? 0)) / 4;
+  return Math.max(0, Math.min(1, (r - 0.07) / 0.45));
 };
 ```
 
@@ -358,9 +434,11 @@ export const Overlay: React.FC = () => {
 // Mythology kit: flat-vector puppet characters (separate rotating parts) + backgrounds + particles.
 // Design space 540x960. Characters are drawn with origin at their FEET centre (0,0), y going up negative.
 import React from 'react';
+import { RDefs, Mouth, FaceShade, Sparkle, Talk } from './royal';
 
 export const P = {
-  gold: '#F2B630', goldD: '#C9861A', goldL: '#FFE07A', red: '#D2352B', green: '#2E9E5B', pearl: '#FFF6E0',
+  // gold/gems are glossy animated gradients (defined in royal.tsx RDefs, included by <Defs/>)
+  gold: 'url(#rGold)', goldD: '#9A6414', goldL: 'url(#rDome)', red: 'url(#rRuby)', green: 'url(#rEmerald)', pearl: 'url(#rPearl)',
   vSkin: '#5C82D9', vSkinD: '#4565BB', vSkinL: '#86A6EC', vLine: '#22336E', hair: '#1A1630',
   dhoti: '#F4C63A', dhotiD: '#D99D1C', lip: '#9E3E52',
 };
@@ -430,8 +508,8 @@ export const Padma: React.FC<{ s?: number }> = ({ s = 1 }) => (
   </g>
 );
 
-export type VishnuP = { x: number; y: number; s?: number; f: number; blink?: boolean; chakraGlow?: number; armsUp?: number; look?: number; halo?: number };
-export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakraGlow = 0.6, armsUp = 0.6, look = 0, halo = 0 }) => {
+export type VishnuP = { x: number; y: number; s?: number; f: number; blink?: boolean; chakraGlow?: number; armsUp?: number; look?: number; halo?: number; talk?: number };
+export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakraGlow = 0.6, armsUp = 0.6, look = 0, halo = 0, talk = 0 }) => {
   const sk = P.vSkin, ln = P.vLine;
   const sw = Math.sin(f / 24) * 3;
   const br = Math.sin(f / 30) * 1.2;
@@ -485,6 +563,7 @@ export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakr
       <rect x={-11} y={-428} width={22} height={34} fill={P.vSkinD} />
       <g transform={`translate(0,-466) rotate(${sw * 0.4})`}>
         <ellipse rx={34} ry={42} fill={sk} stroke={ln} strokeWidth={1.4} />
+        <FaceShade />
         <ellipse cx={-34} cy={4} rx={6} ry={10} fill={P.vSkinD} />
         <ellipse cx={34} cy={4} rx={6} ry={10} fill={P.vSkinD} />
         <circle cx={-36} cy={18} r={6} fill={P.gold} stroke={P.goldD} strokeWidth={1} />
@@ -503,7 +582,8 @@ export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakr
           </g>
         ))}
         <path d="M0 4 Q-4 16 -1 19 Q2 20 4 18" stroke={P.vSkinD} strokeWidth={1.8} fill="none" strokeLinecap="round" />
-        <path d="M-8 28 Q0 33 8 28 Q0 30 -8 28Z" fill={P.lip} stroke={P.lip} strokeWidth={1.4} strokeLinejoin="round" />
+        <Mouth lip={P.lip} talk={talk} />
+        <Sparkle x={-38} y={14} r={5} phase={1} />
         <path d="M-7 -36 L-4 -16 L4 -16 L7 -36" stroke="#FFF6E0" strokeWidth={2.6} fill="none" />
         <rect x={-1.2} y={-34} width={2.4} height={16} fill={P.red} />
         <g transform="translate(0,-30) scale(1,0.72)">
@@ -523,6 +603,8 @@ export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakr
           <path d="M-10 -150 Q0 -176 10 -150Z" fill={P.gold} stroke={P.goldD} strokeWidth={1.2} />
           <path d="M0 -168 L0 -190" stroke={P.goldD} strokeWidth={3} strokeLinecap="round" />
           <circle cy={-192} r={4} fill={P.goldL} stroke={P.goldD} strokeWidth={1} />
+          <Sparkle x={0} y={-192} r={10} />
+          <Sparkle x={-16} y={-60} r={7} phase={3} />
         </g>
       </g>
     </g>
@@ -530,6 +612,8 @@ export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakr
 };
 
 export const Defs: React.FC = () => (
+  <>
+  <RDefs />
   <defs>
     <radialGradient id="chakraGlow"><stop offset="0" stopColor="#FFF3B0" stopOpacity="1" /><stop offset="0.4" stopColor="#FFC94A" stopOpacity="0.6" /><stop offset="1" stopColor="#FF9A2A" stopOpacity="0" /></radialGradient>
     <radialGradient id="haloGlow"><stop offset="0.55" stopColor="#FFE9A0" stopOpacity="0.55" /><stop offset="1" stopColor="#FFE9A0" stopOpacity="0" /></radialGradient>
@@ -540,6 +624,7 @@ export const Defs: React.FC = () => (
     <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0B1233" /><stop offset="0.6" stopColor="#26386E" /><stop offset="1" stopColor="#4B4B78" /></linearGradient>
     <linearGradient id="skyKailash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1A2A66" /><stop offset="0.55" stopColor="#4E74C2" /><stop offset="1" stopColor="#9DB6E6" /></linearGradient>
   </defs>
+  </>
 );
 
 export const Embers: React.FC<{ f: number; n?: number }> = ({ f, n = 34 }) => (
@@ -682,7 +767,7 @@ export const Palm: React.FC<{ skin: string; line: string }> = ({ skin, line }) =
   </g>
 );
 
-export type ShivP = { x: number; y: number; s?: number; f: number; blink?: boolean; calm?: boolean; thirdEye?: number; look?: number; halo?: number; bless?: number; sit?: boolean };
+export type ShivP = { x: number; y: number; s?: number; f: number; blink?: boolean; calm?: boolean; thirdEye?: number; look?: number; halo?: number; bless?: number; sit?: boolean; talk?: number };
 /** gyan mudra hand resting on the knee (thumb + index ring) */
 export const Mudra: React.FC<{ skin: string; line: string }> = ({ skin, line }) => (
   <g>
@@ -695,7 +780,7 @@ export const Mudra: React.FC<{ skin: string; line: string }> = ({ skin, line }) 
 /** Shiv: light-blue skin, jata with moon + Ganga, tripundra + third eye, neelkanth with snake, rudraksh, trishul with damru, tiger-skin.
  *  sit = padmasana meditation on a rock with tiger-skin, hands in gyan mudra on the knees, trishul planted beside (origin = ground under the rock).
  *  calm = half-closed meditative eyes; thirdEye 0..1 = third eye opens with red-fire glow (anger); bless 0..1 raises the right hand (standing only). */
-export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = false, thirdEye = 0, look = 0, halo = 0, bless = 1, sit = false }) => {
+export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = false, thirdEye = 0, look = 0, halo = 0, bless = 1, sit = false, talk = 0 }) => {
   const sk = PS.skin, ln = PS.line;
   const sw = Math.sin(f / 26) * (sit ? 0.8 : 2.5), br = Math.sin(f / 32) * (sit ? 1.6 : 1.2);
   const ganga = Array.from({ length: 6 }).map((_, i) => ((f * 2 + i * 14) % 84));
@@ -780,6 +865,7 @@ export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = fa
         </g>
         <g transform={`translate(0,-470) rotate(${sw * 0.4})`}>
           <ellipse rx={34} ry={42} fill={sk} stroke={ln} strokeWidth={1.4} />
+          <FaceShade />
           <ellipse cx={-34} cy={4} rx={6} ry={10} fill={PS.skinD} />
           <ellipse cx={34} cy={4} rx={6} ry={10} fill={PS.skinD} />
           <circle cx={-36} cy={18} r={6} fill="none" stroke={P.gold} strokeWidth={2.4} />
@@ -796,7 +882,7 @@ export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = fa
             </g>
           ))}
           <path d="M0 4 Q-4 16 -1 19 Q2 20 4 18" stroke={PS.skinD} strokeWidth={1.8} fill="none" strokeLinecap="round" />
-          <path d={calm ? 'M-8 28 Q0 33 8 28' : 'M-8 28 Q0 32 8 28 Q0 30 -8 28Z'} fill={calm ? 'none' : '#8E4A5A'} stroke="#8E4A5A" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+          <Mouth lip="#8E4A5A" talk={talk} calm={calm} />
           {[-32, -27, -22].map((yy) => <path key={yy} d={`M-18 ${yy} Q0 ${yy - 3} 18 ${yy}`} stroke={PS.ash} strokeWidth={2} fill="none" />)}
           {thirdEye > 0 && <circle cy={-27} r={18 * thirdEye} fill="url(#fireGlow)" opacity={thirdEye} />}
           <g transform={`translate(0,-27) scale(${0.35 + 0.65 * thirdEye},1)`}>
@@ -832,6 +918,7 @@ export const Om: React.FC<{ x: number; y: number; f: number; k?: number; size?: 
 // Origin = feet centre (0,0); y negative upward. Head centre at (0,-466). Shoulders at (+-50,-384).
 import React from 'react';
 import { P, Arm, Shankh, Chakra, Gada, Padma, Trishul, Palm } from './deva';
+import { Mouth, FaceShade, Sparkle, Talk, Kavach } from './royal';
 
 export const Sword: React.FC = () => (
   <g>
@@ -928,9 +1015,9 @@ export type Look = {
   back?: React.ReactNode;
   front?: React.ReactNode;
   base?: React.ReactNode;
-  chest?: 'gold' | 'rudraksh' | 'armor' | 'none';
+  chest?: 'gold' | 'rudraksh' | 'armor' | 'kavach' | 'none';
 };
-export const Figure: React.FC<{ x: number; y: number; s?: number; f: number; look: Look }> = ({ x, y, s = 1, f, look: L }) => {
+export const Figure: React.FC<{ x: number; y: number; s?: number; f: number; look: Look; talk?: number }> = ({ x, y, s = 1, f, look: L, talk = 0 }) => {
   const br = Math.sin(f / 30) * 1.2;
   const sw = Math.sin(f / 24) * 2;
   const arm = (a: ArmSpec, i: number) => <Arm key={i} x={a.x} y={a.y ?? -384} a1={a.a1 + sw * 0.4} a2={a.a2} skin={L.skin} line={L.line} item={a.item} />;
@@ -988,7 +1075,8 @@ export const Figure: React.FC<{ x: number; y: number; s?: number; f: number; loo
             {!L.stout && <path d="M-30 -350 Q-16 -338 -4 -350 M30 -350 Q16 -338 4 -350" stroke={L.skinD} strokeWidth={1.4} fill="none" />}
             {L.chest === 'armor' && <path d="M-50 -392 Q0 -404 50 -392 L44 -300 Q0 -286 -44 -300Z" fill="#4A4F5A" stroke="#2A2E36" strokeWidth={1.6} />}
             {L.chest === 'armor' && [-24, 0, 24].map((ax) => <circle key={ax} cx={ax} cy={-350} r={5} fill={P.gold} />)}
-            {L.sash && <path d="M-48 -392 Q-10 -330 34 -270 L42 -282 Q2 -340 -36 -398Z" fill={L.sash} stroke="#0002" strokeWidth={1} />}
+            {L.chest === 'kavach' && <Kavach />}
+            {L.sash && L.chest !== 'kavach' && <path d="M-48 -392 Q-10 -330 34 -270 L42 -282 Q2 -340 -36 -398Z" fill={L.sash} stroke="#0002" strokeWidth={1} />}
           </>
         )}
         <rect x={-40} y={-278} width={80} height={12} rx={4} fill={P.gold} stroke={P.goldD} strokeWidth={1} />
@@ -1003,23 +1091,24 @@ export const Figure: React.FC<{ x: number; y: number; s?: number; f: number; loo
       </g>
       {L.arms.filter((a) => a.front).map(arm)}
       <rect x={-11} y={-430} width={22} height={36} fill={L.skinD} />
-      <g transform={`translate(0,-466) rotate(${sw * 0.3})`}>{L.head}</g>
+      <g transform={`translate(0,-466) rotate(${sw * 0.3})`}><Talk value={talk}>{L.head}</Talk></g>
       {L.front}
     </g>
   );
 };
 
-type FaceP = { skin: string; skinD: string; line: string; hair?: string; eyes?: 'normal' | 'calm' | 'angry' | 'big'; tilak?: 'vaishnav' | 'bindi' | 'red' | 'none' | 'tripundra'; beard?: string; mustache?: string; fangs?: boolean; lip?: string; earring?: boolean; female?: boolean; blink?: boolean; noHairTop?: boolean };
-export const Face: React.FC<FaceP & { children?: React.ReactNode }> = ({ skin, skinD, line, hair = '#1A1630', eyes = 'normal', tilak = 'none', beard, mustache, fangs, lip = '#9E3E52', earring = true, female, blink, noHairTop, children }) => (
+type FaceP = { skin: string; skinD: string; line: string; hair?: string; eyes?: 'normal' | 'calm' | 'angry' | 'big'; tilak?: 'vaishnav' | 'bindi' | 'red' | 'none' | 'tripundra'; beard?: string; mustache?: string; fangs?: boolean; lip?: string; earring?: boolean; female?: boolean; blink?: boolean; noHairTop?: boolean; laugh?: boolean };
+export const Face: React.FC<FaceP & { children?: React.ReactNode }> = ({ skin, skinD, line, hair = '#1A1630', eyes = 'normal', tilak = 'none', beard, mustache, fangs, lip = '#9E3E52', earring = true, female, blink, noHairTop, laugh, children }) => (
   <g>
     <ellipse rx={female ? 32 : 34} ry={female ? 40 : 42} fill={skin} stroke={line} strokeWidth={1.4} />
+    <FaceShade rx={female ? 32 : 34} ry={female ? 40 : 42} />
     <ellipse cx={-33} cy={4} rx={6} ry={10} fill={skinD} /><ellipse cx={33} cy={4} rx={6} ry={10} fill={skinD} />
-    {earring && <><circle cx={-35} cy={18} r={female ? 7 : 6} fill={P.gold} stroke={P.goldD} strokeWidth={1} /><circle cx={35} cy={18} r={female ? 7 : 6} fill={P.gold} stroke={P.goldD} strokeWidth={1} /></>}
+    {earring && <><circle cx={-35} cy={18} r={female ? 7 : 6} fill={P.gold} stroke={P.goldD} strokeWidth={1} /><circle cx={35} cy={18} r={female ? 7 : 6} fill={P.gold} stroke={P.goldD} strokeWidth={1} /><Sparkle x={-37} y={14} r={5} phase={1} /></>}
     {!noHairTop && <path d="M-33 -16 Q-30 -38 0 -40 Q30 -38 33 -16 Q20 -26 0 -26 Q-20 -26 -33 -16Z" fill={hair} />}
     {!noHairTop && <path d="M-33 -14 Q-38 30 -44 60 L-35 62 Q-30 30 -27 -6Z M33 -14 Q38 30 44 60 L35 62 Q30 30 27 -6Z" fill={hair} />}
     <path d={eyes === 'angry' ? 'M-25 -16 L-5 -8 M25 -16 L5 -8' : 'M-24 -10 Q-14 -16 -5 -11 M24 -10 Q14 -16 5 -11'} stroke={beard && !mustache ? beard : hair} strokeWidth={eyes === 'angry' ? 3.4 : 2.4} fill="none" strokeLinecap="round" />
     {[-14, 14].map((ex) => (
-      <g key={ex} transform={`translate(${ex},0) scale(1,${blink ? 0.08 : eyes === 'calm' ? 0.4 : 1})`}>
+      <g key={ex} transform={`translate(${ex},0) scale(1,${blink ? 0.08 : laugh ? 0.3 : eyes === 'calm' ? 0.4 : 1})`}>
         <path d={eyes === 'big' ? 'M-11 0 Q0 -10 11 0 Q0 7 -11 0Z' : 'M-10 0 Q0 -8 10 0 Q0 6 -10 0Z'} fill={eyes === 'angry' ? '#FFE0C8' : '#fff'} />
         <circle cy={0} r={4.3} fill={eyes === 'angry' ? '#B01E14' : '#1A1220'} />
         <circle cx={1.4} cy={-1.6} r={1.2} fill="#fff" />
@@ -1030,7 +1119,8 @@ export const Face: React.FC<FaceP & { children?: React.ReactNode }> = ({ skin, s
     <path d="M0 4 Q-4 16 -1 19 Q2 20 4 18" stroke={skinD} strokeWidth={1.8} fill="none" strokeLinecap="round" />
     {mustache && <path d="M-14 24 Q-6 20 0 24 Q6 20 14 24 Q10 30 0 26 Q-10 30 -14 24Z" fill={mustache} />}
     {beard && <path d="M-30 14 Q-32 64 0 84 Q32 64 30 14 Q20 40 0 40 Q-20 40 -30 14Z" fill={beard} stroke="#0002" strokeWidth={1} />}
-    {!beard && <path d="M-8 28 Q0 33 8 28 Q0 30 -8 28Z" fill={lip} stroke={lip} strokeWidth={1.4} strokeLinejoin="round" />}
+    {laugh ? <g><path d="M-12 25 Q0 42 12 25 Q0 29 -12 25Z" fill="#3A0C14" stroke={lip} strokeWidth={2} strokeLinejoin="round" /><path d="M-10 26 Q0 29 10 26 L9 29 Q0 31 -9 29Z" fill="#F6F0E6" /></g>
+      : <Mouth lip={beard ? '#5A2A28' : lip} w={beard ? 6 : 8} calm={eyes === 'calm' && !beard} />}
     {fangs && <path d="M-9 30 L-6 40 L-3 30Z M9 30 L6 40 L3 30Z" fill="#fff" stroke="#888" strokeWidth={0.6} />}
     {tilak === 'vaishnav' && <><path d="M-7 -36 L-4 -16 L4 -16 L7 -36" stroke="#FFF6E0" strokeWidth={2.6} fill="none" /><rect x={-1.2} y={-34} width={2.4} height={16} fill={P.red} /></>}
     {tilak === 'bindi' && <><circle cy={-18} r={3.6} fill={P.red} /><path d="M0 -40 L0 -30" stroke={P.red} strokeWidth={2.4} /></>}
@@ -1045,6 +1135,7 @@ export const Mukut: React.FC<{ y?: number; w?: number; h?: number }> = ({ y = -3
     <rect x={-w} y={-6} width={w * 2} height={8} rx={3} fill={P.goldD} />
     {[-w * 0.55, 0, w * 0.55].map((cx, i) => <circle key={i} cx={cx} cy={-h * (i === 1 ? 0.55 : 0.25)} r={i === 1 ? 4.5 : 3.2} fill={i === 1 ? P.red : P.green} stroke={P.goldD} strokeWidth={0.8} />)}
     {[-24, -12, 0, 12, 24].map((cx) => <circle key={cx} cx={cx} cy={-2} r={2.2} fill={P.pearl} />)}
+    <Sparkle x={0} y={-h} r={8} /><Sparkle x={-w * 0.55} y={-h * 0.3} r={5} phase={3} />
   </g>
 );
 export const DeviCrown: React.FC<{ tall?: number }> = ({ tall = 1 }) => (
@@ -1054,6 +1145,7 @@ export const DeviCrown: React.FC<{ tall?: number }> = ({ tall = 1 }) => (
     <circle cy={-30 * tall} r={6} fill={P.red} stroke={P.goldD} strokeWidth={1} />
     {[-18, 18].map((cx) => <circle key={cx} cx={cx} cy={-18 * tall} r={3.4} fill={P.green} />)}
     <circle cy={-74 * tall} r={4} fill={P.goldL} stroke={P.goldD} strokeWidth={1} />
+    <Sparkle x={0} y={-74 * tall} r={8} /><Sparkle x={-18} y={-30 * tall} r={5} phase={2} />
     <rect x={-36} y={-6} width={72} height={8} rx={3} fill={P.goldD} />
     {[-24, -12, 0, 12, 24].map((cx) => <circle key={cx} cx={cx} cy={-2} r={2.2} fill={P.pearl} />)}
   </g>
@@ -1356,7 +1448,8 @@ export const SCENES: { s: number; e: number; C: React.FC<SP> }[] = [
 ```tsx
 // Royal style: glossy "oil-paint" gold, jewelled crowns, softly shaded skin, dark maroon night palettes.
 // Same rig idea as the kit: origin = feet centre (0,0), y up negative. Design space 540x960.
-import React from 'react';
+import React, { createContext, useContext } from 'react';
+import { useCurrentFrame } from 'remotion';
 
 export const R = {
   goldHi: '#FFF4C2', gold: '#F0C252', goldM: '#D49A2C', goldD: '#9A6414', goldE: '#5E3A08',
@@ -1366,12 +1459,27 @@ export const R = {
   sashG: '#1F8048', white: '#F3EFE6',
 };
 
-/** put once per scene (after <Defs/>) */
-export const RDefs: React.FC = () => (
+/** Animated gold: a bright "oil-paint" shine band sweeps down every gold surface every 4 s. */
+const goldStops = (f: number) => {
+  const cyc = 120, k = (f % cyc) / 80; // 0..1.5 ; band visible while 0..1.2
+  const p = -0.25 + k * 1.5;
+  const base: [number, string][] = [[0, R.goldHi], [0.22, R.gold], [0.6, R.goldM], [1, R.goldD]];
+  const band: [number, string][] = p > -0.2 && p < 1.2 ? [[p - 0.12, ''], [p, '#FFFDF0'], [p + 0.12, '']] : [];
+  const colorAt = (o: number) => { for (let i = 1; i < base.length; i++) if (o <= base[i][0]) return base[i - 1][0] === o ? base[i - 1][1] : base[i][1]; return base[base.length - 1][1]; };
+  const all = [...base, ...band.map(([o, c]) => [Math.max(0, Math.min(1, o)), c || colorAt(o)] as [number, string])].sort((a, b) => a[0] - b[0]);
+  return all.map(([o, c], i) => <stop key={i} offset={o} stopColor={c} />);
+};
+
+/** put once per scene (deva <Defs/> already includes it) */
+export const RDefs: React.FC = () => {
+  const f = useCurrentFrame();
+  return (
   <defs>
-    <linearGradient id="rGold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stopColor={R.goldHi} /><stop offset="0.22" stopColor={R.gold} /><stop offset="0.6" stopColor={R.goldM} /><stop offset="1" stopColor={R.goldD} />
-    </linearGradient>
+    <linearGradient id="rGold" x1="0" y1="0" x2="0.25" y2="1">{goldStops(f)}</linearGradient>
+    <radialGradient id="rFaceShade" cx="0.42" cy="0.38" r="0.62"><stop offset="0.55" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity="0.22" /></radialGradient>
+    <radialGradient id="rFaceLight" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="#fff" stopOpacity="0.22" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
+    <radialGradient id="rSpark"><stop offset="0" stopColor="#FFFFFF" stopOpacity="1" /><stop offset="0.3" stopColor="#FFF2C0" stopOpacity="0.7" /><stop offset="1" stopColor="#FFD060" stopOpacity="0" /></radialGradient>
+    <radialGradient id="rBolt"><stop offset="0" stopColor="#E8F0FF" stopOpacity="0.9" /><stop offset="1" stopColor="#8CA8FF" stopOpacity="0" /></radialGradient>
     <linearGradient id="rGoldH" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stopColor={R.goldD} /><stop offset="0.3" stopColor={R.gold} /><stop offset="0.45" stopColor={R.goldHi} /><stop offset="0.62" stopColor={R.gold} /><stop offset="1" stopColor={R.goldD} />
     </linearGradient>
@@ -1390,7 +1498,123 @@ export const RDefs: React.FC = () => (
     <radialGradient id="rMoon" cx="0.4" cy="0.38" r="0.7"><stop offset="0" stopColor="#FFE3C4" /><stop offset="1" stopColor="#F0B88C" /></radialGradient>
     <radialGradient id="rBokeh"><stop offset="0" stopColor="#FFB060" stopOpacity="0.9" /><stop offset="1" stopColor="#FF7A30" stopOpacity="0" /></radialGradient>
   </defs>
+  );
+};
+
+/* ---------- shine helpers ---------- */
+/** 4-point twinkle star; place on crown tips, gems, kundal, weapon edges */
+export const Sparkle: React.FC<{ x: number; y: number; r?: number; phase?: number }> = ({ x, y, r = 7, phase = 0 }) => {
+  const f = useCurrentFrame();
+  const k = Math.max(0, Math.sin((f + phase * 37) / 9)) ** 3;
+  if (k < 0.02) return null;
+  const a = r * k;
+  return (
+    <g transform={`translate(${x},${y}) rotate(${(f + phase * 20) * 1.5})`} opacity={k}>
+      <circle r={a * 0.9} fill="url(#rSpark)" />
+      <path d={`M0 ${-a} L${a * 0.16} ${-a * 0.16} L${a} 0 L${a * 0.16} ${a * 0.16} L0 ${a} L${-a * 0.16} ${a * 0.16} L${-a} 0 L${-a * 0.16} ${-a * 0.16}Z`} fill="#fff" />
+    </g>
+  );
+};
+/** soft roundness on a face of radii rx/ry (draw right after the face base shape) */
+export const FaceShade: React.FC<{ rx?: number; ry?: number }> = ({ rx = 34, ry = 42 }) => (
+  <g pointerEvents="none">
+    <ellipse rx={rx} ry={ry} fill="url(#rFaceShade)" />
+    <ellipse cx={-rx * 0.3} cy={-ry * 0.45} rx={rx * 0.45} ry={ry * 0.22} fill="url(#rFaceLight)" />
+    <ellipse cx={-rx * 0.48} cy={ry * 0.3} rx={rx * 0.2} ry={ry * 0.1} fill="#FF6A6A" opacity={0.1} />
+    <ellipse cx={rx * 0.48} cy={ry * 0.3} rx={rx * 0.2} ry={ry * 0.1} fill="#FF6A6A" opacity={0.1} />
+  </g>
 );
+
+/* ---------- lip-sync ---------- */
+/** current mouth opening 0..1 for the character being drawn (set by <Talk value>) */
+export const TalkCtx = createContext(0);
+export const Talk: React.FC<{ value: number; children: React.ReactNode }> = ({ value, children }) => <TalkCtx.Provider value={value}>{children}</TalkCtx.Provider>;
+/** Mouth centred at (0,y). talk 0 = closed lips; >0 opens with the voice (teeth, dark inside, tongue). */
+export const Mouth: React.FC<{ y?: number; lip?: string; w?: number; talk?: number; calm?: boolean }> = ({ y = 28, lip = '#9E3E52', w = 8, talk, calm }) => {
+  const ctx = useContext(TalkCtx);
+  const f = useCurrentFrame();
+  const l = Math.max(0, Math.min(1, talk ?? ctx));
+  if (l < 0.1) {
+    return calm
+      ? <path d={`M${-w} ${y} Q0 ${y + 5} ${w} ${y}`} stroke={lip} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+      : <path d={`M${-w} ${y} Q0 ${y + 5} ${w} ${y} Q0 ${y + 2} ${-w} ${y}Z`} fill={lip} stroke={lip} strokeWidth={1.4} strokeLinejoin="round" />;
+  }
+  // viseme variety: alternate wide ("aa/ee") and round ("oo") shapes while talking
+  const round = 0.5 + 0.5 * Math.sin(f / 2.3);
+  const rx = w * (1.05 - 0.3 * round * l) + 1.5 * l, ry = 1.6 + 6.2 * l * (0.75 + 0.35 * round);
+  const irx = rx * 0.78, iry = Math.max(0.6, ry - 1.6);
+  return (
+    <g transform={`translate(0,${y + ry * 0.35})`}>
+      <ellipse rx={rx + 1.2} ry={ry + 1.1} fill={lip} />
+      <ellipse rx={irx} ry={iry} fill="#3A0C14" />
+      {iry > 1.6 && <path d={`M${-irx * 0.8} ${-iry + 0.4} Q0 ${-iry - 0.6} ${irx * 0.8} ${-iry + 0.4} L${irx * 0.7} ${-iry + Math.min(2.4, iry * 0.5)} Q0 ${-iry + Math.min(2.8, iry * 0.6)} ${-irx * 0.7} ${-iry + Math.min(2.4, iry * 0.5)}Z`} fill="#F6F0E6" />}
+      {iry > 3 && <ellipse cy={iry * 0.55} rx={irx * 0.55} ry={iry * 0.38} fill="#C8505E" />}
+    </g>
+  );
+};
+
+/* ---------- storm / lightning ---------- */
+const boltPath = (seed: number, x: number, y0: number, y1: number, jag = 26) => {
+  const r = (i: number) => { const v = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453; return v - Math.floor(v); };
+  const n = 9; const pts: [number, number][] = [];
+  for (let i = 0; i <= n; i++) pts.push([x + (i === 0 ? 0 : (r(i) - 0.5) * jag * 2), y0 + ((y1 - y0) * i) / n]);
+  const main = 'M' + pts.map((p) => p.join(' ')).join(' L');
+  const b = pts[4]; const br = `M${b[0]} ${b[1]} L${b[0] + 30 * (r(20) > 0.5 ? 1 : -1)} ${b[1] + 40} L${b[0] + 46 * (r(20) > 0.5 ? 1 : -1)} ${b[1] + 90}`;
+  return main + ' ' + br;
+};
+const FLICK = [1, 0.25, 1, 0.7, 0.35, 0.15, 0];
+/** lightning strikes at local frames `at` (add sfx 'thunder' at the same seconds). Also flashes the sky. */
+export const Lightning: React.FC<{ f: number; at: number[]; x?: number; y0?: number; y1?: number; flash?: number }> = ({ f, at, x = 380, y0 = -10, y1 = 430, flash = 0.55 }) => {
+  const hit = at.map((a, i) => ({ i, k: f - a })).find(({ k }) => k >= 0 && k < FLICK.length);
+  if (!hit) return null;
+  const o = FLICK[hit.k];
+  const d = boltPath(hit.i + 3, x + (hit.i % 2 ? -90 : 0), y0, y1);
+  return (
+    <g>
+      <rect width={540} height={960} fill="#DDE6FF" opacity={o * flash} />
+      <path d={d} stroke="#9CB4FF" strokeWidth={14} opacity={o * 0.35} fill="none" strokeLinejoin="round" />
+      <path d={d} stroke="#EAF0FF" strokeWidth={4.5} opacity={o} fill="none" strokeLinejoin="round" />
+      <path d={d} stroke="#fff" strokeWidth={1.6} opacity={o} fill="none" strokeLinejoin="round" />
+      <circle cx={x} cy={y1} r={60} fill="url(#rBolt)" opacity={o * 0.6} />
+    </g>
+  );
+};
+/** dark drifting storm clouds across the top of the sky */
+export const StormClouds: React.FC<{ f: number; y?: number; color?: string }> = ({ f, y = 60, color = '#24101E' }) => (
+  <g opacity={0.92}>
+    {[0, 1, 2, 3, 4, 5].map((i) => {
+      const cx = ((i * 130 + f * (0.3 + (i % 3) * 0.15)) % 760) - 110;
+      return <g key={i} transform={`translate(${cx},${y + (i % 2) * 34})`}>
+        <ellipse rx={90} ry={30} fill={color} /><ellipse cx={-40} cy={-16} rx={50} ry={28} fill={color} /><ellipse cx={36} cy={-20} rx={56} ry={32} fill={color} />
+        <ellipse cx={20} cy={-30} rx={40} ry={10} fill="#5A3050" opacity={0.25} />
+      </g>;
+    })}
+  </g>
+);
+/** whole-scene shake for impacts: wrap scene content in <g transform={shake(f,[hitFrames])}> */
+export const shake = (f: number, at: number[], amp = 6) => {
+  const k = at.map((a) => f - a).find((d) => d >= 0 && d < 10);
+  if (k === undefined) return '';
+  const a = amp * (1 - k / 10);
+  return `translate(${Math.sin(k * 2.7) * a},${Math.cos(k * 3.1) * a})`;
+};
+
+/* ---------- armour ---------- */
+/** gold kavach (chest armour) for the deva2 Figure torso (male). Use with look.chest = 'kavach' */
+export const Kavach: React.FC = () => (
+  <g>
+    <path d="M-50 -392 Q0 -406 50 -392 L46 -300 Q0 -282 -46 -300Z" fill="url(#rGold)" stroke={R.goldE} strokeWidth={1.4} />
+    <path d="M-40 -380 Q0 -392 40 -380 L37 -312 Q0 -298 -37 -312Z" fill="none" stroke={R.goldD} strokeWidth={1.2} />
+    {[-360, -340, -320].map((yy) => <path key={yy} d={`M-38 ${yy} Q0 ${yy + 10} 38 ${yy}`} stroke={R.goldD} strokeWidth={1} fill="none" opacity={0.7} />)}
+    <circle cy={-350} r={13} fill="url(#rDome)" stroke={R.goldE} strokeWidth={1} />
+    {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return <path key={i} d={`M${Math.cos(a) * 13} ${-350 + Math.sin(a) * 13} L${Math.cos(a) * 18} ${-350 + Math.sin(a) * 18}`} stroke={R.goldM} strokeWidth={2.2} />; })}
+    <Gem y={-350} r={6} />
+    <path d="M-62 -398 Q-70 -378 -58 -362 Q-46 -378 -40 -396Z M62 -398 Q70 -378 58 -362 Q46 -378 40 -396Z" fill="url(#rGold)" stroke={R.goldE} strokeWidth={1} />
+    <Gem x={-54} y={-382} r={2.6} c="emerald" /><Gem x={54} y={-382} r={2.6} c="emerald" />
+    <Sparkle x={-22} y={-376} r={7} phase={2} />
+  </g>
+);
+
 
 export const Gem: React.FC<{ x?: number; y?: number; r: number; c?: 'ruby' | 'emerald' }> = ({ x = 0, y = 0, r, c = 'ruby' }) => (
   <g transform={`translate(${x},${y})`}>
@@ -1425,6 +1649,8 @@ export const RoyalMukut: React.FC<{ y?: number; w?: number; h?: number }> = ({ y
       <Gem x={-w * 0.78} y={-h * 0.32} r={2.4} /><Gem x={w * 0.78} y={-h * 0.32} r={2.4} />
       {/* gloss streak: the oil-paint shine */}
       <path d={`M${-w * 0.78} ${-h * 0.35} Q${-w * 0.7} ${-h * 0.82} ${-w * 0.25} ${-h * 0.95}`} stroke="#FFFBE6" strokeWidth={3} fill="none" strokeLinecap="round" opacity={0.55} />
+      <Sparkle x={0} y={-h - 32} r={8} />
+      <Sparkle x={-w * 0.3} y={-h * 0.7} r={6} phase={3} />
       {/* band */}
       <rect x={-w - 2} y={-band - 1} width={w * 2 + 4} height={band + 3} rx={3} fill="url(#rGoldH)" stroke={R.goldE} strokeWidth={1} />
       {Array.from({ length: 9 }, (_, i) => { const cx = -w + 4 + i * ((w * 2 - 8) / 8); return i % 2 ? <Pearl key={i} x={cx} y={-band / 2 + 0.5} r={2.3} /> : <Gem key={i} x={cx} y={-band / 2 + 0.5} r={i === 4 ? 3 : 2} c={i === 4 ? 'ruby' : 'ruby'} />; })}
@@ -1437,9 +1663,11 @@ export const RoyalFace: React.FC<{ blink?: boolean; angry?: boolean; beard?: boo
     <path d="M-15 30 L-14 60 L14 60 L15 30Z" fill={R.skinD} />
     <ellipse cx={-31} cy={4} rx={5.5} ry={10} fill={R.skinD} /><ellipse cx={31} cy={4} rx={5.5} ry={10} fill={R.skinD} />
     <path d="M-30 -18 Q-32 22 -14 40 Q0 48 14 40 Q32 22 30 -18 Q28 -40 0 -42 Q-28 -40 -30 -18Z" fill="url(#rSkin)" stroke={R.line} strokeWidth={0.8} />
+    <FaceShade rx={30} ry={42} />
     <path d="M-30 -20 Q0 -30 30 -20 L30 -26 Q0 -36 -30 -26Z" fill="#1A0E0A" />
     {/* earrings: gold hoops */}
     {[-31, 31].map((ex) => <circle key={ex} cx={ex} cy={18} r={6} fill="none" stroke="url(#rGoldH)" strokeWidth={3} />)}
+    <Sparkle x={-34} y={14} r={5} phase={1} />
     {/* tilak: white lines + red dot */}
     {[-21, -17, -13].map((yy) => <path key={yy} d={`M-14 ${yy} Q0 ${yy - 2} 14 ${yy}`} stroke={R.white} strokeWidth={1.6} fill="none" />)}
     <circle cy={-8} r={2.4} fill={R.ruby} />
@@ -1456,7 +1684,8 @@ export const RoyalFace: React.FC<{ blink?: boolean; angry?: boolean; beard?: boo
     <path d="M0 6 Q-3 16 -4 18 Q0 20 4 18" stroke={R.skinD} strokeWidth={1.6} fill="none" strokeLinecap="round" />
     {/* curled mustache */}
     <path d="M-2 24 Q-10 20 -18 24 Q-22 26 -22 21 Q-12 28 -2 26Z M2 24 Q10 20 18 24 Q22 26 22 21 Q12 28 2 26Z" fill="#140A06" />
-    {beard ? <path d="M-24 18 Q-24 50 0 58 Q24 50 24 18 Q18 34 0 34 Q-18 34 -24 18Z" fill="#140A06" /> : <path d="M-6 31 Q0 34 6 31" stroke="#5A2A20" strokeWidth={2} fill="none" strokeLinecap="round" />}
+    {beard && <path d="M-24 18 Q-24 50 0 58 Q24 50 24 18 Q18 34 0 34 Q-18 34 -24 18Z" fill="#140A06" />}
+    <Mouth y={29} w={6} lip="#6A2A28" calm />
     {/* soft cheek light */}
     <ellipse cx={-14} cy={-22} rx={9} ry={4} fill="#fff" opacity={0.08} />
   </g>
@@ -1514,10 +1743,10 @@ export const RSword: React.FC = () => (
   </g>
 );
 
-type KingP = { x: number; y: number; s?: number; f: number; blink?: boolean; angry?: boolean; beard?: boolean; dhoti?: 'crimson' | 'purple'; sash?: string; armL?: [number, number]; armR?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; heads?: number; look?: number };
+type KingP = { x: number; y: number; s?: number; f: number; blink?: boolean; angry?: boolean; beard?: boolean; dhoti?: 'crimson' | 'purple'; sash?: string; armL?: [number, number]; armR?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; heads?: number; look?: number; talk?: number };
 
 /** Royal king figure (Ravan with heads=10, any king/asur-raja with heads=1). Arms default to hands-on-hips. */
-export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard, dhoti = 'crimson', sash = R.sashG, armL = [7, -4], armR = [-7, 4], itemR, itemL, heads = 1, look = 0 }) => {
+export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard, dhoti = 'crimson', sash = R.sashG, armL = [7, -4], armR = [-7, 4], itemR, itemL, heads = 1, look = 0, talk = 0 }) => {
   const breathe = Math.sin(f / 22) * 1.5;
   const sway = Math.sin(f / 37) * 1.2;
   const headY = -482;
@@ -1525,7 +1754,7 @@ export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard
   const side = Array.from({ length: extra }, (_, i) => { const n = Math.floor(i / 2) + 1; const dir = i % 2 ? 1 : -1; return { n, dir }; }).sort((a, b) => b.n - a.n);
   const head = (key: React.Key, dx: number, sc: number) => (
     <g key={key} transform={`translate(${dx},${headY + breathe * 0.5}) scale(${sc})`}>
-      <RoyalFace blink={blink} angry={angry} beard={beard} look={look} />
+      <Talk value={key === 'main' ? talk : 0}><RoyalFace blink={blink} angry={angry} beard={beard} look={look} /></Talk>
       <RoyalMukut y={-28} w={34} h={42} />
     </g>
   );
@@ -1598,6 +1827,88 @@ export const BgRoyalNight: React.FC<{ f: number; fire?: boolean }> = ({ f, fire 
     </g>
   );
 };
+
+/* ---------- Rishi (royal style) ---------- */
+/** palm-leaf manuscript held in both hands */
+export const Pothi: React.FC<{ open?: number }> = ({ open = 1 }) => (
+  <g>
+    <rect x={-56 * open - 6} y={-9} width={(56 * open + 6) * 2} height={18} rx={5} fill="#EED8A2" stroke="#9A7A3A" strokeWidth={1} />
+    {[-3, 3].map((yy) => <path key={yy} d={`M${-50 * open} ${yy} L${50 * open} ${yy}`} stroke="#8A6A30" strokeWidth={0.7} opacity={0.6} />)}
+    <rect x={-56 * open - 8} y={-11} width={8} height={22} rx={3} fill="#8A5A22" /><rect x={56 * open} y={-11} width={8} height={22} rx={3} fill="#8A5A22" />
+    <path d={`M${-20 * open} -9 L${-20 * open} 12 M${20 * open} -9 L${20 * open} 12`} stroke="#B0202A" strokeWidth={1.2} />
+  </g>
+);
+
+const RishiHead: React.FC<{ blink?: boolean; look?: number; angry?: boolean; laugh?: boolean }> = ({ blink, look = 0, angry, laugh }) => (
+  <g>
+    {/* white top-knot with rudraksh band */}
+    <path d="M-30 -24 Q-34 -58 -14 -80 Q0 -100 14 -80 Q34 -58 30 -24Z" fill="#E9E6E0" stroke="#B8B2A8" strokeWidth={0.8} />
+    {[-16, -8, 0, 8, 16].map((xx) => <path key={xx} d={`M${xx} -28 Q${xx * 0.6} -60 ${xx * 0.2} -86`} stroke="#C9C3B8" strokeWidth={1} fill="none" />)}
+    {Array.from({ length: 11 }, (_, i) => <circle key={i} cx={-25 + i * 5} cy={-46 + Math.abs(i - 5) * 0.8} r={2.4} fill="#6E3A1E" />)}
+    <ellipse cx={-31} cy={4} rx={5.5} ry={10} fill={R.skinD} /><ellipse cx={31} cy={4} rx={5.5} ry={10} fill={R.skinD} />
+    <path d="M-30 -18 Q-32 22 -14 40 Q0 48 14 40 Q32 22 30 -18 Q28 -40 0 -42 Q-28 -40 -30 -18Z" fill="url(#rSkin)" stroke={R.line} strokeWidth={0.8} />
+    <FaceShade rx={30} ry={42} />
+    <path d="M-31 -16 Q-30 -36 0 -38 Q30 -36 31 -16 Q20 -28 0 -28 Q-20 -28 -31 -16Z" fill="#E9E6E0" />
+    {[-31, 31].map((ex) => <g key={ex}><circle cx={ex} cy={18} r={6} fill="none" stroke="url(#rGoldH)" strokeWidth={3} /><circle cx={ex} cy={24} r={2} fill="url(#rRuby)" /></g>)}
+    <Sparkle x={-34} y={14} r={5} phase={1} />
+    {[-21, -17, -13].map((yy) => <path key={yy} d={`M-14 ${yy} Q0 ${yy - 2} 14 ${yy}`} stroke="#fff" strokeWidth={1.6} fill="none" />)}
+    <circle cy={-17} r={2.2} fill={R.ruby} />
+    <path d={angry ? 'M-22 -10 L-6 -4 M22 -10 L6 -4' : 'M-22 -6 Q-13 -11 -5 -6 M22 -6 Q13 -11 5 -6'} stroke="#D8D4CC" strokeWidth={3} fill="none" strokeLinecap="round" />
+    {[-13, 13].map((ex) => (
+      <g key={ex} transform={`translate(${ex},3) scale(1,${blink ? 0.08 : laugh ? 0.3 : 1})`}>
+        <path d="M-8 0 Q0 -6 8 0 Q0 5 -8 0Z" fill="#F7EEDF" />
+        <circle cx={look * 2.5} r={3.1} fill="#2A140A" /><circle cx={look * 2.5 + 1} cy={-1.1} r={0.9} fill="#fff" />
+        <path d="M-9 0 Q0 -7 9 0" stroke="#120806" strokeWidth={1.8} fill="none" />
+      </g>
+    ))}
+    <path d="M0 6 Q-3 16 -4 18 Q0 20 4 18" stroke={R.skinD} strokeWidth={1.6} fill="none" strokeLinecap="round" />
+    {/* long striped white beard + moustache */}
+    <path d="M-28 10 Q-34 70 -18 104 Q0 120 18 104 Q34 70 28 10 Q20 30 0 32 Q-20 30 -28 10Z" fill="#ECE9E3" stroke="#C4BDB2" strokeWidth={0.8} />
+    {[-16, -8, 0, 8, 16].map((xx) => <path key={xx} d={`M${xx} 40 Q${xx * 1.05} 74 ${xx * 0.7} 104`} stroke="#C9C3B8" strokeWidth={1} fill="none" />)}
+    {laugh ? <g><path d="M-10 27 Q0 42 10 27 Q0 30 -10 27Z" fill="#3A0C14" /><path d="M-8 28 Q0 30 8 28 L7 31 Q0 32 -7 31Z" fill="#F6F0E6" /></g> : <Mouth y={29} w={6} lip="#7A3A34" calm />}
+    <path d="M-2 22 Q-12 18 -22 26 Q-12 24 -2 26Z M2 22 Q12 18 22 26 Q12 24 2 26Z" fill="#F4F2EE" stroke="#C4BDB2" strokeWidth={0.6} />
+  </g>
+);
+
+type RishiP = { x: number; y: number; s?: number; f: number; blink?: boolean; look?: number; talk?: number; angry?: boolean; laugh?: boolean; sit?: boolean; robe?: string; pothi?: boolean; bless?: number };
+/** Rishi: white top-knot with rudraksh, long striped white beard, tripundra, gold hoops, rudraksh mala, janeu, saffron dhoti.
+ *  sit = seated on a cushion holding a palm-leaf pothi (default); otherwise standing. bless 0..1 raises the right hand. */
+export const RoyalRishi: React.FC<RishiP> = ({ x, y, s = 1, f, blink, look = 0, talk = 0, angry, laugh, sit = true, robe = '#E0701E', pothi = true, bless = 0 }) => {
+  const br = Math.sin(f / 24) * 1.4;
+  const robeD = '#B04E10';
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      {sit ? (
+        <g>
+          <ellipse cy={-12} rx={110} ry={30} fill="#D9661E" /><ellipse cy={-22} rx={104} ry={22} fill="#EE8434" />
+          <path d="M-96 -40 Q-100 -86 -40 -96 L40 -96 Q100 -86 96 -40 Q0 -20 -96 -40Z" fill={robe} />
+          <path d="M-70 -60 Q0 -48 70 -60" stroke={robeD} strokeWidth={2} fill="none" opacity={0.6} />
+          <ellipse cx={-56} cy={-50} rx={20} ry={10} fill="url(#rSkin)" /><ellipse cx={56} cy={-50} rx={20} ry={10} fill="url(#rSkin)" />
+        </g>
+      ) : (
+        <g>
+          <path d="M-56 -232 L56 -232 Q66 -110 62 0 L-62 0 Q-66 -110 -56 -232Z" fill={robe} />
+          {[-30, -6, 18].map((xx) => <path key={xx} d={`M${xx} -222 Q${xx + 3} -110 ${xx - 2} -4`} stroke={robeD} strokeWidth={2} fill="none" opacity={0.5} />)}
+        </g>
+      )}
+      <g transform={`translate(0,${(sit ? 0 : -212) + br})`}>
+        <path d="M-58 -412 Q-68 -320 -52 -236 L52 -236 Q68 -320 58 -412 Q0 -428 -58 -412Z" transform="translate(0,212)" fill="url(#rSkin)" stroke={R.line} strokeWidth={0.8} />
+        <g transform="translate(0,212)">
+          <path d="M-40 -370 Q-20 -354 -4 -366 M40 -370 Q20 -354 4 -366" stroke={R.skinD} strokeWidth={1.8} fill="none" opacity={0.6} />
+          <path d="M-44 -404 L44 -244" stroke="#F4EFE4" strokeWidth={2.2} />
+          {Array.from({ length: 19 }, (_, i) => { const tt = i / 18; return <circle key={i} cx={-34 + tt * 68} cy={-410 + Math.sin(tt * Math.PI) * 60} r={3} fill="#6E3A1E" />; })}
+          <path d="M-52 -250 Q0 -238 52 -250 L52 -236 L-52 -236Z" fill={robe} />
+          {sit && pothi && <g transform="translate(0,-236)"><Pothi /></g>}
+          <RArm x={-56} y={-398} a1={sit && pothi ? -2 : 6} a2={sit && pothi ? -12 : -4} />
+          {bless > 0
+            ? <RArm x={56} y={-398} a1={-6 - bless * 54} a2={-bless * 96} bendLimit={100} />
+            : <RArm x={56} y={-398} a1={sit && pothi ? 2 : -6} a2={sit && pothi ? 12 : 4} />}
+          <g transform="translate(0,-482) scale(1.22)"><Talk value={talk}><RishiHead blink={blink} look={look} angry={angry} laugh={laugh} /></Talk></g>
+        </g>
+      </g>
+    </g>
+  );
+};
 ```
 
 <!-- FILE: src/scenes.royal-sample.tsx -->
@@ -1641,4 +1952,148 @@ export const SCENES: { s: number; e: number; C: React.FC<SP> }[] = [
   { s: 0, e: 6.0, C: S1 },
   { s: 6.0, e: 12.0, C: S2 },
 ];
+```
+
+<!-- FILE: src/scenes.action-demo.tsx -->
+```tsx
+// ACTION DEMO (12 s): storm + lightning + thunder, Ravan laughing, Rishi speaking (lip-sync),
+// king striking with a gada (swish + impact + shake + flash), Ram shooting an arrow.
+import React from 'react';
+import { interpolate } from 'remotion';
+import { Stage } from './chrome';
+import { clamp } from './theme';
+import { useT, sp, blinkAt, mouth } from './kit';
+import { Defs, Gada } from './deva';
+import { Figure, RAM, Bow, Arrow } from './deva2';
+import { BgRoyalNight, RoyalKing, RoyalRishi, Lightning, StormClouds, shake, Sparkle } from './royal';
+
+type SP = { t0: number; dur: number };
+const laughPulse = (t: number, start: number, n = 6, gap = 0.2) => { const k = (t - start) / gap; return k < 0 || k > n ? 0 : Math.max(0, Math.sin(Math.PI * (k % 1))) * 0.9; };
+
+const S1: React.FC<SP> = ({ t0, dur }) => {
+  const { f, t } = useT(t0);
+  return (
+    <Stage dur={dur} push={0.06} origin="50% 40%">
+      <Defs />
+      <BgRoyalNight f={f} fire />
+      <StormClouds f={f} />
+      <Lightning f={f} at={[8, 52]} x={410} />
+      <g transform={shake(f, [8, 52], 5)}>
+        <RoyalKing x={270} y={1000} s={1.05} f={f} heads={10} angry talk={laughPulse(t, 1.0)} blink={blinkAt(f)} />
+      </g>
+    </Stage>
+  );
+};
+
+const S2: React.FC<SP> = ({ t0, dur }) => {
+  const { f, t } = useT(t0);
+  return (
+    <Stage dur={dur} push={0.08} origin="50% 45%">
+      <Defs />
+      <BgRoyalNight f={f + 90} />
+      <RoyalRishi x={270} y={820} s={1.3} f={f} blink={blinkAt(f + 10)} talk={mouth('rishi', t)} look={Math.sin(f / 30) * 0.6} />
+    </Stage>
+  );
+};
+
+const S3: React.FC<SP> = ({ t0, dur }) => {
+  const { f } = useT(t0);
+  // raise (0.2-0.9 s) then fast straight strike at 1.4 s
+  const raise = interpolate(f, [6, 26], [0, 1], clamp);
+  const strike = interpolate(f, [36, 42], [0, 1], clamp);
+  const a1 = -7 - 150 * raise + 120 * strike;
+  const hit = 42;
+  return (
+    <Stage dur={dur} push={0.05}>
+      <Defs />
+      <BgRoyalNight f={f + 200} />
+      <g transform={shake(f, [hit], 9)}>
+        <RoyalKing x={270} y={900} s={0.95} f={f} beard dhoti="purple" sash="#D8A83A" angry={strike > 0}
+          armR={[a1, 8]} itemR={<g transform="rotate(180) scale(1.7)"><Gada /></g>} />
+        {f >= hit && f < hit + 14 && <Sparkle x={150} y={700} r={60 * (1 - (f - hit) / 14) + 10} />}
+      </g>
+      {f >= hit && f < hit + 5 && <rect width={540} height={960} fill="#FFF3C8" opacity={0.45 * (1 - (f - hit) / 5)} />}
+    </Stage>
+  );
+};
+
+const S4: React.FC<SP> = ({ t0, dur }) => {
+  const { f } = useT(t0);
+  const draw = interpolate(f, [4, 14], [0, 1], clamp);
+  const fly = f >= 16 ? (f - 16) * 34 : -1;
+  const look = { ...RAM, arms: [
+    { x: -50, a1: 30 + 58 * draw, a2: -4, front: true, item: <Bow /> },
+    { x: 50, a1: -20 + 40 * draw, a2: 10, front: true, item: fly < 0 ? <Arrow /> : undefined },
+  ] };
+  return (
+    <Stage dur={dur} push={0.04}>
+      <Defs />
+      <BgRoyalNight f={f + 300} />
+      <Figure x={330} y={830} s={0.95} f={f} look={look as any} />
+      {fly >= 0 && fly < 520 && <g transform={`translate(${170 - fly},${430}) rotate(-90)`}><Arrow /></g>}
+      {fly >= 0 && fly < 520 && <path d={`M${170 - fly + 60} 430 L${170 - fly + 200} 430`} stroke="#FFE9B0" strokeWidth={2} opacity={0.5} />}
+    </Stage>
+  );
+};
+
+export const SCENES: { s: number; e: number; C: React.FC<SP> }[] = [
+  { s: 0, e: 3, C: S1 }, { s: 3, e: 6, C: S2 }, { s: 6, e: 9, C: S3 }, { s: 9, e: 12, C: S4 },
+];
+```
+
+<!-- FILE: src/scenes.character-sheet.tsx -->
+```tsx
+// CHARACTER SHEET: one character per 1 s scene. To make a sheet: copy this file to scenes.tsx, set TOTAL = 18 and
+// CAPS/TITLES/SFX = [] in data.ts, render one still per scene at frame i*30+12 and tile them with PIL.
+import React from 'react';
+import { Stage } from './chrome';
+import { useT, blinkAt } from './kit';
+import { Defs, Vishnu, Shiv } from './deva';
+import { Figure, KRISHNA, RAM, GANESH, HANUMAN, PARVATI, DURGA, LAKSHMI, SARASWATI, BRAHMA, ASUR } from './deva2';
+import { BgRoyalNight, RoyalKing, RoyalRishi, RSword, Lightning, StormClouds } from './royal';
+
+type SP = { t0: number; dur: number };
+const Label: React.FC<{ t: string; sub?: string }> = ({ t, sub }) => (
+  <g>
+    <rect x={120} y={848} width={300} height={sub ? 84 : 62} rx={14} fill="#140610" opacity={0.85} stroke="#C99A3A" strokeWidth={1.5} />
+    <text x={270} y={890} textAnchor="middle" fontFamily="Rozha" fontSize={34} fill="#F5C451">{t}</text>
+    {sub && <text x={270} y={918} textAnchor="middle" fontFamily="HindD" fontWeight={600} fontSize={16} fill="#E8D9C0">{sub}</text>}
+  </g>
+);
+const mk = (label: string, sub: string, body: (f: number) => React.ReactNode, storm = false): React.FC<SP> => ({ t0, dur }) => {
+  const { f } = useT(t0);
+  const F = f + 20;
+  return (
+    <Stage dur={dur} push={0}>
+      <Defs />
+      <BgRoyalNight f={F} />
+      {storm && <><StormClouds f={F} /><Lightning f={F} at={[F - 2]} x={460} flash={0.2} /></>}
+      {body(F)}
+      <Label t={label} sub={sub} />
+    </Stage>
+  );
+};
+const fig = (look: (f: number) => any, s = 0.95, talk = 0) => (f: number) => <Figure x={270} y={820} s={s} f={f} look={look(f)} talk={talk} />;
+
+const LIST: React.FC<SP>[] = [
+  mk('विष्णु', '4 हाथ · शंख चक्र गदा पद्म', (f) => <Vishnu x={270} y={830} s={0.9} f={f} armsUp={0.7} talk={0.7} />),
+  mk('शिव', '2 हाथ · त्रिशूल डमरू · ध्यान', (f) => <Shiv x={270} y={810} s={0.95} f={f} sit calm />),
+  mk('शिव', 'खड़े · आशीर्वाद · बोलते हुए', (f) => <Shiv x={270} y={830} s={0.92} f={f} bless={1} talk={0.6} />),
+  mk('ब्रह्मा', '3 मुख दिखते · पोथी कमंडल', fig(() => BRAHMA)),
+  mk('कृष्ण', 'मोरपंख · बाँसुरी', fig(KRISHNA)),
+  mk('राम', 'धनुष बाण · तरकश', fig(() => RAM, 0.95, 0.5)),
+  mk('योद्धा राम', 'सोने का कवच', fig(() => ({ ...RAM, chest: 'kavach' }))),
+  mk('हनुमान', 'गदा · पूँछ', fig(HANUMAN)),
+  mk('गणेश', '4 हाथ · मोदक · मूषक', fig(GANESH)),
+  mk('पार्वती', 'कमल · आशीर्वाद', fig(() => PARVATI)),
+  mk('दुर्गा', '8 हाथ · अस्त्र-शस्त्र', fig(() => DURGA)),
+  mk('लक्ष्मी', '4 हाथ · कमल · स्वर्ण मुद्रा', fig(LAKSHMI)),
+  mk('सरस्वती', 'वीणा · पुस्तक · माला', fig(() => SARASWATI)),
+  mk('ऋषि', 'बैठे · ताड़पत्र पोथी', (f) => <RoyalRishi x={270} y={800} s={1.25} f={f} blink={blinkAt(f)} talk={0.6} />),
+  mk('ऋषि', 'खड़े · आशीर्वाद · हँसते', (f) => <RoyalRishi x={270} y={830} s={1.0} f={f} sit={false} bless={1} laugh />),
+  mk('रावण', 'दशानन · तलवार', (f) => <RoyalKing x={270} y={1010} s={1.05} f={f} heads={10} angry armL={[150, 10]} itemL={<g transform="rotate(180)"><RSword /></g>} />, true),
+  mk('राजा', 'मुकुट · रत्न · बोलते हुए', (f) => <RoyalKing x={270} y={900} s={0.95} f={f} beard dhoti="purple" sash="#D8A83A" talk={0.8} />),
+  mk('असुर', 'सींग · अग्नि केश · हँसी', fig(ASUR)),
+];
+export const SCENES = LIST.map((C, i) => ({ s: i, e: i + 1, C }));
 ```
