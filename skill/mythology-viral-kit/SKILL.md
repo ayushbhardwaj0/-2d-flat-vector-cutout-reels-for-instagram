@@ -149,7 +149,7 @@ Weather on top of any outdoor background when the words say so: तूफ़ा�
 - **Demos:** `src/scenes.action-demo.tsx` (storm + Ravan laugh, Rishi lip-sync, gada strike, arrow) and `src/scenes.character-sheet.tsx` (all characters, one per second).
 
 ## Characters
-- **Anant-shayan (Vishnu on Sheshnag, `src/anant.tsx`):** `<AnantShayan x={262} y={780-790} s={0.92} f blink talk talkL lakshmi feather halo />` - Vishnu reclining on the 3-ring coiled Sheshnag in the ocean, head on a cushion under a 7-hood canopy, upper hands hold the spinning Sudarshan chakra and the shankh, one hand rests on his knee, yellow pitambar; Lakshmi (red saree, green blouse, royal crown, 4 arms: lotus, blessing, one pressing his feet) sits at his feet. Use for क्षीरसागर / शेषशैया / अनंतशयन / विष्णु विश्राम / लक्ष्मी चरण सेवा, on `BgVaikunth` (milk ocean) or `BgOcean time="day"`. `lakshmi={false}` for Vishnu alone; `feather={false}` drops the peacock feather. Demo: `src/scenes.anant-demo.tsx`.
+- **Anant-shayan (Vishnu on Sheshnag, `src/anant.tsx`):** `<AnantShayan x={262} y={780-790} s={0.92} f blink talk talkL lakshmi feather halo />` - Vishnu reclining on the 3-ring coiled Sheshnag in the ocean, head on a cushion under a 7-hood canopy, upper hands hold the spinning Sudarshan chakra (raised forward from behind the shoulder) and the shankh (upper arm forward, forearm lifted at an easy angle, never two stiff vertical arms), one hand rests on his knee, yellow pitambar; Lakshmi (red saree, green blouse, royal crown, 4 arms: lotus, blessing, one pressing his feet) sits at his feet. Use for क्षीरसागर / शेषशैया / अनंतशयन / विष्णु विश्राम / लक्ष्मी चरण सेवा, on `BgVaikunth` (milk ocean) or `BgOcean time="day"`. `lakshmi={false}` for Vishnu alone; `feather={false}` drops the peacock feather. Demo: `src/scenes.anant-demo.tsx`.
 - **Shiv (ready):** `<Shiv x y s f blink calm thirdEye look halo bless sit />` - light-blue skin, jatajoot with crescent moon and flowing Ganga, tripundra + third eye, neelkanth with a green snake, rudraksh malas, tiger-skin.
   - Standing (default): trishul with swinging damru in the left hand, abhaya/blessing palm in the right; `bless` 0..1 raises the right hand. Feet at y~760, `s` ~0.9.
   - Seated meditation (`sit`): padmasana on a rock with tiger-skin, both hands in gyan mudra on the knees, trishul planted beside; origin = ground under the rock: full shot `y` ~735, `s` ~0.95; close-up `y` ~1000, `s` ~1.35. Use with `calm` (half-closed eyes, gentle smile) and `<Om x y f k />` floating above for dhyan scenes.
@@ -2085,6 +2085,8 @@ import { useT, blinkAt } from './kit';
 import { Defs, Vishnu, Shiv } from './deva';
 import { Figure, KRISHNA, RAM, GANESH, HANUMAN, PARVATI, DURGA, LAKSHMI, SARASWATI, BRAHMA, ASUR } from './deva2';
 import { BgRoyalNight, RoyalKing, RoyalRishi, RSword, Lightning, StormClouds } from './royal';
+import { AnantShayan } from './anant';
+import { BgVaikunth } from './bgs';
 
 type SP = { t0: number; dur: number };
 const Label: React.FC<{ t: string; sub?: string }> = ({ t, sub }) => (
@@ -2111,6 +2113,7 @@ const fig = (look: (f: number) => any, s = 0.95, talk = 0) => (f: number) => <Fi
 
 const LIST: React.FC<SP>[] = [
   mk('विष्णु', '4 हाथ · शंख चक्र गदा पद्म', (f) => <Vishnu x={270} y={830} s={0.9} f={f} armsUp={0.7} talk={0.7} />),
+  mk('अनंतशयन', 'शेषनाग पर विष्णु · लक्ष्मी', (f) => <><BgVaikunth f={f} /><AnantShayan x={262} y={790} s={0.92} f={f} /></>),
   mk('शिव', '2 हाथ · त्रिशूल डमरू · ध्यान', (f) => <Shiv x={270} y={810} s={0.95} f={f} sit calm />),
   mk('शिव', 'खड़े · आशीर्वाद · बोलते हुए', (f) => <Shiv x={270} y={830} s={0.92} f={f} bless={1} talk={0.6} />),
   mk('ब्रह्मा', '3 मुख दिखते · पोथी कमंडल', fig(() => BRAHMA)),
@@ -3013,14 +3016,14 @@ export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number
         <path d={`M-134 -200 Q-110 ${-120} -64 -200`} stroke="#2E8A4A" strokeWidth={2} fill="none" />
         {Array.from({ length: 12 }, (_, i) => { const t = i / 11; return <circle key={i} cx={-134 + 70 * t} cy={-200 + Math.sin(t * Math.PI) * 76} r={3} fill={['#E8402A', '#F2E8D8', '#E8A020'][i % 3]} />; })}
         <path d="M-118 -114 L-52 -116" stroke="url(#rGold)" strokeWidth={6} />
-        {/* far upper arm raised behind, holding the spinning Sudarshan chakra */}
-        <Limb pts={[[-96, -200], [-84, -246], [-96, -290]]} w={15} c={VS.skinD} line={VS.line} />
-        <Hand x={-97} y={-296} c={VS.skinD} line={VS.line} />
-        <g transform="translate(-97,-318)"><circle r={26} fill="url(#chakraGlow)" opacity={0.8} /><Chakra spin={f * 6} glow={0.9} r={17} /></g>
-        {/* upper near arm raised holding the shankh */}
-        <Limb pts={[[-74, -194], [-40, -232], [-50, -276]]} w={17} c={VS.skin} line={VS.line} />
-        <Hand x={-50} y={-282} c={VS.skin} line={VS.line} />
-        <g transform="translate(-46,-296) rotate(-20) scale(1.1)"><Shankh /></g>
+        {/* far upper arm: rises forward from behind the shoulder, elbow softly bent, chakra spinning on the raised hand */}
+        <Limb pts={[[-98, -204], [-72, -238], [-76, -278]]} w={15} c={VS.skinD} line={VS.line} />
+        <Hand x={-76} y={-284} c={VS.skinD} line={VS.line} />
+        <g transform="translate(-76,-306)"><circle r={26} fill="url(#chakraGlow)" opacity={0.8} /><Chakra spin={f * 6} glow={0.9} r={17} /></g>
+        {/* near upper arm: upper arm reaches forward, forearm lifts the shankh at an easy angle */}
+        <Limb pts={[[-76, -196], [-30, -204], [-8, -244]]} w={17} c={VS.skin} line={VS.line} />
+        <Hand x={-5} y={-250} c={VS.skin} line={VS.line} />
+        <g transform="translate(0,-264) rotate(-10) scale(1.1)"><Shankh /></g>
         {/* lower near arm resting on the knee */}
         <Limb pts={[[-70, -184], [-12, -170], [42, -166]]} w={16} c={VS.skin} line={VS.line} />
         <Hand x={48} y={-166} c={VS.skin} line={VS.line} />

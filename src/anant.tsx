@@ -99,14 +99,14 @@ export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number
         <path d={`M-134 -200 Q-110 ${-120} -64 -200`} stroke="#2E8A4A" strokeWidth={2} fill="none" />
         {Array.from({ length: 12 }, (_, i) => { const t = i / 11; return <circle key={i} cx={-134 + 70 * t} cy={-200 + Math.sin(t * Math.PI) * 76} r={3} fill={['#E8402A', '#F2E8D8', '#E8A020'][i % 3]} />; })}
         <path d="M-118 -114 L-52 -116" stroke="url(#rGold)" strokeWidth={6} />
-        {/* far upper arm raised behind, holding the spinning Sudarshan chakra */}
-        <Limb pts={[[-96, -200], [-84, -246], [-96, -290]]} w={15} c={VS.skinD} line={VS.line} />
-        <Hand x={-97} y={-296} c={VS.skinD} line={VS.line} />
-        <g transform="translate(-97,-318)"><circle r={26} fill="url(#chakraGlow)" opacity={0.8} /><Chakra spin={f * 6} glow={0.9} r={17} /></g>
-        {/* upper near arm raised holding the shankh */}
-        <Limb pts={[[-74, -194], [-40, -232], [-50, -276]]} w={17} c={VS.skin} line={VS.line} />
-        <Hand x={-50} y={-282} c={VS.skin} line={VS.line} />
-        <g transform="translate(-46,-296) rotate(-20) scale(1.1)"><Shankh /></g>
+        {/* far upper arm: rises forward from behind the shoulder, elbow softly bent, chakra spinning on the raised hand */}
+        <Limb pts={[[-98, -204], [-72, -238], [-76, -278]]} w={15} c={VS.skinD} line={VS.line} />
+        <Hand x={-76} y={-284} c={VS.skinD} line={VS.line} />
+        <g transform="translate(-76,-306)"><circle r={26} fill="url(#chakraGlow)" opacity={0.8} /><Chakra spin={f * 6} glow={0.9} r={17} /></g>
+        {/* near upper arm: upper arm reaches forward, forearm lifts the shankh at an easy angle */}
+        <Limb pts={[[-76, -196], [-30, -204], [-8, -244]]} w={17} c={VS.skin} line={VS.line} />
+        <Hand x={-5} y={-250} c={VS.skin} line={VS.line} />
+        <g transform="translate(0,-264) rotate(-10) scale(1.1)"><Shankh /></g>
         {/* lower near arm resting on the knee */}
         <Limb pts={[[-70, -184], [-12, -170], [42, -166]]} w={16} c={VS.skin} line={VS.line} />
         <Hand x={48} y={-166} c={VS.skin} line={VS.line} />

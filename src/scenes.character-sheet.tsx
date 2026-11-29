@@ -6,6 +6,8 @@ import { useT, blinkAt } from './kit';
 import { Defs, Vishnu, Shiv } from './deva';
 import { Figure, KRISHNA, RAM, GANESH, HANUMAN, PARVATI, DURGA, LAKSHMI, SARASWATI, BRAHMA, ASUR } from './deva2';
 import { BgRoyalNight, RoyalKing, RoyalRishi, RSword, Lightning, StormClouds } from './royal';
+import { AnantShayan } from './anant';
+import { BgVaikunth } from './bgs';
 
 type SP = { t0: number; dur: number };
 const Label: React.FC<{ t: string; sub?: string }> = ({ t, sub }) => (
@@ -32,6 +34,7 @@ const fig = (look: (f: number) => any, s = 0.95, talk = 0) => (f: number) => <Fi
 
 const LIST: React.FC<SP>[] = [
   mk('विष्णु', '4 हाथ · शंख चक्र गदा पद्म', (f) => <Vishnu x={270} y={830} s={0.9} f={f} armsUp={0.7} talk={0.7} />),
+  mk('अनंतशयन', 'शेषनाग पर विष्णु · लक्ष्मी', (f) => <><BgVaikunth f={f} /><AnantShayan x={262} y={790} s={0.92} f={f} /></>),
   mk('शिव', '2 हाथ · त्रिशूल डमरू · ध्यान', (f) => <Shiv x={270} y={810} s={0.95} f={f} sit calm />),
   mk('शिव', 'खड़े · आशीर्वाद · बोलते हुए', (f) => <Shiv x={270} y={830} s={0.92} f={f} bless={1} talk={0.6} />),
   mk('ब्रह्मा', '3 मुख दिखते · पोथी कमंडल', fig(() => BRAHMA)),
