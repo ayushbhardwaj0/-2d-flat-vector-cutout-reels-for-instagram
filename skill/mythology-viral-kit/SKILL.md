@@ -35,6 +35,9 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 
 14. **Animals, chariots and night scenes as the words say.** If the SRT names an animal, vahan or chariot (घोड़ा, रथ, हाथी, ऐरावत, सिंह, नंदी, गाय, हिरण/स्वर्ण मृग, नाग/शेषनाग, गरुड़), show it with the rigs in `src/animals.tsx`, moving (walk/gallop/roar/flap), with its sound. "रात" -> the night version of the background (`time="night"`: stars, moon, dark ground). Battles show waving flags (`Flag`, `Army`), arrows flying (`ArrowVolley`, `ArrowClash`) and galloping chariots (`Rath`).
 
+15. **Sound only where it matters (user preference).** No background music bed and no whoosh on every cut (`BG_PAD` / `CUT_WHOOSH` in `Video.tsx` stay `false`). Put an SFX only on the few big story moments the voice or picture calls for: a deity appears, a key reveal/twist, a curse or anger, a strike, lightning, a roar. Roughly one sound every 8-10 s at most; never a ting on every caption or scene. When in doubt, leave it silent.
+16. **Pleading / pranam = hands joined.** When the SRT says someone begs, pleads, prays or bows (गुहार, विनती, प्रार्थना, प्रणाम, हाथ जोड़े), show both hands joined in front of the chest: `RoyalKing namaste` (both arms visible, palms together). Never hide an arm behind the body in such a pose.
+
 ## Procedure
 0. **Environment:** `node -v` (>=18), `ffmpeg -version`, `python3 -c "import numpy, PIL"` (else `pip install numpy pillow --break-system-packages`), a browser for Remotion: `ls /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell` or `which chromium google-chrome`; else `npx remotion browser ensure`. If no browser can run, tell the user (Hindi) that video cannot be rendered here and stop. Use `--concurrency` = min(`nproc`, 2).
 1. **Get the LATEST kit from GitHub first (always).** The user keeps every update in the GitHub repo `ayushbhardwaj0/-2d-flat-vector-cutout-reels-for-instagram` (code at the repo root, newest rules in `skill/mythology-viral-kit/SKILL.md`), so they never have to re-upload this skill. Clone it:
@@ -74,7 +77,7 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 - **Framing:** full figure `s` 0.85-0.95 with feet at y~760; close-up `s` 1.3-1.4 with feet at y~1040 (body below frame); two characters: `s` ~0.75 at x~170 and x~370.
 - **Captions (`CAPS`):** `{s, e, t}`; 2-5 words per caption (short, fast, viral style), exactly the SRT words split at pauses, one `{key word}` in gold, one line (use `\n` only if truly needed; max ~24 characters per line).
 - **Titles (`TITLES`):** one per scene `{s, e, label, title}`: `label` = who/where (2-3 words, small), `title` = what happens (2-4 words, big gold). Use only words that fit the SRT's meaning.
-- **SFX:** `bell` for a deity's entry or blessing, `shimmer` for glow/chakra/boon, `boom` for anger/curse/strike, `fire` under yagya scenes, `pop` for small reveals. A whoosh on every cut and the tanpura drone are automatic.
+- **SFX (rule 15):** only at the big moments: `bell` for a deity's entry, `shimmer` for a boon/divine light, `boom` for a reveal/curse/strike, `thunder` with lightning, `roar` for rage. No music bed and no whoosh on cuts (both are off in `Video.tsx`).
 - **Ending:** hold the last scene ~1.5 s after the voice. If the SRT ends with a question or next-part teaser, show it as the last title.
 
 ## Royal style (default look, `src/royal.tsx`)
@@ -150,7 +153,7 @@ Weather on top of any outdoor background when the words say so: तूफ़ा�
 - **Demos:** `src/scenes.action-demo.tsx` (storm + Ravan laugh, Rishi lip-sync, gada strike, arrow) and `src/scenes.character-sheet.tsx` (all characters, one per second).
 
 ## Characters
-- **Kumbhkaran, Indra and story props (`src/props.tsx`, `RoyalKing sit belly`):** Kumbhkaran = `<RoyalKing beard belly dhoti="purple" sash="#C0602A" />` (bearded giant with a big belly; see the `Kumbh` preset in `scenes.kumbhkaran.tsx`). `RoyalKing sit` = seated tapasya in padmasana (crossed legs under the dhoti, hands resting on the knees; use `blink` for closed eyes). `<SleepingKing x y s f wake />` = a RoyalKing lying on a gold bed, head on the pillow, chest breathing, `Zzz` rising; `wake={1}` opens his eyes. `INDRA` / `INDRA_SCARED` looks (fair skin, gold kavach, royal crown, vajra) for `<Figure>`. Props: `<Throne>` (golden Indrasan/simhasan), `<ThoughtBubble>` (any content inside), `<SpeechBubble text>` (a word coming out of a mouth), `<WordFlip from to at>` (word card flips like a coin), `<Tarazu left right tilt>` (golden scale with words on the pans), `<LightOrb a b x1 y1 x2 y2>` (divine light travelling, e.g. Saraswati to a tongue), `<Zzz>`. Example reel: `src/scenes.kumbhkaran.tsx` (63 s, Indrasan -> Nidrasan).
+- **Kumbhkaran, Indra and story props (`src/props.tsx`, `RoyalKing sit belly`):** Kumbhkaran = `<RoyalKing beard belly dhoti="purple" sash="#C0602A" />` (bearded giant with a big belly; see the `Kumbh` preset in `scenes.kumbhkaran.tsx`). `RoyalKing namaste` = both hands joined in pranam (pleading, praying, bowing). `RoyalKing sit` = seated tapasya in padmasana (crossed legs under the dhoti, hands resting on the knees; use `blink` for closed eyes). `<SleepingKing x y s f wake />` = a RoyalKing lying on a gold bed, head on the pillow, chest breathing, `Zzz` rising; `wake={1}` opens his eyes. `INDRA` / `INDRA_SCARED` looks (fair skin, gold kavach, royal crown, vajra) for `<Figure>`. Props: `<Throne>` (golden Indrasan/simhasan), `<ThoughtBubble>` (any content inside), `<SpeechBubble text>` (a word coming out of a mouth), `<WordFlip from to at>` (word card flips like a coin), `<Tarazu left right tilt>` (golden scale with words on the pans), `<LightOrb a b x1 y1 x2 y2>` (divine light travelling, e.g. Saraswati to a tongue), `<Zzz>`. Example reel: `src/scenes.kumbhkaran.tsx` (63 s, Indrasan -> Nidrasan).
 - **Anant-shayan (Vishnu on Sheshnag, `src/anant.tsx`):** `<AnantShayan x={262} y={780-790} s={0.92} f blink talk talkL lakshmi feather halo />` - Vishnu reclining on the 3-ring coiled Sheshnag in the ocean, head on a cushion under a 7-hood canopy, four arms, TWO from each shoulder (never three on one side): left/cushion shoulder = one arm with the elbow on the cushion and a long forearm lying forward along the bed + one raised beside the head holding the spinning Sudarshan chakra; right shoulder = one holding the shankh (upper arm forward, forearm lifted) + one long arm reaching forward along his thigh to the knee, yellow pitambar; Lakshmi (red saree, green blouse, royal crown, 4 arms: lotus, blessing, one pressing his feet) sits at his feet. Use for क्षीरसागर / शेषशैया / अनंतशयन / विष्णु विश्राम / लक्ष्मी चरण सेवा, on `BgVaikunth` (milk ocean) or `BgOcean time="day"`. `lakshmi={false}` for Vishnu alone; `feather={false}` drops the peacock feather. Demo: `src/scenes.anant-demo.tsx`.
 - **Shiv (ready):** `<Shiv x y s f blink calm thirdEye look halo bless sit />` - light-blue skin, jatajoot with crescent moon and flowing Ganga, tripundra + third eye, neelkanth with a green snake, rudraksh malas, tiger-skin.
   - Standing (default): trishul with swinging damru in the left hand, abhaya/blessing palm in the right; `bless` 0..1 raises the right hand. Feet at y~760, `s` ~0.9.
@@ -330,6 +333,11 @@ import { SFX } from './data';
 import { Overlay, useFonts } from './chrome';
 import { SCENES } from './scenes';
 
+/** User preference: NO background music bed and NO whoosh on every cut by default.
+ *  Sound effects come only from SFX in data.ts, placed at the important story moments. */
+const BG_PAD = false;
+const CUT_WHOOSH = false;
+
 export const Video: React.FC = () => {
   useFonts();
   return (
@@ -341,8 +349,8 @@ export const Video: React.FC = () => {
       ))}
       <Overlay />
       <Audio src={staticFile('voice.mp3')} volume={1} />
-      <Audio src={staticFile('sfx/pad.wav')} volume={0.09} />
-      {SCENES.slice(1).map(({ s }, i) => (
+      {BG_PAD && <Audio src={staticFile('sfx/pad.wav')} volume={0.09} />}
+      {CUT_WHOOSH && SCENES.slice(1).map(({ s }, i) => (
         <Sequence key={`k${i}`} from={T(s)}>
           <Audio src={staticFile('sfx/whoosh.wav')} volume={0.18} />
         </Sequence>
@@ -1774,10 +1782,34 @@ export const RSword: React.FC = () => (
   </g>
 );
 
-type KingP = { x: number; y: number; s?: number; f: number; blink?: boolean; angry?: boolean; beard?: boolean; dhoti?: 'crimson' | 'purple'; sash?: string; armL?: [number, number]; armR?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; heads?: number; look?: number; talk?: number; margin?: number; sit?: boolean; belly?: boolean };
+/** both hands joined in pranam in front of the chest (used by RoyalKing namaste) */
+const Namaste: React.FC<{ breathe: number }> = ({ breathe }) => {
+  const arm = (sx: number) => {
+    const d = `M${sx} ${-400 + breathe} L${sx * 1.22} ${-312} L${sx * 0.16} ${-350}`;
+    return (
+      <g key={sx}>
+        <path d={d} stroke={R.line} strokeWidth={24} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <path d={d} stroke={R.skin} strokeWidth={21} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <circle cx={sx} cy={-400 + breathe} r={13} fill="url(#rSkin)" />
+        <rect x={sx * 1.1 - 12} y={-362} width={24} height={6} rx={2.5} fill="url(#rGoldH)" transform={`rotate(${sx > 0 ? 40 : -40},${sx * 1.1},${-359})`} />
+        <rect x={sx * 0.5 - 10} y={-340} width={20} height={5} rx={2} fill="url(#rGoldH)" transform={`rotate(${sx > 0 ? 62 : -62},${sx * 0.5},${-338})`} />
+      </g>
+    );
+  };
+  return (
+    <g>
+      {arm(-60)}{arm(60)}
+      {/* joined palms pointing up */}
+      <path d="M-1 -344 Q-14 -360 -9 -386 Q-4 -398 -1 -392Z" fill={R.skin} stroke={R.line} strokeWidth={0.9} />
+      <path d="M1 -344 Q14 -360 9 -386 Q4 -398 1 -392Z" fill={R.skinL} stroke={R.line} strokeWidth={0.9} />
+    </g>
+  );
+};
+
+type KingP = { x: number; y: number; s?: number; f: number; blink?: boolean; angry?: boolean; beard?: boolean; dhoti?: 'crimson' | 'purple'; sash?: string; armL?: [number, number]; armR?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; heads?: number; look?: number; talk?: number; margin?: number; sit?: boolean; belly?: boolean; namaste?: boolean };
 
 /** Royal king figure (Ravan with heads=10, any king/asur-raja with heads=1). Arms default to hands-on-hips. */
-export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard, dhoti = 'crimson', sash = R.sashG, armL = [7, -4], armR = [-7, 4], itemR, itemL, heads = 1, look = 0, talk = 0, margin = 26, sit = false, belly = false }) => {
+export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard, dhoti = 'crimson', sash = R.sashG, armL = [7, -4], armR = [-7, 4], itemR, itemL, heads = 1, look = 0, talk = 0, margin = 26, sit = false, belly = false, namaste = false }) => {
   const breathe = Math.sin(f / 22) * 1.5;
   const sway = Math.sin(f / 37) * 1.2;
   const headY = -482;
@@ -1809,7 +1841,7 @@ export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard
       )}
       <g transform={`translate(0,${up})`}>
       {/* back arm (screen-right, viewer) */}
-      <RArm x={60} y={-400 + breathe} a1={sit ? -9 : armR[0]} a2={sit ? 6 : armR[1]} item={itemR} fist={!!itemR} />
+      {!namaste && <RArm x={60} y={-400 + breathe} a1={sit ? -9 : armR[0]} a2={sit ? 6 : armR[1]} item={itemR} fist={!!itemR} />}
       {/* dhoti */}
       {!sit && <>
       <path d="M-64 -230 L64 -230 Q74 -110 70 0 L-70 0 Q-74 -110 -64 -230Z" fill={`url(#r${dhoti === 'crimson' ? 'Crimson' : 'Purple'})`} />
@@ -1837,7 +1869,8 @@ export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard
       {side.map(({ n, dir }, i) => head(`s${i}`, dir * n * spacing, 1.1))}
       {head('main', 0, 1.24)}
       {/* front arm (screen-left) */}
-      <RArm x={-60} y={-400 + breathe} a1={sit ? 9 : armL[0]} a2={sit ? -6 : armL[1]} item={itemL} fist={!!itemL} />
+      {!namaste && <RArm x={-60} y={-400 + breathe} a1={sit ? 9 : armL[0]} a2={sit ? -6 : armL[1]} item={itemL} fist={!!itemL} />}
+      {namaste && <Namaste breathe={breathe} />}
       </g>
     </g>
   );
@@ -3354,12 +3387,12 @@ const S11: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); const sleep
     <Figure x={150} y={850} s={0.74} f={f} look={BRAHMA} />
     <Kumbh x={395} y={880} s={0.62} f={f} sit closed={sleep} />
     {f >= L(t0, 38.2) && <Zzz x={420} y={620} f={f} s={0.8} />}</Stage>); };
-// 12. "रावण दौड़ा भाई के लिए गुहार लगाने।" – Ravan hurries to Brahma, hands stretched out
+// 12. "रावण दौड़ा भाई के लिए गुहार लगाने।" – Ravan hurries to Brahma, then joins both hands in pranam
 const S12: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); const x = interpolate(f, [0, 40], [440, 360], clamp); const bob = f < 40 ? Math.abs(Math.sin(f / 3)) * 6 : 0; return (
   <Stage dur={dur} push={0.05}><Defs /><BgForest f={f + 30} time="sunset" />
     <GodRays cx={140} cy={420} f={f * 2} color="#FFE7A0" op={0.1} />
     <Figure x={140} y={850} s={0.74} f={f} look={BRAHMA} />
-    <RoyalKing x={x} y={900 - bob} s={0.6} f={f} heads={10} armL={[28, -6]} armR={[20, -6]} blink={blinkAt(f)} /></Stage>); };
+    <RoyalKing x={x} y={900 - bob} s={0.6} f={f} heads={10} namaste={f >= 44} armL={[16, -6]} armR={[-16, 6]} blink={blinkAt(f)} /></Stage>); };
 // 13. "कहा जाता है छह महीने सोना, एक दिन जागना।" – asleep in the palace; one day the eyes open
 const S13: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); const wake = f >= L(t0, 45.7) ? 1 : 0; return (
   <Stage dur={dur} push={0.05} origin="50% 70%"><Defs /><BgRoyalNight f={f} />

@@ -5,6 +5,11 @@ import { SFX } from './data';
 import { Overlay, useFonts } from './chrome';
 import { SCENES } from './scenes';
 
+/** User preference: NO background music bed and NO whoosh on every cut by default.
+ *  Sound effects come only from SFX in data.ts, placed at the important story moments. */
+const BG_PAD = false;
+const CUT_WHOOSH = false;
+
 export const Video: React.FC = () => {
   useFonts();
   return (
@@ -16,8 +21,8 @@ export const Video: React.FC = () => {
       ))}
       <Overlay />
       <Audio src={staticFile('voice.mp3')} volume={1} />
-      <Audio src={staticFile('sfx/pad.wav')} volume={0.09} />
-      {SCENES.slice(1).map(({ s }, i) => (
+      {BG_PAD && <Audio src={staticFile('sfx/pad.wav')} volume={0.09} />}
+      {CUT_WHOOSH && SCENES.slice(1).map(({ s }, i) => (
         <Sequence key={`k${i}`} from={T(s)}>
           <Audio src={staticFile('sfx/whoosh.wav')} volume={0.18} />
         </Sequence>

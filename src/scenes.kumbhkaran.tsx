@@ -86,12 +86,12 @@ const S11: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); const sleep
     <Figure x={150} y={850} s={0.74} f={f} look={BRAHMA} />
     <Kumbh x={395} y={880} s={0.62} f={f} sit closed={sleep} />
     {f >= L(t0, 38.2) && <Zzz x={420} y={620} f={f} s={0.8} />}</Stage>); };
-// 12. "रावण दौड़ा भाई के लिए गुहार लगाने।" – Ravan hurries to Brahma, hands stretched out
+// 12. "रावण दौड़ा भाई के लिए गुहार लगाने।" – Ravan hurries to Brahma, then joins both hands in pranam
 const S12: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); const x = interpolate(f, [0, 40], [440, 360], clamp); const bob = f < 40 ? Math.abs(Math.sin(f / 3)) * 6 : 0; return (
   <Stage dur={dur} push={0.05}><Defs /><BgForest f={f + 30} time="sunset" />
     <GodRays cx={140} cy={420} f={f * 2} color="#FFE7A0" op={0.1} />
     <Figure x={140} y={850} s={0.74} f={f} look={BRAHMA} />
-    <RoyalKing x={x} y={900 - bob} s={0.6} f={f} heads={10} armL={[28, -6]} armR={[20, -6]} blink={blinkAt(f)} /></Stage>); };
+    <RoyalKing x={x} y={900 - bob} s={0.6} f={f} heads={10} namaste={f >= 44} armL={[16, -6]} armR={[-16, 6]} blink={blinkAt(f)} /></Stage>); };
 // 13. "कहा जाता है छह महीने सोना, एक दिन जागना।" – asleep in the palace; one day the eyes open
 const S13: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); const wake = f >= L(t0, 45.7) ? 1 : 0; return (
   <Stage dur={dur} push={0.05} origin="50% 70%"><Defs /><BgRoyalNight f={f} />
