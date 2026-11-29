@@ -46,13 +46,20 @@ const Quad: React.FC<{ x: number; y: number; s?: number; f: number; gait?: Gait;
   const C = CYCLE[gait];
   const p = (f / 30) * C.hz * Math.PI * 2;
   const bob = Math.sin(p * 2) * C.bob;
-  const bodyY = -(S.legUp + S.legLo) - S.h * 0.3 + bob + (gait === 'sit' ? S.legUp * 0.9 : 0);
+  const sit = gait === 'sit';
+  // sitting: body rests low on the ground, legs folded underneath
+  const bodyY = sit ? -S.h * 0.5 - S.legW * 0.35 + bob * 0.3 : -(S.legUp + S.legLo) - S.h * 0.3 + bob;
+  const drop = bodyY - (-(S.legUp + S.legLo) - S.h * 0.3); // back/front decorations follow the body when it sits
   const hipB = -S.len / 2 + S.legW, hipF = S.len / 2 - S.legW * 1.1;
   const leg = (i: number, hx: number, far: boolean) => {
     const ph = p + C.ph[i] * Math.PI * 2;
     let a = Math.sin(ph) * C.sw, k = Math.max(0, Math.sin(ph + (i < 2 ? 0.9 : -0.9))) * C.kn;
     if (i >= 2) k = -k; // hind legs bend the other way
-    if (gait === 'sit') { a = i < 2 ? 8 : 80; k = i < 2 ? 0 : 150; }
+    if (sit) {
+      // front legs: knee on the ground, lower leg tucked forward; hind legs: thigh forward, shin + hoof lying back
+      if (i < 2) { a = 20; k = -65; } else { a = 41; k = 125; }
+      return <Leg key={i} x={hx} y={bodyY + S.h * 0.25} a={a} k={k} up={S.h * 0.5} lo={S.h * (i < 2 ? 0.55 : 0.46)} w={S.legW} c={far ? S.pal.bodyD : S.pal.body} line={S.pal.line} hoof={S.pal.hoof} elephant={S.elephant} />;
+    }
     if (gait === 'gallop' && i < 2) a += 8;
     return <Leg key={i} x={hx} y={bodyY + S.h * 0.25} a={a} k={k} up={S.legUp} lo={S.legLo} w={S.legW} c={far ? S.pal.bodyD : S.pal.body} line={S.pal.line} hoof={S.pal.hoof} elephant={S.elephant} />;
   };
@@ -63,7 +70,7 @@ const Quad: React.FC<{ x: number; y: number; s?: number; f: number; gait?: Gait;
       {/* far legs */}
       {leg(1, hipF + 6, true)}{leg(3, hipB + 6, true)}
       <g transform={`translate(${-S.len / 2},${bodyY - S.h * 0.15})`}>{S.tail(tailSwing)}</g>
-      {S.back?.(f)}
+      <g transform={`translate(0,${drop})`}>{S.back?.(f)}</g>
       {/* body */}
       <g transform={`translate(0,${bodyY})`}>
         <rect x={-S.len / 2} y={-S.h / 2} width={S.len} height={S.h} rx={S.h / 2} fill={S.pal.body} stroke={S.pal.line} strokeWidth={1.2} />
@@ -73,7 +80,9 @@ const Quad: React.FC<{ x: number; y: number; s?: number; f: number; gait?: Gait;
       </g>
       {/* near legs */}
       {leg(0, hipF, false)}{leg(2, hipB, false)}
-      {S.front?.(f)}
+      {sit && <ellipse cx={hipB + S.legW * 0.9} cy={bodyY + S.h * 0.12} rx={S.h * 0.46} ry={S.h * 0.38} fill={S.pal.body} stroke={S.pal.line} strokeWidth={1.2} />}
+      {sit && <ellipse cx={hipB + S.legW * 0.6} cy={bodyY - S.h * 0.02} rx={S.h * 0.24} ry={S.h * 0.12} fill={S.pal.light} opacity={0.5} />}
+      <g transform={`translate(0,${drop})`}>{S.front?.(f)}</g>
       <g transform={`translate(${(S.neck ?? [S.len / 2, -S.h * 0.2])[0]},${bodyY + (S.neck ?? [0, -S.h * 0.2])[1]})`}>{S.head(bob * 0.6 + (gait === 'gallop' ? Math.sin(p * 2 + 1) * 3 : 0), f)}</g>
     </g>
   );

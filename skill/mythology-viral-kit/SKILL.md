@@ -83,7 +83,7 @@ The user's chosen look: semi-shaded flat vector, no thick outlines, glossy "oil-
 One quadruped rig with gaits `idle | walk | gallop | sit` (legs swing in a real cycle, body bobs, mane/tail flow). Origin = ground under the animal, facing RIGHT; `flip` faces left; full shot `s` 1.2-1.6.
 - `<Horse x y s f gait color="brown|black|white" divine flip />` - capsule body, gold bridle and neck chain, flowing strand mane. `divine` = glow + sparkle (Uchchaihshravas, Surya's horses).
 - `<Rath x y s f speed={0..1} horses={2|4} color flag divine rider={<Character x={0} y={0} s={0.3} .../>} />` - wooden-gold chariot, spinning spoked wheel, waving flag with emblem, dust behind; horses gallop when speed > 0.6. Keep the whole rath inside the frame (rule 12): move it a little across the scene (e.g. x 80 -> 150) instead of entering from off-screen.
-- `<Elephant gait airavat />` (swinging trunk, flapping ears, gold head ornament, red saddle cloth; `airavat` = white, extra tusks), `<Lion gait roar={0..1} />` (Durga's vahan), `<Bull gait="sit" divine />` (Nandi), `<Bull cow gait="walk" />` (Gokul cows, Kamdhenu), `<Deer golden gait="gallop" />` (Maricha), `<Naag hoods={1|5|7} gold />` (cobra / Sheshnag), `<Garuda flip eagle />` (flying, wings flap).
+- `<Elephant gait airavat />` (swinging trunk, flapping ears, gold head ornament, red saddle cloth; `airavat` = white, extra tusks), `<Lion gait roar={0..1} />` (Durga's vahan), `<Bull gait="sit" divine />` (Nandi, seated: body rests on the ground, front knees folded forward, hind thighs forward with shins and hooves lying back; saddle cloth and spots stay on the body), `<Bull cow gait="walk" />` (Gokul cows, Kamdhenu), `<Deer golden gait="gallop" />` (Maricha), `<Naag hoods={1|5|7} gold />` (cobra / Sheshnag), `<Garuda flip eagle />` (flying, wings flap).
 - `<Flag x y h f c len emblem dir />` waving pennant; `<Army f y c flagC s />` row of soldier silhouettes with spears and flags.
 - `<ArrowVolley f start n dur dir />` arrow shower in an arc (day or night); `<ArrowClash f x1 x2 y start hit />` two arrows meet mid-air with a spark (sfx `arrow` + `clang` + `flash`).
 - Archer duel: two characters facing each other with straight bow arms (`Bow` in hand, rotate(90) for RoyalKing), far enough apart that the clash point is clear of both bows (see `scenes.animals-demo.tsx`).
@@ -2472,13 +2472,20 @@ const Quad: React.FC<{ x: number; y: number; s?: number; f: number; gait?: Gait;
   const C = CYCLE[gait];
   const p = (f / 30) * C.hz * Math.PI * 2;
   const bob = Math.sin(p * 2) * C.bob;
-  const bodyY = -(S.legUp + S.legLo) - S.h * 0.3 + bob + (gait === 'sit' ? S.legUp * 0.9 : 0);
+  const sit = gait === 'sit';
+  // sitting: body rests low on the ground, legs folded underneath
+  const bodyY = sit ? -S.h * 0.5 - S.legW * 0.35 + bob * 0.3 : -(S.legUp + S.legLo) - S.h * 0.3 + bob;
+  const drop = bodyY - (-(S.legUp + S.legLo) - S.h * 0.3); // back/front decorations follow the body when it sits
   const hipB = -S.len / 2 + S.legW, hipF = S.len / 2 - S.legW * 1.1;
   const leg = (i: number, hx: number, far: boolean) => {
     const ph = p + C.ph[i] * Math.PI * 2;
     let a = Math.sin(ph) * C.sw, k = Math.max(0, Math.sin(ph + (i < 2 ? 0.9 : -0.9))) * C.kn;
     if (i >= 2) k = -k; // hind legs bend the other way
-    if (gait === 'sit') { a = i < 2 ? 8 : 80; k = i < 2 ? 0 : 150; }
+    if (sit) {
+      // front legs: knee on the ground, lower leg tucked forward; hind legs: thigh forward, shin + hoof lying back
+      if (i < 2) { a = 20; k = -65; } else { a = 41; k = 125; }
+      return <Leg key={i} x={hx} y={bodyY + S.h * 0.25} a={a} k={k} up={S.h * 0.5} lo={S.h * (i < 2 ? 0.55 : 0.46)} w={S.legW} c={far ? S.pal.bodyD : S.pal.body} line={S.pal.line} hoof={S.pal.hoof} elephant={S.elephant} />;
+    }
     if (gait === 'gallop' && i < 2) a += 8;
     return <Leg key={i} x={hx} y={bodyY + S.h * 0.25} a={a} k={k} up={S.legUp} lo={S.legLo} w={S.legW} c={far ? S.pal.bodyD : S.pal.body} line={S.pal.line} hoof={S.pal.hoof} elephant={S.elephant} />;
   };
@@ -2489,7 +2496,7 @@ const Quad: React.FC<{ x: number; y: number; s?: number; f: number; gait?: Gait;
       {/* far legs */}
       {leg(1, hipF + 6, true)}{leg(3, hipB + 6, true)}
       <g transform={`translate(${-S.len / 2},${bodyY - S.h * 0.15})`}>{S.tail(tailSwing)}</g>
-      {S.back?.(f)}
+      <g transform={`translate(0,${drop})`}>{S.back?.(f)}</g>
       {/* body */}
       <g transform={`translate(0,${bodyY})`}>
         <rect x={-S.len / 2} y={-S.h / 2} width={S.len} height={S.h} rx={S.h / 2} fill={S.pal.body} stroke={S.pal.line} strokeWidth={1.2} />
@@ -2499,7 +2506,9 @@ const Quad: React.FC<{ x: number; y: number; s?: number; f: number; gait?: Gait;
       </g>
       {/* near legs */}
       {leg(0, hipF, false)}{leg(2, hipB, false)}
-      {S.front?.(f)}
+      {sit && <ellipse cx={hipB + S.legW * 0.9} cy={bodyY + S.h * 0.12} rx={S.h * 0.46} ry={S.h * 0.38} fill={S.pal.body} stroke={S.pal.line} strokeWidth={1.2} />}
+      {sit && <ellipse cx={hipB + S.legW * 0.6} cy={bodyY - S.h * 0.02} rx={S.h * 0.24} ry={S.h * 0.12} fill={S.pal.light} opacity={0.5} />}
+      <g transform={`translate(0,${drop})`}>{S.front?.(f)}</g>
       <g transform={`translate(${(S.neck ?? [S.len / 2, -S.h * 0.2])[0]},${bodyY + (S.neck ?? [0, -S.h * 0.2])[1]})`}>{S.head(bob * 0.6 + (gait === 'gallop' ? Math.sin(p * 2 + 1) * 3 : 0), f)}</g>
     </g>
   );
