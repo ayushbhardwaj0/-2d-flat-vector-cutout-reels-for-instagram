@@ -27,6 +27,8 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 10. **Every action has its sound, at the exact frame:** strike, arrow, laugh, roar, lightning, conch, damru, magic. See "Lip-sync, shine, weather and action". Big hits also get `shake` and a short flash.
 11. **When unsure, ask the user** (in Hindi, one short question) instead of guessing: e.g. which deity form, whether a character speaks or is narrated, which weapon.
 
+12. **Every character fully inside the 9:16 frame - never cut by the screen edge.** The whole figure (crown tips, all heads, all arms and weapons, trishul/bow tips) stays inside x 20..520 of the 540-wide design space, below the title (y > 135) and, for full shots, feet above y ~830. Remember the Stage push-in zooms toward the end of a scene, so keep ~25 px extra margin at the sides. Ravan: `RoyalKing heads={10}` squeezes its head spacing automatically to fit (`margin` prop, default 26) - never place him so heads go off-screen, and for a 10-head close-up use `s` <= 1.05 with `x` near 270. Many-armed deities (Durga 8 arms, Vishnu, Ganesh, Lakshmi) and long weapons: check their widest frame. Close-ups may cut the body at the bottom only (waist/legs), never the heads, crowns or side heads.
+
 ## Procedure
 0. **Environment:** `node -v` (>=18), `ffmpeg -version`, `python3 -c "import numpy, PIL"` (else `pip install numpy pillow --break-system-packages`), a browser for Remotion: `ls /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell` or `which chromium google-chrome`; else `npx remotion browser ensure`. If no browser can run, tell the user (Hindi) that video cannot be rendered here and stop. Use `--concurrency` = min(`nproc`, 2).
 1. **Create the project from this file:** find this SKILL.md (`SK=$(find / -name SKILL.md -path "*mythology-viral-kit*" 2>/dev/null | head -1)`), then write every embedded file:
@@ -46,7 +48,7 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 5. **Write the two story files** (the embedded versions are only a 12 s EXAMPLE: replace their contents completely):
    - `src/data.ts`: `TOTAL`, `CAPS`, `TITLES`, `SPEAK` (keep `{}` unless a mouth is animated), `SFX`.
    - `src/scenes.tsx`: one component per scene + the `SCENES` list.
-6. **Verify before rendering:** for each still, compare it with its SRT line: right character, pose, place, action? Fix any mismatch before rendering. Then: `npx tsc --noEmit`; render one still per scene and per tricky caption (`npx remotion still src/index.ts StoryVideo out/f_N.png --frame N --browser-executable=<browser>`), tile them with PIL into one contact sheet and LOOK at it. Fix: crown or head touching the title, content under the caption, caption wider than the frame, broken conjuncts (प्रस्थान, सुदर्शन, वैकुंठ, क्रोध). Never render blind.
+6. **Verify before rendering:** for each still, compare it with its SRT line: right character, pose, place, action? Fix any mismatch before rendering. Then: `npx tsc --noEmit`; render one still per scene and per tricky caption (`npx remotion still src/index.ts StoryVideo out/f_N.png --frame N --browser-executable=<browser>`), tile them with PIL into one contact sheet and LOOK at it. Render each scene twice: near its first frame and at its LAST frame (the push-in zoom is largest there). Fix: any character, head, crown, arm or weapon cut by the frame edge (rule 12); crown or head touching the title, content under the caption, caption wider than the frame, broken conjuncts (प्रस्थान, सुदर्शन, वैकुंठ, क्रोध). Never render blind.
 7. **Render:** `nohup npx remotion render src/index.ts StoryVideo out/reel.mp4 --codec h264 --crf 20 --overwrite --concurrency 2 --browser-executable=<browser> > out/render.log 2>&1 &` and poll `tail -c 200 out/render.log` until done (about 4-5 min per 60 s on 2 cores). Do not end the turn while it runs.
 8. **Deliver:** `ffmpeg -y -i out/reel.mp4 -c:v libx264 -preset veryfast -crf 24 -pix_fmt yuv420p -c:a aac -b:a 160k -af loudnorm=I=-16:TP=-1.5:LRA=11 -movflags +faststart final.mp4`; `ffprobe` must show 1080x1920, 30 fps, duration = TOTAL; look at 3-4 frames of final.mp4; send it with SendUserFile plus the one-line note (Hindi).
 
@@ -1743,15 +1745,20 @@ export const RSword: React.FC = () => (
   </g>
 );
 
-type KingP = { x: number; y: number; s?: number; f: number; blink?: boolean; angry?: boolean; beard?: boolean; dhoti?: 'crimson' | 'purple'; sash?: string; armL?: [number, number]; armR?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; heads?: number; look?: number; talk?: number };
+type KingP = { x: number; y: number; s?: number; f: number; blink?: boolean; angry?: boolean; beard?: boolean; dhoti?: 'crimson' | 'purple'; sash?: string; armL?: [number, number]; armR?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; heads?: number; look?: number; talk?: number; margin?: number };
 
 /** Royal king figure (Ravan with heads=10, any king/asur-raja with heads=1). Arms default to hands-on-hips. */
-export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard, dhoti = 'crimson', sash = R.sashG, armL = [7, -4], armR = [-7, 4], itemR, itemL, heads = 1, look = 0, talk = 0 }) => {
+export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard, dhoti = 'crimson', sash = R.sashG, armL = [7, -4], armR = [-7, 4], itemR, itemL, heads = 1, look = 0, talk = 0, margin = 26 }) => {
   const breathe = Math.sin(f / 22) * 1.5;
   const sway = Math.sin(f / 37) * 1.2;
   const headY = -482;
   const extra = Math.max(0, heads - 1);
   const side = Array.from({ length: extra }, (_, i) => { const n = Math.floor(i / 2) + 1; const dir = i % 2 ? 1 : -1; return { n, dir }; }).sort((a, b) => b.n - a.n);
+  // FRAME-SAFE: squeeze head spacing so every head (with crown) stays inside the 540-wide 9:16 frame,
+  // leaving `margin` px for the Stage push-in zoom. Half a side head incl. crown flares = 46 units.
+  const nL = Math.ceil(extra / 2), nR = Math.floor(extra / 2);
+  const fitL = nL ? ((x - margin) / s - 46) / nL : 62, fitR = nR ? ((540 - margin - x) / s - 46) / nR : 62;
+  const spacing = Math.max(22, Math.min(62, fitL, fitR));
   const head = (key: React.Key, dx: number, sc: number) => (
     <g key={key} transform={`translate(${dx},${headY + breathe * 0.5}) scale(${sc})`}>
       <Talk value={key === 'main' ? talk : 0}><RoyalFace blink={blink} angry={angry} beard={beard} look={look} /></Talk>
@@ -1783,7 +1790,7 @@ export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard
       {Array.from({ length: 9 }, (_, i) => <Pearl key={i} x={-56 + i * 14} y={-238} r={1.8} />)}
       <Gem y={-238} r={5} />
       {/* heads: side heads behind, smaller, then the main head */}
-      {side.map(({ n, dir }, i) => head(`s${i}`, dir * n * 62, 1.1))}
+      {side.map(({ n, dir }, i) => head(`s${i}`, dir * n * spacing, 1.1))}
       {head('main', 0, 1.24)}
       {/* front arm (screen-left) */}
       <RArm x={-60} y={-400 + breathe} a1={armL[0]} a2={armL[1]} item={itemL} fist={!!itemL} />

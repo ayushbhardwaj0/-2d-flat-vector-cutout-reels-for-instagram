@@ -295,15 +295,20 @@ export const RSword: React.FC = () => (
   </g>
 );
 
-type KingP = { x: number; y: number; s?: number; f: number; blink?: boolean; angry?: boolean; beard?: boolean; dhoti?: 'crimson' | 'purple'; sash?: string; armL?: [number, number]; armR?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; heads?: number; look?: number; talk?: number };
+type KingP = { x: number; y: number; s?: number; f: number; blink?: boolean; angry?: boolean; beard?: boolean; dhoti?: 'crimson' | 'purple'; sash?: string; armL?: [number, number]; armR?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; heads?: number; look?: number; talk?: number; margin?: number };
 
 /** Royal king figure (Ravan with heads=10, any king/asur-raja with heads=1). Arms default to hands-on-hips. */
-export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard, dhoti = 'crimson', sash = R.sashG, armL = [7, -4], armR = [-7, 4], itemR, itemL, heads = 1, look = 0, talk = 0 }) => {
+export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard, dhoti = 'crimson', sash = R.sashG, armL = [7, -4], armR = [-7, 4], itemR, itemL, heads = 1, look = 0, talk = 0, margin = 26 }) => {
   const breathe = Math.sin(f / 22) * 1.5;
   const sway = Math.sin(f / 37) * 1.2;
   const headY = -482;
   const extra = Math.max(0, heads - 1);
   const side = Array.from({ length: extra }, (_, i) => { const n = Math.floor(i / 2) + 1; const dir = i % 2 ? 1 : -1; return { n, dir }; }).sort((a, b) => b.n - a.n);
+  // FRAME-SAFE: squeeze head spacing so every head (with crown) stays inside the 540-wide 9:16 frame,
+  // leaving `margin` px for the Stage push-in zoom. Half a side head incl. crown flares = 46 units.
+  const nL = Math.ceil(extra / 2), nR = Math.floor(extra / 2);
+  const fitL = nL ? ((x - margin) / s - 46) / nL : 62, fitR = nR ? ((540 - margin - x) / s - 46) / nR : 62;
+  const spacing = Math.max(22, Math.min(62, fitL, fitR));
   const head = (key: React.Key, dx: number, sc: number) => (
     <g key={key} transform={`translate(${dx},${headY + breathe * 0.5}) scale(${sc})`}>
       <Talk value={key === 'main' ? talk : 0}><RoyalFace blink={blink} angry={angry} beard={beard} look={look} /></Talk>
@@ -335,7 +340,7 @@ export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard
       {Array.from({ length: 9 }, (_, i) => <Pearl key={i} x={-56 + i * 14} y={-238} r={1.8} />)}
       <Gem y={-238} r={5} />
       {/* heads: side heads behind, smaller, then the main head */}
-      {side.map(({ n, dir }, i) => head(`s${i}`, dir * n * 62, 1.1))}
+      {side.map(({ n, dir }, i) => head(`s${i}`, dir * n * spacing, 1.1))}
       {head('main', 0, 1.24)}
       {/* front arm (screen-left) */}
       <RArm x={-60} y={-400 + breathe} a1={armL[0]} a2={armL[1]} item={itemL} fist={!!itemL} />
