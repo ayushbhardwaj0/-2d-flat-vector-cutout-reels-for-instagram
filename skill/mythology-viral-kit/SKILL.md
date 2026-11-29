@@ -36,17 +36,24 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 
 ## Procedure
 0. **Environment:** `node -v` (>=18), `ffmpeg -version`, `python3 -c "import numpy, PIL"` (else `pip install numpy pillow --break-system-packages`), a browser for Remotion: `ls /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell` or `which chromium google-chrome`; else `npx remotion browser ensure`. If no browser can run, tell the user (Hindi) that video cannot be rendered here and stop. Use `--concurrency` = min(`nproc`, 2).
-1. **Create the project from this file:** find this SKILL.md (`SK=$(find / -name SKILL.md -path "*mythology-viral-kit*" 2>/dev/null | head -1)`), then write every embedded file:
+1. **Get the LATEST kit from GitHub first (always).** The user keeps every update in the GitHub repo `ayushbhardwaj0/-2d-flat-vector-cutout-reels-for-instagram` (code at the repo root, newest rules in `skill/mythology-viral-kit/SKILL.md`), so they never have to re-upload this skill. Clone it:
    ```bash
-   mkdir -p ~/mvk && cd ~/mvk && python3 - "$SK" <<'PY'
+   rm -rf ~/mvk && git clone --depth 1 https://github.com/ayushbhardwaj0/-2d-flat-vector-cutout-reels-for-instagram ~/mvk && cd ~/mvk && ls src
+   ```
+   - If the clone fails for access (private repo): in Claude Code call the `add_repo` tool with owner `ayushbhardwaj0`, repo `-2d-flat-vector-cutout-reels-for-instagram`, then clone again.
+   - **If the clone worked: open `~/mvk/skill/mythology-viral-kit/SKILL.md` and follow THAT file from here on** (it is newer than this one; its rules, characters, backgrounds and animals win). The project files are already in `~/mvk`, so skip the extraction below.
+   - Only if GitHub cannot be reached at all: tell the user in one Hindi line that the newest version could not be fetched and this skill's built-in copy is being used, then create the project from this file: find this SKILL.md (`SK=$(find / -name SKILL.md -path "*mythology-viral-kit*" 2>/dev/null | head -1)`) and write every embedded file:
+   ```bash
+   mkdir -p ~/mvk && cd ~/mvk && python3 - "$SK" <<'PY2'
    import re, sys, os
    md = open(sys.argv[1], encoding='utf-8').read()
    for path, body in re.findall(r'<!-- FILE: (\S+) -->\n```[a-z]*\n(.*?)\n```', md, re.S):
        os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
        open(path, 'w', encoding='utf-8').write(body + '\n'); print('wrote', path)
-   PY
-   npm install && npm i @fontsource/hind @fontsource/rozha-one
+   PY2
    ```
+   Then in `~/mvk`: `npm install && npm i @fontsource/hind @fontsource/rozha-one`.
+   - **When you improve the kit during a session** (fix a character, add a background/animal/rule) and the session can push to that repo: update the code AND `skill/mythology-viral-kit/SKILL.md` there (keep the embedded copies in this file in sync), commit, and push to `main`. Do not ask the user to re-upload the skill for such updates.
 2. **Fonts, voice, sounds:** `mkdir -p public/fonts && cp node_modules/@fontsource/hind/files/hind-devanagari-{600,700}-normal.woff2 node_modules/@fontsource/rozha-one/files/rozha-one-devanagari-400-normal.woff2 public/fonts/`. Copy the voice to `public/voice.mp3`. Get its length (`ffprobe -v error -show_entries format=duration -of csv=p=0 public/voice.mp3`), then `node gen-sfx.mjs <seconds>` and `python3 tools/make_rms.py public/voice.mp3 src/rms.json`. If the user gives an Instagram handle, put it in `src/brand.ts`.
 3. **Timing:** `ffmpeg -i public/voice.mp3 -af silencedetect=noise=-35dB:d=0.12 -f null - 2>&1 | grep silence_`. SRT blocks may cut mid-sentence: put caption and scene boundaries on real pauses (a caption ends at `silence_start`, the next starts at `silence_end`). `TOTAL` = voice length + 1.5 s; the last scene ends exactly at `TOTAL`.
 4. **Scene plan first (mandatory):** before writing code, read the full SRT and write a table, one row per scene: time | exact SRT words | who | pose | place + time of day -> background (rule 13, table in "Backgrounds by situation") | action + props | emotion | SFX. Check every row against its SRT words (who, pose, place, action). Only then write the files.
