@@ -150,7 +150,7 @@ Weather on top of any outdoor background when the words say so: तूफ़ा�
 - **Demos:** `src/scenes.action-demo.tsx` (storm + Ravan laugh, Rishi lip-sync, gada strike, arrow) and `src/scenes.character-sheet.tsx` (all characters, one per second).
 
 ## Characters
-- **Anant-shayan (Vishnu on Sheshnag, `src/anant.tsx`):** `<AnantShayan x={262} y={780-790} s={0.92} f blink talk talkL lakshmi feather halo />` - Vishnu reclining on the 3-ring coiled Sheshnag in the ocean, head on a cushion under a 7-hood canopy, four arms, TWO from each shoulder (never three on one side): left/cushion shoulder = one arm resting on the cushion + one raised beside the head holding the spinning Sudarshan chakra; right shoulder = one holding the shankh (upper arm forward, forearm lifted) + one resting on his knee, yellow pitambar; Lakshmi (red saree, green blouse, royal crown, 4 arms: lotus, blessing, one pressing his feet) sits at his feet. Use for क्षीरसागर / शेषशैया / अनंतशयन / विष्णु विश्राम / लक्ष्मी चरण सेवा, on `BgVaikunth` (milk ocean) or `BgOcean time="day"`. `lakshmi={false}` for Vishnu alone; `feather={false}` drops the peacock feather. Demo: `src/scenes.anant-demo.tsx`.
+- **Anant-shayan (Vishnu on Sheshnag, `src/anant.tsx`):** `<AnantShayan x={262} y={780-790} s={0.92} f blink talk talkL lakshmi feather halo />` - Vishnu reclining on the 3-ring coiled Sheshnag in the ocean, head on a cushion under a 7-hood canopy, four arms, TWO from each shoulder (never three on one side): left/cushion shoulder = one arm resting on the cushion + one raised beside the head holding the spinning Sudarshan chakra; right shoulder = one holding the shankh (upper arm forward, forearm lifted) + one long arm reaching forward along his thigh to the knee, yellow pitambar; Lakshmi (red saree, green blouse, royal crown, 4 arms: lotus, blessing, one pressing his feet) sits at his feet. Use for क्षीरसागर / शेषशैया / अनंतशयन / विष्णु विश्राम / लक्ष्मी चरण सेवा, on `BgVaikunth` (milk ocean) or `BgOcean time="day"`. `lakshmi={false}` for Vishnu alone; `feather={false}` drops the peacock feather. Demo: `src/scenes.anant-demo.tsx`.
 - **Shiv (ready):** `<Shiv x y s f blink calm thirdEye look halo bless sit />` - light-blue skin, jatajoot with crescent moon and flowing Ganga, tripundra + third eye, neelkanth with a green snake, rudraksh malas, tiger-skin.
   - Standing (default): trishul with swinging damru in the left hand, abhaya/blessing palm in the right; `bless` 0..1 raises the right hand. Feet at y~760, `s` ~0.9.
   - Seated meditation (`sit`): padmasana on a rock with tiger-skin, both hands in gyan mudra on the knees, trishul planted beside; origin = ground under the rock: full shot `y` ~735, `s` ~0.95; close-up `y` ~1000, `s` ~1.35. Use with `calm` (half-closed eyes, gentle smile) and `<Om x y f k />` floating above for dhyan scenes.
@@ -3027,8 +3027,8 @@ export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number
         <Hand x={-5} y={-250} c={VS.skin} line={VS.line} />
         <g transform="translate(0,-264) rotate(-10) scale(1.1)"><Shankh /></g>
         {/* RIGHT shoulder, arm 4: rests along the body on the knee */}
-        <Limb pts={[[-68, -188], [-12, -170], [42, -166]]} w={16} c={VS.skin} line={VS.line} />
-        <Hand x={48} y={-166} c={VS.skin} line={VS.line} />
+        <Limb pts={[[-68, -188], [6, -176], [84, -170]]} w={16} c={VS.skin} line={VS.line} />
+        <Hand x={91} y={-169} c={VS.skin} line={VS.line} />
         {/* head with halo and royal crown */}
         <circle cx={HX} cy={HY - 10} r={58 * halo} fill="#FFE8A0" opacity={0.35} />
         <circle cx={HX} cy={HY - 10} r={46 * halo} fill="#FFF2C0" opacity={0.4} />

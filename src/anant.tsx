@@ -109,8 +109,8 @@ export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number
         <Hand x={-5} y={-250} c={VS.skin} line={VS.line} />
         <g transform="translate(0,-264) rotate(-10) scale(1.1)"><Shankh /></g>
         {/* RIGHT shoulder, arm 4: rests along the body on the knee */}
-        <Limb pts={[[-68, -188], [-12, -170], [42, -166]]} w={16} c={VS.skin} line={VS.line} />
-        <Hand x={48} y={-166} c={VS.skin} line={VS.line} />
+        <Limb pts={[[-68, -188], [6, -176], [84, -170]]} w={16} c={VS.skin} line={VS.line} />
+        <Hand x={91} y={-169} c={VS.skin} line={VS.line} />
         {/* head with halo and royal crown */}
         <circle cx={HX} cy={HY - 10} r={58 * halo} fill="#FFE8A0" opacity={0.35} />
         <circle cx={HX} cy={HY - 10} r={46 * halo} fill="#FFF2C0" opacity={0.4} />
