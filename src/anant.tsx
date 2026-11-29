@@ -76,9 +76,7 @@ export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number
 
       {/* ---- VISHNU reclining ---- */}
       <g transform={`translate(0,${br})`}>
-        {/* LEFT shoulder (cushion side), arm 1: rests down on the cushion */}
-        <Limb pts={[[-138, -192], [-170, -172], [-190, -146]]} w={16} c={VS.skinD} line={VS.line} />
-        <Hand x={-193} y={-141} c={VS.skinD} line={VS.line} />
+
         {/* legs in yellow pitambar, extended to the right */}
         <path d="M-60 -170 Q40 -178 150 -138 L160 -112 Q40 -110 -60 -112Z" fill="#F2B82A" stroke="#B07A10" strokeWidth={1.5} />
         <path d="M-40 -150 Q50 -150 140 -126" stroke="#C88A14" strokeWidth={2} fill="none" />
@@ -100,6 +98,9 @@ export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number
         <path d={`M-134 -200 Q-110 ${-120} -64 -200`} stroke="#2E8A4A" strokeWidth={2} fill="none" />
         {Array.from({ length: 12 }, (_, i) => { const t = i / 11; return <circle key={i} cx={-134 + 70 * t} cy={-200 + Math.sin(t * Math.PI) * 76} r={3} fill={['#E8402A', '#F2E8D8', '#E8A020'][i % 3]} />; })}
         <path d="M-118 -114 L-52 -116" stroke="url(#rGold)" strokeWidth={6} />
+        {/* LEFT shoulder (cushion side), arm 1: upper arm down onto the cushion, long forearm lying forward along the bed */}
+        <Limb pts={[[-140, -190], [-178, -146], [-96, -100]]} w={16} c={VS.skin} line={VS.line} />
+        <Hand x={-89} y={-98} c={VS.skin} line={VS.line} />
         {/* LEFT shoulder, arm 2: rises up on the far side of the head holding the spinning Sudarshan chakra */}
         <Limb pts={[[-142, -198], [-184, -226], [-196, -270]]} w={15} c={VS.skinD} line={VS.line} />
         <Hand x={-197} y={-276} c={VS.skinD} line={VS.line} />
