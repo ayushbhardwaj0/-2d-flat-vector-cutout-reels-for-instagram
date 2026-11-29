@@ -27,6 +27,7 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 10. **Every action has its sound, at the exact frame:** strike, arrow, laugh, roar, lightning, conch, damru, magic. See "Lip-sync, shine, weather and action". Big hits also get `shake` and a short flash.
 11. **When unsure, ask the user** (in Hindi, one short question) instead of guessing: e.g. which deity form, whether a character speaks or is narrated, which weapon.
 
+12b. **Multi-armed deities: arms come in pairs, half from each shoulder** (Vishnu 4 = 2 left + 2 right, Durga 8 = 4 + 4, Ganesh/Lakshmi/Brahma 4 = 2 + 2), in every pose including seated and reclining.
 12a. **Heads always join the body through a visible neck (Heads always join the body)** - in every pose (standing, seated, reclining) the chin sits on the shoulder line and a skin-coloured neck connects head and torso; never a floating head or a gap. Check this on the contact sheet.
 12. **Every character fully inside the 9:16 frame - never cut by the screen edge.** The whole figure (crown tips, all heads, all arms and weapons, trishul/bow tips) stays inside x 20..520 of the 540-wide design space, below the title (y > 135) and, for full shots, feet above y ~830. Remember the Stage push-in zooms toward the end of a scene, so keep ~25 px extra margin at the sides. Ravan: `RoyalKing heads={10}` squeezes its head spacing automatically to fit (`margin` prop, default 26) - never place him so heads go off-screen, and for a 10-head close-up use `s` <= 1.05 with `x` near 270. Many-armed deities (Durga 8 arms, Vishnu, Ganesh, Lakshmi) and long weapons: check their widest frame. Close-ups may cut the body at the bottom only (waist/legs), never the heads, crowns or side heads.
 
@@ -149,7 +150,7 @@ Weather on top of any outdoor background when the words say so: तूफ़ा�
 - **Demos:** `src/scenes.action-demo.tsx` (storm + Ravan laugh, Rishi lip-sync, gada strike, arrow) and `src/scenes.character-sheet.tsx` (all characters, one per second).
 
 ## Characters
-- **Anant-shayan (Vishnu on Sheshnag, `src/anant.tsx`):** `<AnantShayan x={262} y={780-790} s={0.92} f blink talk talkL lakshmi feather halo />` - Vishnu reclining on the 3-ring coiled Sheshnag in the ocean, head on a cushion under a 7-hood canopy, upper hands hold the spinning Sudarshan chakra (raised forward from behind the shoulder) and the shankh (upper arm forward, forearm lifted at an easy angle, never two stiff vertical arms), one hand rests on his knee, yellow pitambar; Lakshmi (red saree, green blouse, royal crown, 4 arms: lotus, blessing, one pressing his feet) sits at his feet. Use for क्षीरसागर / शेषशैया / अनंतशयन / विष्णु विश्राम / लक्ष्मी चरण सेवा, on `BgVaikunth` (milk ocean) or `BgOcean time="day"`. `lakshmi={false}` for Vishnu alone; `feather={false}` drops the peacock feather. Demo: `src/scenes.anant-demo.tsx`.
+- **Anant-shayan (Vishnu on Sheshnag, `src/anant.tsx`):** `<AnantShayan x={262} y={780-790} s={0.92} f blink talk talkL lakshmi feather halo />` - Vishnu reclining on the 3-ring coiled Sheshnag in the ocean, head on a cushion under a 7-hood canopy, four arms, TWO from each shoulder (never three on one side): left/cushion shoulder = one arm resting on the cushion + one raised beside the head holding the spinning Sudarshan chakra; right shoulder = one holding the shankh (upper arm forward, forearm lifted) + one resting on his knee, yellow pitambar; Lakshmi (red saree, green blouse, royal crown, 4 arms: lotus, blessing, one pressing his feet) sits at his feet. Use for क्षीरसागर / शेषशैया / अनंतशयन / विष्णु विश्राम / लक्ष्मी चरण सेवा, on `BgVaikunth` (milk ocean) or `BgOcean time="day"`. `lakshmi={false}` for Vishnu alone; `feather={false}` drops the peacock feather. Demo: `src/scenes.anant-demo.tsx`.
 - **Shiv (ready):** `<Shiv x y s f blink calm thirdEye look halo bless sit />` - light-blue skin, jatajoot with crescent moon and flowing Ganga, tripundra + third eye, neelkanth with a green snake, rudraksh malas, tiger-skin.
   - Standing (default): trishul with swinging damru in the left hand, abhaya/blessing palm in the right; `bless` 0..1 raises the right hand. Feet at y~760, `s` ~0.9.
   - Seated meditation (`sit`): padmasana on a rock with tiger-skin, both hands in gyan mudra on the knees, trishul planted beside; origin = ground under the rock: full shot `y` ~735, `s` ~0.95; close-up `y` ~1000, `s` ~1.35. Use with `calm` (half-closed eyes, gentle smile) and `<Om x y f k />` floating above for dhyan scenes.
@@ -2993,8 +2994,9 @@ export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number
 
       {/* ---- VISHNU reclining ---- */}
       <g transform={`translate(0,${br})`}>
-        {/* far arm: resting under the head (hidden mostly) */}
-        <Limb pts={[[-126, -182], [-172, -200], [-160, -236]]} w={16} c={VS.skinD} line={VS.line} bands={false} />
+        {/* LEFT shoulder (cushion side), arm 1: rests down on the cushion */}
+        <Limb pts={[[-138, -192], [-170, -172], [-190, -146]]} w={16} c={VS.skinD} line={VS.line} />
+        <Hand x={-193} y={-141} c={VS.skinD} line={VS.line} />
         {/* legs in yellow pitambar, extended to the right */}
         <path d="M-60 -170 Q40 -178 150 -138 L160 -112 Q40 -110 -60 -112Z" fill="#F2B82A" stroke="#B07A10" strokeWidth={1.5} />
         <path d="M-40 -150 Q50 -150 140 -126" stroke="#C88A14" strokeWidth={2} fill="none" />
@@ -3016,16 +3018,16 @@ export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number
         <path d={`M-134 -200 Q-110 ${-120} -64 -200`} stroke="#2E8A4A" strokeWidth={2} fill="none" />
         {Array.from({ length: 12 }, (_, i) => { const t = i / 11; return <circle key={i} cx={-134 + 70 * t} cy={-200 + Math.sin(t * Math.PI) * 76} r={3} fill={['#E8402A', '#F2E8D8', '#E8A020'][i % 3]} />; })}
         <path d="M-118 -114 L-52 -116" stroke="url(#rGold)" strokeWidth={6} />
-        {/* far upper arm: rises forward from behind the shoulder, elbow softly bent, chakra spinning on the raised hand */}
-        <Limb pts={[[-98, -204], [-72, -238], [-76, -278]]} w={15} c={VS.skinD} line={VS.line} />
-        <Hand x={-76} y={-284} c={VS.skinD} line={VS.line} />
-        <g transform="translate(-76,-306)"><circle r={26} fill="url(#chakraGlow)" opacity={0.8} /><Chakra spin={f * 6} glow={0.9} r={17} /></g>
-        {/* near upper arm: upper arm reaches forward, forearm lifts the shankh at an easy angle */}
-        <Limb pts={[[-76, -196], [-30, -204], [-8, -244]]} w={17} c={VS.skin} line={VS.line} />
+        {/* LEFT shoulder, arm 2: rises up on the far side of the head holding the spinning Sudarshan chakra */}
+        <Limb pts={[[-142, -198], [-184, -226], [-196, -270]]} w={15} c={VS.skinD} line={VS.line} />
+        <Hand x={-197} y={-276} c={VS.skinD} line={VS.line} />
+        <g transform="translate(-197,-298)"><circle r={26} fill="url(#chakraGlow)" opacity={0.8} /><Chakra spin={f * 6} glow={0.9} r={17} /></g>
+        {/* RIGHT shoulder, arm 3: upper arm forward, forearm lifts the shankh */}
+        <Limb pts={[[-70, -198], [-30, -206], [-8, -244]]} w={17} c={VS.skin} line={VS.line} />
         <Hand x={-5} y={-250} c={VS.skin} line={VS.line} />
         <g transform="translate(0,-264) rotate(-10) scale(1.1)"><Shankh /></g>
-        {/* lower near arm resting on the knee */}
-        <Limb pts={[[-70, -184], [-12, -170], [42, -166]]} w={16} c={VS.skin} line={VS.line} />
+        {/* RIGHT shoulder, arm 4: rests along the body on the knee */}
+        <Limb pts={[[-68, -188], [-12, -170], [42, -166]]} w={16} c={VS.skin} line={VS.line} />
         <Hand x={48} y={-166} c={VS.skin} line={VS.line} />
         {/* head with halo and royal crown */}
         <circle cx={HX} cy={HY - 10} r={58 * halo} fill="#FFE8A0" opacity={0.35} />

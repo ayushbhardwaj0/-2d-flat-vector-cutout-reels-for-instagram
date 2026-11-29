@@ -76,8 +76,9 @@ export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number
 
       {/* ---- VISHNU reclining ---- */}
       <g transform={`translate(0,${br})`}>
-        {/* far arm: resting under the head (hidden mostly) */}
-        <Limb pts={[[-126, -182], [-172, -200], [-160, -236]]} w={16} c={VS.skinD} line={VS.line} bands={false} />
+        {/* LEFT shoulder (cushion side), arm 1: rests down on the cushion */}
+        <Limb pts={[[-138, -192], [-170, -172], [-190, -146]]} w={16} c={VS.skinD} line={VS.line} />
+        <Hand x={-193} y={-141} c={VS.skinD} line={VS.line} />
         {/* legs in yellow pitambar, extended to the right */}
         <path d="M-60 -170 Q40 -178 150 -138 L160 -112 Q40 -110 -60 -112Z" fill="#F2B82A" stroke="#B07A10" strokeWidth={1.5} />
         <path d="M-40 -150 Q50 -150 140 -126" stroke="#C88A14" strokeWidth={2} fill="none" />
@@ -99,16 +100,16 @@ export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number
         <path d={`M-134 -200 Q-110 ${-120} -64 -200`} stroke="#2E8A4A" strokeWidth={2} fill="none" />
         {Array.from({ length: 12 }, (_, i) => { const t = i / 11; return <circle key={i} cx={-134 + 70 * t} cy={-200 + Math.sin(t * Math.PI) * 76} r={3} fill={['#E8402A', '#F2E8D8', '#E8A020'][i % 3]} />; })}
         <path d="M-118 -114 L-52 -116" stroke="url(#rGold)" strokeWidth={6} />
-        {/* far upper arm: rises forward from behind the shoulder, elbow softly bent, chakra spinning on the raised hand */}
-        <Limb pts={[[-98, -204], [-72, -238], [-76, -278]]} w={15} c={VS.skinD} line={VS.line} />
-        <Hand x={-76} y={-284} c={VS.skinD} line={VS.line} />
-        <g transform="translate(-76,-306)"><circle r={26} fill="url(#chakraGlow)" opacity={0.8} /><Chakra spin={f * 6} glow={0.9} r={17} /></g>
-        {/* near upper arm: upper arm reaches forward, forearm lifts the shankh at an easy angle */}
-        <Limb pts={[[-76, -196], [-30, -204], [-8, -244]]} w={17} c={VS.skin} line={VS.line} />
+        {/* LEFT shoulder, arm 2: rises up on the far side of the head holding the spinning Sudarshan chakra */}
+        <Limb pts={[[-142, -198], [-184, -226], [-196, -270]]} w={15} c={VS.skinD} line={VS.line} />
+        <Hand x={-197} y={-276} c={VS.skinD} line={VS.line} />
+        <g transform="translate(-197,-298)"><circle r={26} fill="url(#chakraGlow)" opacity={0.8} /><Chakra spin={f * 6} glow={0.9} r={17} /></g>
+        {/* RIGHT shoulder, arm 3: upper arm forward, forearm lifts the shankh */}
+        <Limb pts={[[-70, -198], [-30, -206], [-8, -244]]} w={17} c={VS.skin} line={VS.line} />
         <Hand x={-5} y={-250} c={VS.skin} line={VS.line} />
         <g transform="translate(0,-264) rotate(-10) scale(1.1)"><Shankh /></g>
-        {/* lower near arm resting on the knee */}
-        <Limb pts={[[-70, -184], [-12, -170], [42, -166]]} w={16} c={VS.skin} line={VS.line} />
+        {/* RIGHT shoulder, arm 4: rests along the body on the knee */}
+        <Limb pts={[[-68, -188], [-12, -170], [42, -166]]} w={16} c={VS.skin} line={VS.line} />
         <Hand x={48} y={-166} c={VS.skin} line={VS.line} />
         {/* head with halo and royal crown */}
         <circle cx={HX} cy={HY - 10} r={58 * halo} fill="#FFE8A0" opacity={0.35} />
