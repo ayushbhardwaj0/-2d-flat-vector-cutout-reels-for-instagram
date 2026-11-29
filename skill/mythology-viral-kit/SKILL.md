@@ -1,6 +1,6 @@
 ---
-name: "mythology-viral-kit"
-description: "Builds a 9:16 Hindi mythology reel (MP4) from the user's voice MP3 + SRT, in the "Royal" 2D flat-vector cut-out style (glossy jewelled gold crowns, softly shaded skin, maroon night palettes, straight natural arms, lip-sync, shining crowns/kundal/kavach, lightning and action sound effects) with code-made deity, rishi, king and asur puppets (Vishnu, Shiv, Krishna, Ram, Ganesh, Hanuman, Devis, Brahma, Rishi, Asur, Ravan, kings), gold Hindi titles, captions and devotional SFX. Use when the user sends an MP3 + SRT for a mythology reel."
+name: mythology-viral-kit
+description: Builds a 9:16 Hindi mythology reel (MP4) from the user's voice MP3 + SRT in a royal 2D flat-vector cut-out style - glossy jewelled gold crowns, lip-sync, shining kundal and kavach, lightning and action sound effects - with code-made deity, rishi, Ravan, king and asur puppets, gold Hindi titles and captions. Use when the user sends an MP3 + SRT for a mythology reel.
 ---
 
 # Mythology Viral Kit (Hindi mythology reels)
