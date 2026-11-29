@@ -150,6 +150,7 @@ Weather on top of any outdoor background when the words say so: तूफ़ा�
 - **Demos:** `src/scenes.action-demo.tsx` (storm + Ravan laugh, Rishi lip-sync, gada strike, arrow) and `src/scenes.character-sheet.tsx` (all characters, one per second).
 
 ## Characters
+- **Kumbhkaran, Indra and story props (`src/props.tsx`, `RoyalKing sit belly`):** Kumbhkaran = `<RoyalKing beard belly dhoti="purple" sash="#C0602A" />` (bearded giant with a big belly; see the `Kumbh` preset in `scenes.kumbhkaran.tsx`). `RoyalKing sit` = seated tapasya in padmasana (crossed legs under the dhoti, hands resting on the knees; use `blink` for closed eyes). `<SleepingKing x y s f wake />` = a RoyalKing lying on a gold bed, head on the pillow, chest breathing, `Zzz` rising; `wake={1}` opens his eyes. `INDRA` / `INDRA_SCARED` looks (fair skin, gold kavach, royal crown, vajra) for `<Figure>`. Props: `<Throne>` (golden Indrasan/simhasan), `<ThoughtBubble>` (any content inside), `<SpeechBubble text>` (a word coming out of a mouth), `<WordFlip from to at>` (word card flips like a coin), `<Tarazu left right tilt>` (golden scale with words on the pans), `<LightOrb a b x1 y1 x2 y2>` (divine light travelling, e.g. Saraswati to a tongue), `<Zzz>`. Example reel: `src/scenes.kumbhkaran.tsx` (63 s, Indrasan -> Nidrasan).
 - **Anant-shayan (Vishnu on Sheshnag, `src/anant.tsx`):** `<AnantShayan x={262} y={780-790} s={0.92} f blink talk talkL lakshmi feather halo />` - Vishnu reclining on the 3-ring coiled Sheshnag in the ocean, head on a cushion under a 7-hood canopy, four arms, TWO from each shoulder (never three on one side): left/cushion shoulder = one arm with the elbow on the cushion and a long forearm lying forward along the bed + one raised beside the head holding the spinning Sudarshan chakra; right shoulder = one holding the shankh (upper arm forward, forearm lifted) + one long arm reaching forward along his thigh to the knee, yellow pitambar; Lakshmi (red saree, green blouse, royal crown, 4 arms: lotus, blessing, one pressing his feet) sits at his feet. Use for क्षीरसागर / शेषशैया / अनंतशयन / विष्णु विश्राम / लक्ष्मी चरण सेवा, on `BgVaikunth` (milk ocean) or `BgOcean time="day"`. `lakshmi={false}` for Vishnu alone; `feather={false}` drops the peacock feather. Demo: `src/scenes.anant-demo.tsx`.
 - **Shiv (ready):** `<Shiv x y s f blink calm thirdEye look halo bless sit />` - light-blue skin, jatajoot with crescent moon and flowing Ganga, tripundra + third eye, neelkanth with a green snake, rudraksh malas, tiger-skin.
   - Standing (default): trishul with swinging damru in the left hand, abhaya/blessing palm in the right; `bless` 0..1 raises the right hand. Feet at y~760, `s` ~0.9.
@@ -1773,10 +1774,10 @@ export const RSword: React.FC = () => (
   </g>
 );
 
-type KingP = { x: number; y: number; s?: number; f: number; blink?: boolean; angry?: boolean; beard?: boolean; dhoti?: 'crimson' | 'purple'; sash?: string; armL?: [number, number]; armR?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; heads?: number; look?: number; talk?: number; margin?: number };
+type KingP = { x: number; y: number; s?: number; f: number; blink?: boolean; angry?: boolean; beard?: boolean; dhoti?: 'crimson' | 'purple'; sash?: string; armL?: [number, number]; armR?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; heads?: number; look?: number; talk?: number; margin?: number; sit?: boolean; belly?: boolean };
 
 /** Royal king figure (Ravan with heads=10, any king/asur-raja with heads=1). Arms default to hands-on-hips. */
-export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard, dhoti = 'crimson', sash = R.sashG, armL = [7, -4], armR = [-7, 4], itemR, itemL, heads = 1, look = 0, talk = 0, margin = 26 }) => {
+export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard, dhoti = 'crimson', sash = R.sashG, armL = [7, -4], armR = [-7, 4], itemR, itemL, heads = 1, look = 0, talk = 0, margin = 26, sit = false, belly = false }) => {
   const breathe = Math.sin(f / 22) * 1.5;
   const sway = Math.sin(f / 37) * 1.2;
   const headY = -482;
@@ -1793,20 +1794,35 @@ export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard
       <RoyalMukut y={-28} w={34} h={42} />
     </g>
   );
+  const up = sit ? 196 : 0; // seated: upper body lowers onto the crossed legs
   return (
     <g transform={`translate(${x},${y}) scale(${s}) rotate(${sway})`}>
+      {sit && (
+        <g>
+          {/* crossed legs (padmasana) under the dhoti, soles showing */}
+          <path d="M-128 0 Q-140 -44 -70 -58 L70 -58 Q140 -44 128 0 Q0 14 -128 0Z" fill={`url(#r${dhoti === 'crimson' ? 'Crimson' : 'Purple'})`} />
+          <path d="M-120 -2 Q0 12 120 -2" stroke="url(#rGoldH)" strokeWidth={5} fill="none" />
+          <path d="M-70 -40 Q0 -30 70 -40" stroke="#000" strokeOpacity={0.15} strokeWidth={2} fill="none" />
+          <ellipse cx={-40} cy={-26} rx={18} ry={9} fill="url(#rSkin)" stroke={R.line} strokeWidth={0.8} />
+          <ellipse cx={40} cy={-26} rx={18} ry={9} fill="url(#rSkin)" stroke={R.line} strokeWidth={0.8} />
+        </g>
+      )}
+      <g transform={`translate(0,${up})`}>
       {/* back arm (screen-right, viewer) */}
-      <RArm x={60} y={-400 + breathe} a1={armR[0]} a2={armR[1]} item={itemR} fist={!!itemR} />
+      <RArm x={60} y={-400 + breathe} a1={sit ? -9 : armR[0]} a2={sit ? 6 : armR[1]} item={itemR} fist={!!itemR} />
       {/* dhoti */}
+      {!sit && <>
       <path d="M-64 -230 L64 -230 Q74 -110 70 0 L-70 0 Q-74 -110 -64 -230Z" fill={`url(#r${dhoti === 'crimson' ? 'Crimson' : 'Purple'})`} />
       {[-38, -14, 10, 34].map((xx) => <path key={xx} d={`M${xx} -220 Q${xx + 3} -110 ${xx - 2} -4`} stroke="#000" strokeOpacity={0.14} strokeWidth={2} fill="none" />)}
       {[[-16, -150], [0, -140], [16, -150], [0, -110]].map(([dx, dy], i) => <circle key={i} cx={dx} cy={dy} r={1.6} fill={R.pearl} />)}
       <path d="M-70 -8 L70 -8 L70 0 L-70 0Z" fill="url(#rGoldH)" />
+      </>}
       {/* torso */}
       <path d={`M-62 ${-412 + breathe} Q-72 -320 -56 -236 L56 -236 Q72 -320 62 ${-412 + breathe} Q0 ${-430 + breathe} -62 ${-412 + breathe}Z`} fill="url(#rSkin)" stroke={R.line} strokeWidth={0.8} />
       <path d="M-40 -370 Q-20 -352 -4 -366 M40 -370 Q20 -352 4 -366" stroke={R.skinD} strokeWidth={2} fill="none" opacity={0.7} />
       <path d="M0 -350 L0 -260 M-18 -320 Q0 -316 18 -320 M-16 -292 Q0 -288 16 -292" stroke={R.skinD} strokeWidth={1.4} fill="none" opacity={0.55} />
       <path d="M-62 -412 Q-74 -416 -80 -400 Q-70 -392 -60 -396Z M62 -412 Q74 -416 80 -400 Q70 -392 60 -396Z" fill={R.skinL} opacity={0.5} />
+      {belly && <><ellipse cx={0} cy={-280} rx={66} ry={56} fill="url(#rSkin)" stroke={R.line} strokeWidth={0.8} /><ellipse cx={0} cy={-268} rx={3} ry={4} fill={R.skinD} /></>}
       {/* sash */}
       <path d="M-50 -404 L-34 -410 L58 -244 L40 -238Z" fill={sash} stroke={R.goldM} strokeWidth={2} />
       {/* necklace: gold torque + pearl strands + emerald pendant */}
@@ -1821,7 +1837,8 @@ export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard
       {side.map(({ n, dir }, i) => head(`s${i}`, dir * n * spacing, 1.1))}
       {head('main', 0, 1.24)}
       {/* front arm (screen-left) */}
-      <RArm x={-60} y={-400 + breathe} a1={armL[0]} a2={armL[1]} item={itemL} fist={!!itemL} />
+      <RArm x={-60} y={-400 + breathe} a1={sit ? 9 : armL[0]} a2={sit ? -6 : armL[1]} item={itemL} fist={!!itemL} />
+      </g>
     </g>
   );
 };
@@ -3093,4 +3110,286 @@ const A: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); const k = Mat
     <GodRays cx={150} cy={430} f={f * 2} color="#FFE7A0" op={0.09 * k} n={20} />
     <AnantShayan x={262} y={790} s={0.92} f={f} blink={blinkAt(f)} halo={0.6 + 0.4 * k} /></Stage>); };
 export const SCENES = [{ s: 0, e: 6, C: A }];
+```
+
+<!-- FILE: src/props.tsx -->
+```tsx
+// Story props: sleeping giant (Kumbhkaran), Zzz, thought/speech bubbles, flipping word card, golden scale (tarazu),
+// travelling light orb, golden throne (Indrasan), and the INDRA look. Design space 540x960.
+import React from 'react';
+import { RoyalKing, Sparkle, R } from './royal';
+import { Face, Mukut, Look } from './deva2';
+
+/** floating Z z z rising from (x,y) while someone sleeps */
+export const Zzz: React.FC<{ x: number; y: number; f: number; s?: number }> = ({ x, y, f, s = 1 }) => (
+  <g transform={`translate(${x},${y}) scale(${s})`}>
+    {[0, 1, 2].map((i) => {
+      const k = ((f + i * 20) % 60) / 60;
+      return <text key={i} x={k * 40 + i * 6} y={-k * 90} fontFamily="Rozha" fontSize={18 + k * 22} fill="#E8F0FF" opacity={Math.sin(Math.PI * k)} style={{ fontWeight: 700 }}>Z</text>;
+    })}
+  </g>
+);
+
+/** Kumbhkaran-style sleeping giant: a RoyalKing lying on his back on a big bed, chest rising, Zzz above.
+ *  Origin = floor under the middle of the bed; head on the LEFT. wake 0..1 opens his eyes. */
+export const SleepingKing: React.FC<{ x: number; y: number; s?: number; f: number; wake?: number; beard?: boolean; dhoti?: 'crimson' | 'purple'; sash?: string; zzz?: boolean }> = ({ x, y, s = 1, f, wake = 0, beard = true, dhoti = 'purple', sash = '#C0602A', zzz = true }) => {
+  const breath = 1 + Math.sin(f / 16) * 0.012;
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      {/* bed */}
+      <rect x={-260} y={-70} width={520} height={50} rx={14} fill="#5A1A2A" stroke="url(#rGold)" strokeWidth={4} />
+      <rect x={-250} y={-20} width={20} height={20} fill="url(#rGold)" /><rect x={230} y={-20} width={20} height={20} fill="url(#rGold)" />
+      <path d="M-250 -70 Q0 -84 250 -70" stroke="#8A2A44" strokeWidth={10} fill="none" />
+      <ellipse cx={-112} cy={-100} rx={56} ry={26} fill="#B0286A" stroke="#6A1440" strokeWidth={1.5} />
+      {/* the giant, rotated to lie on his back (feet to the right) */}
+      <g transform={`translate(225,-96) rotate(-90) scale(0.62,${0.62 * breath})`}>
+        <RoyalKing x={0} y={0} s={1} f={f} blink={wake < 0.5} beard={beard} dhoti={dhoti} sash={sash} belly margin={-999} />
+      </g>
+      {/* blanket over the legs */}
+      <path d="M40 -150 Q140 -160 250 -136 L254 -76 Q140 -70 40 -78Z" fill="#3A5A9A" stroke="url(#rGold)" strokeWidth={3} opacity={0.95} />
+      {zzz && wake < 0.5 && <Zzz x={-90} y={-170} f={f} />}
+    </g>
+  );
+};
+
+/** cloud-shaped thought bubble with any content centred at (x,y); k 0..1 = appear */
+export const ThoughtBubble: React.FC<{ x: number; y: number; k?: number; w?: number; h?: number; tail?: [number, number]; children?: React.ReactNode }> = ({ x, y, k = 1, w = 150, h = 110, tail = [-60, 90], children }) => (
+  <g transform={`translate(${x},${y}) scale(${k})`} opacity={Math.min(1, k * 1.5)}>
+    <circle cx={tail[0] * 0.55} cy={tail[1] * 0.55} r={9} fill="#FFF8EA" opacity={0.95} />
+    <circle cx={tail[0]} cy={tail[1]} r={5} fill="#FFF8EA" opacity={0.95} />
+    {[[-w * 0.35, -h * 0.25, h * 0.38], [0, -h * 0.38, h * 0.42], [w * 0.35, -h * 0.25, h * 0.38], [-w * 0.42, h * 0.12, h * 0.33], [w * 0.42, h * 0.12, h * 0.33], [0, h * 0.2, h * 0.38]].map(([cx, cy, r], i) => <circle key={i} cx={cx} cy={cy} r={r} fill="#FFF8EA" />)}
+    <ellipse rx={w * 0.5} ry={h * 0.42} fill="#FFF8EA" />
+    {children}
+  </g>
+);
+
+/** speech bubble with text (Devanagari ok), tail pointing to (tx,ty) relative to the bubble centre */
+export const SpeechBubble: React.FC<{ x: number; y: number; text: string; k?: number; tx?: number; ty?: number; size?: number; color?: string }> = ({ x, y, text, k = 1, tx = -60, ty = 70, size = 30, color = '#7A1020' }) => {
+  const w = Math.max(110, text.length * size * 0.55);
+  return (
+    <g transform={`translate(${x},${y}) scale(${k})`} opacity={Math.min(1, k * 1.5)}>
+      <path d={`M${-w / 2 + 30} 20 L${tx} ${ty} L${-w / 2 + 60} 20Z`} fill="#FFF8EA" stroke="#C99A3A" strokeWidth={2} />
+      <rect x={-w / 2} y={-34} width={w} height={60} rx={22} fill="#FFF8EA" stroke="#C99A3A" strokeWidth={2.5} />
+      <text y={8} textAnchor="middle" fontFamily="Rozha" fontSize={size} fill={color}>{text}</text>
+    </g>
+  );
+};
+
+/** golden throne (Indrasan / simhasan) */
+export const Throne: React.FC<{ x: number; y: number; s?: number; glow?: number }> = ({ x, y, s = 1, glow = 0.5 }) => (
+  <g transform={`translate(${x},${y}) scale(${s})`}>
+    <ellipse cy={-90} rx={110} ry={110} fill="#FFE7A0" opacity={0.18 * glow} />
+    <path d="M-70 0 L-70 -150 Q-70 -210 0 -222 Q70 -210 70 -150 L70 0Z" fill="url(#rGold)" stroke={R.goldE} strokeWidth={2} />
+    <path d="M-52 -60 L-52 -150 Q-52 -194 0 -202 Q52 -194 52 -150 L52 -60Z" fill="#A81E2E" />
+    <rect x={-84} y={-66} width={168} height={30} rx={8} fill="url(#rGoldH)" stroke={R.goldE} strokeWidth={1.5} />
+    <rect x={-76} y={-36} width={16} height={36} fill="url(#rGold)" /><rect x={60} y={-36} width={16} height={36} fill="url(#rGold)" />
+    <circle cy={-200} r={12} fill="url(#rRuby)" stroke={R.goldE} strokeWidth={1.5} />
+    <Sparkle x={0} y={-214} r={10} /><Sparkle x={-50} y={-150} r={7} phase={2} />
+  </g>
+);
+
+/** a word card that flips (like a coin) from `from` to `to` around frame `at` */
+export const WordFlip: React.FC<{ x: number; y: number; f: number; at: number; from: string; to: string; size?: number }> = ({ x, y, f, at, from, to, size = 54 }) => {
+  const d = 8; // flip duration in frames
+  const k = Math.max(-1, Math.min(1, (f - at) / d));
+  const sx = Math.abs(Math.cos((Math.max(0, Math.min(1, (f - at + d) / (2 * d)))) * Math.PI));
+  const showTo = f >= at;
+  return (
+    <g transform={`translate(${x},${y}) scale(${Math.max(0.04, sx)},1)`}>
+      <rect x={-170} y={-60} width={340} height={110} rx={20} fill={showTo ? '#3A0A14' : '#2A1A06'} stroke="url(#rGold)" strokeWidth={5} />
+      <text y={size * 0.35} textAnchor="middle" fontFamily="Rozha" fontSize={size} fill={showTo ? '#FF8A7A' : '#F5C451'}>{showTo ? to : from}</text>
+      {k > -1 && k < 1 && <rect x={-170} y={-60} width={340} height={110} rx={20} fill="#fff" opacity={0.25 * (1 - Math.abs(k))} />}
+    </g>
+  );
+};
+
+/** golden balance scale (tarazu); tilt -1..1 (+ = right pan down); optional text on each pan */
+export const Tarazu: React.FC<{ x: number; y: number; s?: number; tilt?: number; left?: string; right?: string }> = ({ x, y, s = 1, tilt = 0, left, right }) => {
+  const a = tilt * 14;
+  const pan = (side: -1 | 1, label?: string) => {
+    const px = side * 120, py = -Math.sin((a * Math.PI) / 180) * 120 * side;
+    return (
+      <g transform={`translate(${px},${py})`}>
+        <path d="M0 0 L-46 90 M0 0 L46 90" stroke="url(#rGold)" strokeWidth={2.5} />
+        <path d="M-62 90 Q0 130 62 90Z" fill="url(#rGold)" stroke={R.goldE} strokeWidth={1.5} />
+        {label && <text y={84} textAnchor="middle" fontFamily="Rozha" fontSize={24} fill="#FFF4C2" stroke="#3A1A06" strokeWidth={0.6}>{label}</text>}
+      </g>
+    );
+  };
+  return (
+    <g transform={`translate(${x},${y}) scale(${s})`}>
+      <rect x={-8} y={0} width={16} height={260} fill="url(#rGold)" stroke={R.goldE} strokeWidth={1.5} />
+      <path d="M-70 270 L70 270 L50 248 L-50 248Z" fill="url(#rGold)" stroke={R.goldE} strokeWidth={1.5} />
+      <circle cy={-6} r={14} fill="url(#rDome)" stroke={R.goldE} strokeWidth={1.5} />
+      <g transform={`rotate(${a})`}><rect x={-130} y={-6} width={260} height={10} rx={5} fill="url(#rGoldH)" stroke={R.goldE} strokeWidth={1} /></g>
+      {pan(-1, left)}{pan(1, right)}
+      <Sparkle x={0} y={-24} r={10} />
+    </g>
+  );
+};
+
+/** glowing orb that travels from (x1,y1) to (x2,y2) between frames a..b, with a sparkle trail */
+export const LightOrb: React.FC<{ f: number; a: number; b: number; x1: number; y1: number; x2: number; y2: number; c?: string }> = ({ f, a, b, x1, y1, x2, y2, c = '#FFF4C2' }) => {
+  if (f < a) return null;
+  const k = Math.min(1, (f - a) / (b - a));
+  const e = 1 - (1 - k) * (1 - k);
+  const x = x1 + (x2 - x1) * e, y = y1 + (y2 - y1) * e - Math.sin(Math.PI * e) * 60;
+  return (
+    <g>
+      {[0.08, 0.16, 0.24].map((d, i) => { const ee = Math.max(0, e - d); return <circle key={i} cx={x1 + (x2 - x1) * ee} cy={y1 + (y2 - y1) * ee - Math.sin(Math.PI * ee) * 60} r={10 - i * 3} fill={c} opacity={0.4 - i * 0.1} />; })}
+      <circle cx={x} cy={y} r={30} fill={c} opacity={0.25} /><circle cx={x} cy={y} r={14} fill="#fff" opacity={0.9} />
+      <Sparkle x={x} y={y} r={18} />
+    </g>
+  );
+};
+
+/* ---------- INDRA: king of the devas (fair skin, gold kavach, royal crown, vajra) ---------- */
+export const Vajra: React.FC = () => (
+  <g>
+    <rect x={-4} y={-30} width={8} height={60} rx={3} fill="url(#rGold)" />
+    {[-1, 1].map((d) => <g key={d} transform={`translate(0,${d * 34}) scale(1,${d})`}><path d="M0 0 Q-16 -10 -8 -30 Q0 -20 0 -36 Q0 -20 8 -30 Q16 -10 0 0Z" fill="url(#rGold)" stroke="#9A6414" strokeWidth={1} /></g>)}
+    <circle r={7} fill="url(#rRuby)" />
+  </g>
+);
+const iSk = { skin: '#EDB98C', skinD: '#D69A6A', line: '#7A4A28' };
+export const INDRA: Look = {
+  ...iSk, lower: 'dhoti', cloth: '#E8B020', clothD: '#B8860B', chest: 'kavach',
+  arms: [
+    { x: -50, a1: 24, a2: -10, front: true, item: <Vajra /> },
+    { x: 50, a1: -18, a2: 8, front: true },
+  ],
+  head: <Face {...iSk} tilak="red" mustache="#2A1A10"><Mukut y={-30} w={36} h={48} /></Face>,
+};
+/** Indra frightened (wide eyes) */
+export const INDRA_SCARED: Look = { ...INDRA, head: <Face {...iSk} tilak="red" mustache="#2A1A10" eyes="big"><Mukut y={-30} w={36} h={48} /></Face> };
+```
+
+<!-- FILE: src/scenes.kumbhkaran.tsx -->
+```tsx
+// KUMBHKARAN: इंद्रासन -> निद्रासन (63.2 s)
+import React from 'react';
+import { interpolate } from 'remotion';
+import { Stage } from './chrome';
+import { clamp, FPS } from './theme';
+import { useT, sp, blinkAt, mouth } from './kit';
+import { Defs, BgYagya, BgNight, GodRays, GlowRing, Flame, Gada } from './deva';
+import { Figure, BRAHMA, SARASWATI } from './deva2';
+import { RoyalKing, RoyalRishi, BgRoyalNight, Lightning, shake, Sparkle } from './royal';
+import { BgForest, BgSwarg, BgCosmos, BgAshram, BgYuddh, BgTemple } from './bgs';
+import { ArrowVolley, Army } from './animals';
+import { SleepingKing, Zzz, ThoughtBubble, SpeechBubble, Throne, WordFlip, Tarazu, LightOrb, INDRA_SCARED } from './props';
+
+type SP = { t0: number; dur: number };
+const L = (t0: number, sec: number) => (sec - t0) * FPS; // local frame of an absolute second
+/** Kumbhkaran preset: bearded giant, big belly, purple dhoti, orange sash */
+const Kumbh: React.FC<{ x: number; y: number; s: number; f: number; talk?: number; sit?: boolean; closed?: boolean; angry?: boolean; armR?: [number, number]; itemR?: React.ReactNode }> = ({ x, y, s, f, talk = 0, sit, closed, angry, armR, itemR }) => (
+  <RoyalKing x={x} y={y} s={s} f={f} beard belly dhoti="purple" sash="#C0602A" talk={talk} sit={sit} blink={closed || blinkAt(f + 13)} angry={angry} armR={armR} itemR={itemR} />
+);
+const laughPulse = (t: number, start: number, n = 6, gap = 0.22) => { const k = (t - start) / gap; return k < 0 || k > n ? 0 : Math.max(0, Math.sin(Math.PI * (k % 1))) * 0.95; };
+
+// 1. "मैंने इंद्रासन मांगना चाहा" – he speaks; dream of the golden throne
+const S1: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useT(t0); const k = Math.min(1, sp(f - 10)); return (
+  <Stage dur={dur} push={0.05} origin="40% 50%"><Defs /><BgForest f={f} time="sunset" />
+    <GodRays cx={400} cy={260} f={f * 2} color="#FFE7A0" op={0.08 * k} />
+    <ThoughtBubble x={390} y={270} k={k} w={190} h={150} tail={[-110, 120]}><g transform="translate(0,58) scale(0.48)"><Throne x={0} y={0} /></g></ThoughtBubble>
+    <Kumbh x={190} y={1000} s={1.0} f={f} talk={mouth('kumbh', t)} /></Stage>); };
+// 2. "पर मुंह से निकला निद्रासन। मैं कुंभकरण," – the dream bursts, the wrong word comes out
+const S2: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useT(t0); const out = interpolate(f, [L(t0, 4.7), L(t0, 5.2)], [1, 0], clamp); const w = Math.min(1, sp(f - L(t0, 5.45))); return (
+  <Stage dur={dur} push={0.06} origin="40% 50%"><Defs /><BgForest f={f} time="sunset" />
+    <g transform={shake(f, [L(t0, 5.45)], 6)}>
+      {out > 0 && <ThoughtBubble x={390} y={270} k={out} w={190} h={150} tail={[-110, 120]}><g transform="translate(0,58) scale(0.48)"><Throne x={0} y={0} /></g></ThoughtBubble>}
+      {f >= L(t0, 5.4) && <SpeechBubble x={370} y={300} text="निद्रासन" k={w} tx={-150} ty={190} size={40} />}
+      <Kumbh x={190} y={1000} s={1.0} f={f} talk={mouth('kumbh', t)} />
+    </g></Stage>); };
+// 3. "रावण का भाई। सामने खड़े थे स्वयं ब्रह्मा।" – Ravan beside him, then Brahma appears in front
+const S3: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useT(t0); const rv = interpolate(f, [L(t0, 8.3), L(t0, 8.7)], [1, 0], clamp); const k = Math.min(1, sp(f - L(t0, 8.55), { damping: 15, stiffness: 60, mass: 1 })); return (
+  <Stage dur={dur} push={0.05}><Defs /><BgForest f={f} time="sunset" />
+    {rv > 0 && <g opacity={rv}><RoyalKing x={395} y={900} s={0.6} f={f} heads={10} blink={blinkAt(f)} /></g>}
+    {f >= L(t0, 8.5) && <><GodRays cx={390} cy={420} f={f * 2} color="#FFE7A0" op={0.12 * k} n={20} /><GlowRing x={390} y={842} k={k} rx={90} />
+      <g opacity={k}><Figure x={390} y={845 + (1 - k) * 200} s={0.76} f={f} look={BRAHMA} /></g></>}
+    <Kumbh x={150} y={900} s={0.7} f={f} talk={mouth('kumbh', t)} /></Stage>); };
+// 4. "जीभ मेरी थी, पर शब्द किसी और के।" – close-up; a strange light sits on his tongue
+const S4: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useT(t0); const g = interpolate(f, [L(t0, 12.4), L(t0, 13.0)], [0, 1], clamp); return (
+  <Stage dur={dur} push={0.08} origin="50% 52%"><Defs /><BgNight f={f} />
+    <Kumbh x={270} y={1010} s={1.05} f={f} talk={mouth('kumbh', t)} />
+    {g > 0 && <g opacity={g}><circle cx={270} cy={544} r={16 + Math.sin(f / 4) * 3} fill="#FFE7A0" opacity={0.45} /><Sparkle x={270} y={544} r={14} /><Sparkle x={296} y={530} r={8} phase={2} /></g>}
+  </Stage>); };
+// 5. "वरदान साफ था, जो मांगोगे वही मिलेगा।" – Brahma grants the boon (speaks)
+const S5: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useT(t0); return (
+  <Stage dur={dur} push={0.06} origin="50% 45%"><Defs /><BgForest f={f} time="sunset" />
+    <GodRays cx={270} cy={380} f={f * 2} color="#FFE7A0" op={0.13} n={22} />
+    <Figure x={270} y={1050} s={1.22} f={f} look={BRAHMA} talk={mouth('brahma', t)} /></Stage>); };
+// 6. "तो सुनो, ये अचानक नहीं हुआ। कठोर तपस्या देखकर" – seated tapasya in the fire
+const S6: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); const k = interpolate(f, [0, dur], [0.3, 1], clamp); return (
+  <Stage dur={dur} push={0.07} origin="50% 60%"><Defs /><BgYagya f={f} toran={false} />
+    <GodRays cx={270} cy={560} f={f * 2} color="#FFB040" op={0.12 * k} n={18} />
+    {[[70, 860], [470, 860]].map(([x, y], i) => <Flame key={i} x={x} y={y} s={0.9 + 0.3 * k} f={f} seed={i} />)}
+    <Kumbh x={270} y={840} s={0.95} f={f} sit closed /></Stage>); };
+// 7. "देवता घबरा गए। उन्हें डर था, ये इंद्रासन मांग लेगा।" – Indra trembles beside his throne
+const S7: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); return (
+  <Stage dur={dur} push={0.05}><Defs /><BgSwarg f={f} />
+    <Lightning f={f} at={[18]} x={470} flash={0.25} />
+    <Throne x={385} y={800} s={0.95} glow={0.8} />
+    <g transform={shake(f, [18, 60], 3)}><Figure x={150} y={840} s={0.82} f={f} look={INDRA_SCARED} /></g></Stage>); };
+// 8. "प्रार्थना पर सरस्वती उसकी जीभ पर जा बैठीं" – Saraswati's light travels to his tongue
+const S8: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); const k = Math.min(1, sp(f - 3)); return (
+  <Stage dur={dur} push={0.04}><Defs /><BgForest f={f + 60} time="sunset" />
+    <GodRays cx={140} cy={400} f={f * 2} color="#FFF4C2" op={0.12 * k} n={18} />
+    <g opacity={k}><Figure x={140} y={860} s={0.7} f={f} look={SARASWATI} /></g>
+    <Kumbh x={395} y={880} s={0.62} f={f} sit closed />
+    <LightOrb f={f} a={L(t0, 28.85)} b={L(t0, 30.0)} x1={140} y1={470} x2={395} y2={703} />
+    {f > L(t0, 30.0) && <g><circle cx={395} cy={703} r={26} fill="#FFF4C2" opacity={0.35} /><Sparkle x={395} y={703} r={14} /></g>}</Stage>); };
+// 9. "और बस एक शब्द पलट गया।" – the word flips
+const S9: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); return (
+  <Stage dur={dur} push={0.06}><Defs /><BgCosmos f={f} />
+    <WordFlip x={270} y={470} f={f} at={L(t0, 32.2)} from="इंद्रासन" to="निद्रासन" /></Stage>); };
+// 10. "वाल्मीकि रामायण उत्तरकांड के अनुसार" – Valmiki with the palm-leaf scripture
+const S10: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); return (
+  <Stage dur={dur} push={0.06}><Defs /><BgAshram f={f} time="day" />
+    <RoyalRishi x={270} y={830} s={1.2} f={f} blink={blinkAt(f)} /></Stage>); };
+// 11. "ब्रह्मा जी ने उसे गहरी नींद का वरदान दे दिया।" – boon given, his eyes close
+const S11: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); const sleep = f >= L(t0, 37.7); return (
+  <Stage dur={dur} push={0.05}><Defs /><BgForest f={f} time="sunset" />
+    <GodRays cx={150} cy={420} f={f * 2} color="#FFE7A0" op={0.12} />
+    <Figure x={150} y={850} s={0.74} f={f} look={BRAHMA} />
+    <Kumbh x={395} y={880} s={0.62} f={f} sit closed={sleep} />
+    {f >= L(t0, 38.2) && <Zzz x={420} y={620} f={f} s={0.8} />}</Stage>); };
+// 12. "रावण दौड़ा भाई के लिए गुहार लगाने।" – Ravan hurries to Brahma, hands stretched out
+const S12: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); const x = interpolate(f, [0, 40], [440, 360], clamp); const bob = f < 40 ? Math.abs(Math.sin(f / 3)) * 6 : 0; return (
+  <Stage dur={dur} push={0.05}><Defs /><BgForest f={f + 30} time="sunset" />
+    <GodRays cx={140} cy={420} f={f * 2} color="#FFE7A0" op={0.1} />
+    <Figure x={140} y={850} s={0.74} f={f} look={BRAHMA} />
+    <RoyalKing x={x} y={900 - bob} s={0.6} f={f} heads={10} armL={[28, -6]} armR={[20, -6]} blink={blinkAt(f)} /></Stage>); };
+// 13. "कहा जाता है छह महीने सोना, एक दिन जागना।" – asleep in the palace; one day the eyes open
+const S13: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); const wake = f >= L(t0, 45.7) ? 1 : 0; return (
+  <Stage dur={dur} push={0.05} origin="50% 70%"><Defs /><BgRoyalNight f={f} />
+    {wake > 0 && <rect width={540} height={960} fill="#FFE7A0" opacity={0.12} />}
+    <SleepingKing x={270} y={800} s={0.95} f={f} wake={wake} /></Stage>); };
+// 14. "सवाल ये है, वरदान था या श्राप?" – sleeping giant, the question
+const S14: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); return (
+  <Stage dur={dur} push={0.07} origin="30% 70%"><Defs /><BgNight f={f} />
+    <SleepingKing x={270} y={820} s={0.98} f={f} /></Stage>); };
+// 15. "जिस दिन वो जागा, युद्ध द्वार पर था।" – awake, roaring, war at the gates
+const S15: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useT(t0); return (
+  <Stage dur={dur} push={0.05} origin="50% 40%"><Defs /><BgYuddh f={f} time="sunset" />
+    <ArrowVolley f={f} start={L(t0, 52.2)} n={30} dur={30} />
+    <g transform={shake(f, [L(t0, 51.0)], 6)}>
+      <Kumbh x={270} y={990} s={1.0} f={f} angry talk={laughPulse(t, 50.9, 5, 0.18)} armR={[-20, 8]} itemR={<g transform="rotate(180) scale(1.6)"><Gada /></g>} />
+    </g></Stage>); };
+// 16. "सीख यही, मांगने से पहले शब्द तौलना।" – weigh the words
+const S16: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); const tilt = Math.sin(f / 14) * Math.max(0, 1 - f / 90) * 0.8; return (
+  <Stage dur={dur} push={0.05}><Defs /><BgTemple f={f} />
+    <Tarazu x={270} y={330} s={1.1} tilt={tilt} left="इंद्रासन" right="निद्रासन" /></Stage>); };
+// 17. "आज भी गहरी नींद को कुंभकरण की नींद कहते हैं।" – deep sleep, end
+const S17: React.FC<SP> = ({ t0, dur }) => { const { f } = useT(t0); return (
+  <Stage dur={dur} push={0.06} origin="40% 70%"><Defs /><BgNight f={f} />
+    <SleepingKing x={270} y={820} s={0.98} f={f} /></Stage>); };
+
+export const SCENES: { s: number; e: number; C: React.FC<SP> }[] = [
+  { s: 0, e: 3.64, C: S1 }, { s: 3.64, e: 7.56, C: S2 }, { s: 7.56, e: 10.4, C: S3 }, { s: 10.4, e: 14.15, C: S4 },
+  { s: 14.15, e: 18.3, C: S5 }, { s: 18.3, e: 22.7, C: S6 }, { s: 22.7, e: 27.15, C: S7 }, { s: 27.15, e: 30.57, C: S8 },
+  { s: 30.57, e: 33.24, C: S9 }, { s: 33.24, e: 36.37, C: S10 }, { s: 36.37, e: 39.6, C: S11 }, { s: 39.6, e: 42.77, C: S12 },
+  { s: 42.77, e: 46.84, C: S13 }, { s: 46.84, e: 50.55, C: S14 }, { s: 50.55, e: 53.62, C: S15 }, { s: 53.62, e: 57.35, C: S16 },
+  { s: 57.35, e: 63.2, C: S17 },
+];
 ```

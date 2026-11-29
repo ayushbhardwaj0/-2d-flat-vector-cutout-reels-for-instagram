@@ -295,10 +295,10 @@ export const RSword: React.FC = () => (
   </g>
 );
 
-type KingP = { x: number; y: number; s?: number; f: number; blink?: boolean; angry?: boolean; beard?: boolean; dhoti?: 'crimson' | 'purple'; sash?: string; armL?: [number, number]; armR?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; heads?: number; look?: number; talk?: number; margin?: number };
+type KingP = { x: number; y: number; s?: number; f: number; blink?: boolean; angry?: boolean; beard?: boolean; dhoti?: 'crimson' | 'purple'; sash?: string; armL?: [number, number]; armR?: [number, number]; itemR?: React.ReactNode; itemL?: React.ReactNode; heads?: number; look?: number; talk?: number; margin?: number; sit?: boolean; belly?: boolean };
 
 /** Royal king figure (Ravan with heads=10, any king/asur-raja with heads=1). Arms default to hands-on-hips. */
-export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard, dhoti = 'crimson', sash = R.sashG, armL = [7, -4], armR = [-7, 4], itemR, itemL, heads = 1, look = 0, talk = 0, margin = 26 }) => {
+export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard, dhoti = 'crimson', sash = R.sashG, armL = [7, -4], armR = [-7, 4], itemR, itemL, heads = 1, look = 0, talk = 0, margin = 26, sit = false, belly = false }) => {
   const breathe = Math.sin(f / 22) * 1.5;
   const sway = Math.sin(f / 37) * 1.2;
   const headY = -482;
@@ -315,20 +315,35 @@ export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard
       <RoyalMukut y={-28} w={34} h={42} />
     </g>
   );
+  const up = sit ? 196 : 0; // seated: upper body lowers onto the crossed legs
   return (
     <g transform={`translate(${x},${y}) scale(${s}) rotate(${sway})`}>
+      {sit && (
+        <g>
+          {/* crossed legs (padmasana) under the dhoti, soles showing */}
+          <path d="M-128 0 Q-140 -44 -70 -58 L70 -58 Q140 -44 128 0 Q0 14 -128 0Z" fill={`url(#r${dhoti === 'crimson' ? 'Crimson' : 'Purple'})`} />
+          <path d="M-120 -2 Q0 12 120 -2" stroke="url(#rGoldH)" strokeWidth={5} fill="none" />
+          <path d="M-70 -40 Q0 -30 70 -40" stroke="#000" strokeOpacity={0.15} strokeWidth={2} fill="none" />
+          <ellipse cx={-40} cy={-26} rx={18} ry={9} fill="url(#rSkin)" stroke={R.line} strokeWidth={0.8} />
+          <ellipse cx={40} cy={-26} rx={18} ry={9} fill="url(#rSkin)" stroke={R.line} strokeWidth={0.8} />
+        </g>
+      )}
+      <g transform={`translate(0,${up})`}>
       {/* back arm (screen-right, viewer) */}
-      <RArm x={60} y={-400 + breathe} a1={armR[0]} a2={armR[1]} item={itemR} fist={!!itemR} />
+      <RArm x={60} y={-400 + breathe} a1={sit ? -9 : armR[0]} a2={sit ? 6 : armR[1]} item={itemR} fist={!!itemR} />
       {/* dhoti */}
+      {!sit && <>
       <path d="M-64 -230 L64 -230 Q74 -110 70 0 L-70 0 Q-74 -110 -64 -230Z" fill={`url(#r${dhoti === 'crimson' ? 'Crimson' : 'Purple'})`} />
       {[-38, -14, 10, 34].map((xx) => <path key={xx} d={`M${xx} -220 Q${xx + 3} -110 ${xx - 2} -4`} stroke="#000" strokeOpacity={0.14} strokeWidth={2} fill="none" />)}
       {[[-16, -150], [0, -140], [16, -150], [0, -110]].map(([dx, dy], i) => <circle key={i} cx={dx} cy={dy} r={1.6} fill={R.pearl} />)}
       <path d="M-70 -8 L70 -8 L70 0 L-70 0Z" fill="url(#rGoldH)" />
+      </>}
       {/* torso */}
       <path d={`M-62 ${-412 + breathe} Q-72 -320 -56 -236 L56 -236 Q72 -320 62 ${-412 + breathe} Q0 ${-430 + breathe} -62 ${-412 + breathe}Z`} fill="url(#rSkin)" stroke={R.line} strokeWidth={0.8} />
       <path d="M-40 -370 Q-20 -352 -4 -366 M40 -370 Q20 -352 4 -366" stroke={R.skinD} strokeWidth={2} fill="none" opacity={0.7} />
       <path d="M0 -350 L0 -260 M-18 -320 Q0 -316 18 -320 M-16 -292 Q0 -288 16 -292" stroke={R.skinD} strokeWidth={1.4} fill="none" opacity={0.55} />
       <path d="M-62 -412 Q-74 -416 -80 -400 Q-70 -392 -60 -396Z M62 -412 Q74 -416 80 -400 Q70 -392 60 -396Z" fill={R.skinL} opacity={0.5} />
+      {belly && <><ellipse cx={0} cy={-280} rx={66} ry={56} fill="url(#rSkin)" stroke={R.line} strokeWidth={0.8} /><ellipse cx={0} cy={-268} rx={3} ry={4} fill={R.skinD} /></>}
       {/* sash */}
       <path d="M-50 -404 L-34 -410 L58 -244 L40 -238Z" fill={sash} stroke={R.goldM} strokeWidth={2} />
       {/* necklace: gold torque + pearl strands + emerald pendant */}
@@ -343,7 +358,8 @@ export const RoyalKing: React.FC<KingP> = ({ x, y, s = 1, f, blink, angry, beard
       {side.map(({ n, dir }, i) => head(`s${i}`, dir * n * spacing, 1.1))}
       {head('main', 0, 1.24)}
       {/* front arm (screen-left) */}
-      <RArm x={-60} y={-400 + breathe} a1={armL[0]} a2={armL[1]} item={itemL} fist={!!itemL} />
+      <RArm x={-60} y={-400 + breathe} a1={sit ? 9 : armL[0]} a2={sit ? -6 : armL[1]} item={itemL} fist={!!itemL} />
+      </g>
     </g>
   );
 };
