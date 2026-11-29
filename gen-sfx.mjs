@@ -64,4 +64,13 @@ wav('flash', make(1.4, (t) => [1, 1.5, 2, 2.5, 3].reduce((v, m, k) => v + Math.s
 { const a = lpN(0.2); wav('chakra', make(1.5, (t) => a() * 2 * (0.6 + 0.4 * Math.sin(2 * Math.PI * 18 * t)) * Math.sin((Math.PI * t) / 1.5))); }
 // step: one footstep
 { const a = lpN(0.3); wav('step', make(0.25, (t) => a() * 2 * Math.exp(-t * 30))); }
+
+// gallop: galloping hooves (3 s, 4-beat pattern) for horses / rath
+{ const a = lpN(0.5); wav('gallop', make(3, (t) => { const beat = t % 0.36; const hits = [0, 0.06, 0.14, 0.2]; let v = 0; for (const h of hits) { const u = beat - h; if (u >= 0 && u < 0.05) v += Math.sin(2 * Math.PI * 120 * u) * Math.exp(-u * 70) * 0.9 + a() * Math.exp(-u * 90) * 0.6; } return v * Math.min(1, t * 4) * Math.min(1, (3 - t) * 4); })); }
+// neigh: horse whinny (descending vibrato)
+wav('neigh', make(1.3, (t) => { const f = 900 * Math.exp(-t * 0.9) + 250; const vib = Math.sin(2 * Math.PI * 22 * t) * 0.06; const ph = 2 * Math.PI * f * (1 + vib) * t; return (Math.sin(ph) * 0.5 + Math.sin(ph * 2) * 0.2 + rnd() * 0.08) * Math.min(1, t * 12) * Math.exp(-t * 1.6) * 0.8; }));
+// trumpet: elephant call (brassy rising)
+wav('trumpet', make(1.6, (t) => { const f = 300 + 260 * Math.min(1, t * 2); const ph = 2 * Math.PI * f * t; return [1, 2, 3, 4, 5, 6].reduce((v, m) => v + Math.sign(Math.sin(ph * m)) * (0.14 / m), 0) * Math.min(1, t * 8) * Math.min(1, (1.6 - t) * 3) * 0.9; }));
+// volley: many arrows whooshing overhead
+{ const a = lpN(0.3); wav('volley', make(2.2, (t) => { let v = 0; for (let k = 0; k < 7; k++) { const u = t - k * 0.18; if (u > 0 && u < 0.6) v += Math.sin(Math.PI * u / 0.6) ** 2 * 0.35; } return a() * v * 2.2; })); }
 console.log('sfx written, pad =', DUR, 's');

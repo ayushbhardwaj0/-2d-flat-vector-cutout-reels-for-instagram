@@ -115,26 +115,31 @@ export const BgAshram: React.FC<{ f: number; time?: Time }> = ({ f, time = 'day'
 );
 
 /* 4. Yuddh-bhoomi (Kurukshetra / battle): smoky red sky, banners, spear silhouettes, flying arrows, dust */
-export const BgYuddh: React.FC<{ f: number }> = ({ f }) => (
+export const BgYuddh: React.FC<{ f: number; time?: Time; army?: boolean }> = ({ f, time = 'sunset', army = true }) => {
+  const night = time === 'night', day = time === 'day';
+  const sil = night ? '#0E1226' : day ? '#3A2A1A' : '#200A06';
+  return (
   <g>
-    <Sky c={['#2A0A0A', '#8A2A14', '#E07A2A']} />
-    <Orb x={140} y={330} r={46} c="#FFB060" glow="#FF8030" />
-    {Array.from({ length: 5 }, (_, i) => <Cloud key={i} x={((i * 150 + f * 0.6) % 760) - 110} y={200 + i * 40} s={1.6} c="#3A1410" op={0.55} />)}
-    <path d="M0 600 L540 600 L540 960 L0 960Z" fill="#5A2A16" />
-    {Array.from({ length: 26 }, (_, i) => { const x = i * 22 - 10 + (i % 2) * 6; return (
-      <g key={i} transform={`translate(${x},${600 + (i % 3) * 6})`} opacity={0.8}>
-        <rect x={-5} y={-34} width={10} height={34} fill="#200A06" /><circle cy={-40} r={6} fill="#200A06" />
-        <path d={`M4 -30 L${8 + (i % 2) * 2} -78`} stroke="#200A06" strokeWidth={1.5} />
+    <Sky c={night ? ['#060A1E', '#141E44', '#2A2A4A'] : day ? ['#6A9AD0', '#B8D0E0', '#E8D8B0'] : ['#2A0A0A', '#8A2A14', '#E07A2A']} />
+    {night && <StarsL f={f} n={70} maxY={520} />}
+    {night ? <Orb x={420} y={170} r={30} c="#F6E6C8" /> : !day && <Orb x={140} y={330} r={46} c="#FFB060" glow="#FF8030" />}
+    {!day && Array.from({ length: 5 }, (_, i) => <Cloud key={i} x={((i * 150 + f * 0.6) % 760) - 110} y={200 + i * 40} s={1.6} c={night ? '#10142E' : '#3A1410'} op={0.55} />)}
+    <path d="M0 600 L540 600 L540 960 L0 960Z" fill={night ? '#1E1A24' : day ? '#C8A470' : '#5A2A16'} />
+    {Array.from({ length: 6 }, (_, i) => <ellipse key={i} cx={(i * 110 + 40) % 540} cy={700 + (i % 3) * 70} rx={90} ry={14} fill="#000" opacity={0.08} />)}
+    {army && Array.from({ length: 26 }, (_, i) => { const x = i * 22 - 10 + (i % 2) * 6; return (
+      <g key={i} transform={`translate(${x},${600 + (i % 3) * 6})`} opacity={0.85}>
+        <rect x={-5} y={-34} width={10} height={34} fill={sil} /><circle cy={-40} r={6} fill={sil} />
+        <path d={`M4 -30 L${8 + (i % 2) * 2} -78`} stroke={sil} strokeWidth={1.5} />
       </g>); })}
-    {[60, 220, 380, 500].map((x, i) => (
-      <g key={i} transform={`translate(${x},590)`}><path d="M0 0 L0 -110" stroke="#2A0E06" strokeWidth={2.5} />
+    {army && [60, 220, 380, 500].map((x, i) => (
+      <g key={i} transform={`translate(${x},590)`}><path d="M0 0 L0 -110" stroke={sil} strokeWidth={2.5} />
         <path d={`M0 -110 Q${20 + Math.sin(f / 6 + i) * 6} -104 40 ${-96 + Math.sin(f / 5 + i) * 4} L0 -84Z`} fill={i % 2 ? '#E0A020' : '#C02020'} /></g>
     ))}
-    {Array.from({ length: 6 }, (_, i) => { const x = ((f * 9 + i * 160) % 800) - 120; const y = 260 + i * 30 + (x * 0.15); return <g key={i} transform={`translate(${x},${y}) rotate(12)`}><path d="M0 0 L36 0" stroke="#1A0A06" strokeWidth={1.6} /><path d="M36 0 l-6 -3 l0 6Z" fill="#1A0A06" /></g>; })}
-    <rect y={600} width={540} height={360} fill="#C0602A" opacity={0.12 + 0.05 * Math.sin(f / 20)} />
-    <Embers f={f} n={20} c="#FFB060" />
+    {!night && <rect y={600} width={540} height={360} fill="#C0602A" opacity={day ? 0.04 : 0.12 + 0.05 * Math.sin(f / 20)} />}
+    {!day && <Embers f={f} n={night ? 10 : 20} c="#FFB060" />}
   </g>
-);
+  );
+};
 
 /* 5. Rajmahal / Raj-sabha (Ayodhya, Hastinapur court): pillars, arches, throne, lamps, carpet */
 export const BgPalace: React.FC<{ f: number; throne?: boolean }> = ({ f, throne = true }) => (
