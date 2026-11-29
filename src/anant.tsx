@@ -52,7 +52,7 @@ const Hood: React.FC<{ x: number; y: number; a: number; s?: number; f: number; i
 export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number; blink?: boolean; talk?: number; talkL?: number; lakshmi?: boolean; feather?: boolean; halo?: number }> =
 ({ x, y, s = 1, f, blink, talk = 0, talkL = 0, lakshmi = true, feather = true, halo = 1 }) => {
   const br = Math.sin(f / 30) * 1.2;
-  const HX = -160, HY = -238; // Vishnu head centre
+  const HX = -134, HY = -240; // Vishnu head centre (chin sits on the shoulder line)
   return (
     <g transform={`translate(${x},${y}) scale(${s})`}>
       {/* back coils + rising neck of Sheshnag + 7-hood canopy behind Vishnu's head */}
@@ -69,15 +69,15 @@ export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number
       <path d={`M190 -40 Q250 -60 262 ${-92 + Math.sin(f / 12) * 6} Q266 -110 250 -112`} stroke={SN.line} strokeWidth={14} fill="none" strokeLinecap="round" />
       <path d={`M190 -40 Q250 -60 262 ${-92 + Math.sin(f / 12) * 6} Q266 -110 250 -112`} stroke={SN.body} strokeWidth={11} fill="none" strokeLinecap="round" />
       {/* cushion + bed cloth */}
-      <ellipse cx={-170} cy={-150} rx={46} ry={34} fill="#B0286A" stroke="#6A1440" strokeWidth={1.5} />
-      <ellipse cx={-170} cy={-150} rx={22} ry={16} fill="#2A4A9A" stroke="url(#rGold)" strokeWidth={3} />
+      <ellipse cx={-160} cy={-158} rx={46} ry={34} fill="#B0286A" stroke="#6A1440" strokeWidth={1.5} />
+      <ellipse cx={-160} cy={-158} rx={22} ry={16} fill="#2A4A9A" stroke="url(#rGold)" strokeWidth={3} />
       <path d="M-180 -104 L180 -104 L170 -88 L-190 -88Z" fill="#7A1A4A" opacity={0.9} />
       <path d="M-180 -104 L180 -104" stroke="url(#rGold)" strokeWidth={3} />
 
       {/* ---- VISHNU reclining ---- */}
       <g transform={`translate(0,${br})`}>
         {/* far arm: resting under the head (hidden mostly) */}
-        <Limb pts={[[-130, -178], [-190, -196], [-176, -226]]} w={16} c={VS.skinD} line={VS.line} bands={false} />
+        <Limb pts={[[-126, -182], [-172, -200], [-160, -236]]} w={16} c={VS.skinD} line={VS.line} bands={false} />
         {/* legs in yellow pitambar, extended to the right */}
         <path d="M-60 -170 Q40 -178 150 -138 L160 -112 Q40 -110 -60 -112Z" fill="#F2B82A" stroke="#B07A10" strokeWidth={1.5} />
         <path d="M-40 -150 Q50 -150 140 -126" stroke="#C88A14" strokeWidth={2} fill="none" />
@@ -88,6 +88,10 @@ export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number
         <path d="M150 -132 L156 -110" stroke="url(#rGold)" strokeWidth={3} />
         {/* torso: half-raised, leaning on the cushion */}
         <path d="M-150 -196 Q-150 -150 -120 -112 L-50 -114 Q-36 -150 -60 -196 Q-104 -214 -150 -196Z" fill={VS.skin} stroke={VS.line} strokeWidth={1.2} />
+        {/* neck: one thick piece from under the chin into the shoulders, so head and body stay joined */}
+        <path d={`M${HX + 4} ${HY + 22} Q${HX + 10} ${HY + 44} -112 -192`} stroke={VS.line} strokeWidth={27} strokeLinecap="round" fill="none" />
+        <path d={`M${HX + 4} ${HY + 22} Q${HX + 10} ${HY + 44} -112 -192`} stroke={VS.skin} strokeWidth={24} strokeLinecap="round" fill="none" />
+        <path d={`M${HX + 12} ${HY + 30} Q${HX + 18} ${HY + 44} -104 -194`} stroke={VS.skinD} strokeWidth={6} strokeLinecap="round" fill="none" opacity={0.6} />
         <path d="M-130 -170 Q-112 -160 -96 -170" stroke={VS.skinD} strokeWidth={1.5} fill="none" />
         <path d="M-150 -190 Q-100 -150 -56 -122" stroke="#E8762B" strokeWidth={9} fill="none" />
         {/* necklaces + vaijayanti mala */}
@@ -109,7 +113,6 @@ export const AnantShayan: React.FC<{ x: number; y: number; s?: number; f: number
         {/* head with halo and royal crown */}
         <circle cx={HX} cy={HY - 10} r={58 * halo} fill="#FFE8A0" opacity={0.35} />
         <circle cx={HX} cy={HY - 10} r={46 * halo} fill="#FFF2C0" opacity={0.4} />
-        <rect x={HX - 10} y={HY + 26} width={20} height={26} fill={VS.skinD} transform={`rotate(-14,${HX},${HY + 30})`} />
         <g transform={`translate(${HX},${HY}) rotate(-8) scale(0.92)`}>
           <Talk value={talk}><Face {...VS} tilak="vaishnav" eyes="calm" blink={blink} lip="#B04A5A"><RoyalMukut y={-30} w={36} h={52} />{feather && <PeacockFeather f={f} />}</Face></Talk>
         </g>
