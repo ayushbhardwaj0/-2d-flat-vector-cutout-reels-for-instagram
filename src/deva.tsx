@@ -1,7 +1,7 @@
 // Mythology kit: flat-vector puppet characters (separate rotating parts) + backgrounds + particles.
 // Design space 540x960. Characters are drawn with origin at their FEET centre (0,0), y going up negative.
 import React from 'react';
-import { RDefs, Mouth, FaceShade, Sparkle, Talk } from './royal';
+import { RDefs, Mouth, FaceShade, Sparkle, Talk, RoyalMukut } from './royal';
 
 export const P = {
   // gold/gems are glossy animated gradients (defined in royal.tsx RDefs, included by <Defs/>)
@@ -153,26 +153,7 @@ export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakr
         <Sparkle x={-38} y={14} r={5} phase={1} />
         <path d="M-7 -36 L-4 -16 L4 -16 L7 -36" stroke="#FFF6E0" strokeWidth={2.6} fill="none" />
         <rect x={-1.2} y={-34} width={2.4} height={16} fill={P.red} />
-        <g transform="translate(0,-30) scale(1,0.72)">
-          <path d="M-44 0 Q-50 -14 -36 -12 L-10 -150 L10 -150 L36 -12 Q50 -14 44 0 Z" fill={P.gold} stroke={P.goldD} strokeWidth={1.6} />
-          <path d="M-36 -12 L-10 -150 L-2 -150 L-20 -12Z" fill={P.goldL} opacity={0.45} />
-          {[-12, -40, -66, -92, -116, -138].map((yy, i) => {
-            const w = 36 - (i * 26) / 6 - (yy < -100 ? 4 : 0);
-            return <rect key={yy} x={-w} y={yy - 4} width={w * 2} height={6} rx={2} fill={P.goldD} />;
-          })}
-          {[-26, -53, -79, -104].map((yy, i) => (
-            <g key={yy}>
-              {[-1, 0, 1].map((k) => <circle key={k} cx={k * (14 - i * 3)} cy={yy} r={i === 0 ? 4 : 3} fill={k === 0 ? P.red : P.green} stroke={P.goldD} strokeWidth={0.8} />)}
-            </g>
-          ))}
-          <rect x={-40} y={-6} width={80} height={8} rx={3} fill={P.goldD} />
-          {[-28, -14, 0, 14, 28].map((cx) => <circle key={cx} cx={cx} cy={-2} r={2.6} fill={P.pearl} />)}
-          <path d="M-10 -150 Q0 -176 10 -150Z" fill={P.gold} stroke={P.goldD} strokeWidth={1.2} />
-          <path d="M0 -168 L0 -190" stroke={P.goldD} strokeWidth={3} strokeLinecap="round" />
-          <circle cy={-192} r={4} fill={P.goldL} stroke={P.goldD} strokeWidth={1} />
-          <Sparkle x={0} y={-192} r={10} />
-          <Sparkle x={-16} y={-60} r={7} phase={3} />
-        </g>
+        <RoyalMukut y={-30} w={38} h={56} />
       </g>
     </g>
   );

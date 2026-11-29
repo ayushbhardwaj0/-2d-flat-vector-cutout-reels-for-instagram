@@ -2,7 +2,7 @@
 // Origin = feet centre (0,0); y negative upward. Head centre at (0,-466). Shoulders at (+-50,-384).
 import React from 'react';
 import { P, Arm, Shankh, Chakra, Gada, Padma, Trishul, Palm } from './deva';
-import { Mouth, FaceShade, Sparkle, Talk, Kavach } from './royal';
+import { Mouth, FaceShade, Sparkle, Talk, Kavach, RoyalMukut } from './royal';
 
 export const Sword: React.FC = () => (
   <g>
@@ -213,26 +213,13 @@ export const Face: React.FC<FaceP & { children?: React.ReactNode }> = ({ skin, s
     {children}
   </g>
 );
+/** Every crowned deity wears the same glossy jewelled gold dome crown as Ravan (RoyalMukut). */
 export const Mukut: React.FC<{ y?: number; w?: number; h?: number }> = ({ y = -32, w = 38, h = 44 }) => (
-  <g transform={`translate(0,${y})`}>
-    <path d={`M${-w} 0 L${-w + 4} ${-h * 0.55} L${-w * 0.5} ${-h * 0.35} L0 ${-h} L${w * 0.5} ${-h * 0.35} L${w - 4} ${-h * 0.55} L${w} 0Z`} fill={P.gold} stroke={P.goldD} strokeWidth={1.4} />
-    <rect x={-w} y={-6} width={w * 2} height={8} rx={3} fill={P.goldD} />
-    {[-w * 0.55, 0, w * 0.55].map((cx, i) => <circle key={i} cx={cx} cy={-h * (i === 1 ? 0.55 : 0.25)} r={i === 1 ? 4.5 : 3.2} fill={i === 1 ? P.red : P.green} stroke={P.goldD} strokeWidth={0.8} />)}
-    {[-24, -12, 0, 12, 24].map((cx) => <circle key={cx} cx={cx} cy={-2} r={2.2} fill={P.pearl} />)}
-    <Sparkle x={0} y={-h} r={8} /><Sparkle x={-w * 0.55} y={-h * 0.3} r={5} phase={3} />
-  </g>
+  <RoyalMukut y={y + 2} w={Math.max(w, 34) + 2} h={Math.max(h, 40)} />
 );
+/** Goddess crown: same royal gold crown, a little taller (tall 0.8..1.4). */
 export const DeviCrown: React.FC<{ tall?: number }> = ({ tall = 1 }) => (
-  <g transform="translate(0,-30)">
-    <path d={`M-36 0 Q-40 ${-40 * tall} -14 ${-62 * tall} Q0 ${-80 * tall} 14 ${-62 * tall} Q40 ${-40 * tall} 36 0Z`} fill={P.gold} stroke={P.goldD} strokeWidth={1.4} />
-    <path d={`M-24 -8 Q-26 ${-36 * tall} 0 ${-56 * tall} Q26 ${-36 * tall} 24 -8`} fill="none" stroke={P.goldD} strokeWidth={2} />
-    <circle cy={-30 * tall} r={6} fill={P.red} stroke={P.goldD} strokeWidth={1} />
-    {[-18, 18].map((cx) => <circle key={cx} cx={cx} cy={-18 * tall} r={3.4} fill={P.green} />)}
-    <circle cy={-74 * tall} r={4} fill={P.goldL} stroke={P.goldD} strokeWidth={1} />
-    <Sparkle x={0} y={-74 * tall} r={8} /><Sparkle x={-18} y={-30 * tall} r={5} phase={2} />
-    <rect x={-36} y={-6} width={72} height={8} rx={3} fill={P.goldD} />
-    {[-24, -12, 0, 12, 24].map((cx) => <circle key={cx} cx={cx} cy={-2} r={2.2} fill={P.pearl} />)}
-  </g>
+  <RoyalMukut y={-28} w={35} h={44 * Math.max(0.9, tall)} />
 );
 export const PeacockFeather: React.FC<{ f: number }> = ({ f }) => (
   <g transform={`translate(14,-70) rotate(${18 + Math.sin(f / 20) * 4})`}>

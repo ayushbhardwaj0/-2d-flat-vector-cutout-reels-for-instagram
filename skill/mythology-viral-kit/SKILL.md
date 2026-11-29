@@ -67,7 +67,7 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 ## Royal style (default look, `src/royal.tsx`)
 The user's chosen look: semi-shaded flat vector, no thick outlines, glossy "oil-paint" gold.
 - **Always** put `<Defs /><RDefs />` at the top of every scene.
-- **Crowns:** `<RoyalMukut y w h />` - gold dome with pointed finial, radial-gradient shine and a white gloss streak, ruby + emerald cabochons with a white specular dot, pearl edges, pearl/ruby band. Use it on every crowned character, also deities: `<Face ...><RoyalMukut y={-30} w={34} h={44} /></Face>` instead of `Mukut`. Small parts: `<Gem r c="ruby|emerald" />`, `<Pearl />`.
+- **Crowns:** every crowned deity (Vishnu, Krishna, Ram, Brahma, Ganesh, Hanuman, Parvati, Durga, Lakshmi, Saraswati, kings, Ravan) wears the SAME glossy jewelled gold dome crown: deva2 `Mukut` and `DeviCrown` and Vishnu's crown all render `RoyalMukut` now, so any new deity built with `Mukut`/`DeviCrown` gets it automatically. Shiv keeps his jata + crescent moon (no crown) and rishis keep their top-knot; ask the user before giving them a crown. `<RoyalMukut y w h />` - gold dome with pointed finial, radial-gradient shine and a white gloss streak, ruby + emerald cabochons with a white specular dot, pearl edges, pearl/ruby band. Use it on every crowned character, also deities: `<Face ...><RoyalMukut y={-30} w={34} h={44} /></Face>` instead of `Mukut`. Small parts: `<Gem r c="ruby|emerald" />`, `<Pearl />`.
 - **Kings / Ravan / asur-rajas:** `<RoyalKing x y s f blink angry beard dhoti="crimson|purple" sash heads armL armR itemL itemR look />` - brown shaded skin, curled mustache, white tilak lines + red dot, gold hoops, pearl strands with emerald pendant, diagonal sash, jewelled belt, pleated dhoti. `heads={10}` = Ravan (side heads behind). Origin = feet; full shot `s` 0.95 feet y~900; close-up `s` ~1.05 feet y~1000. Two kings: `s` ~0.75 at x~170 and x~370.
 - **Arms:** `armL`/`armR` = `[a1, a2]` (a1 shoulder: 0 = straight down, + = toward screen-left; a2 elbow, capped at +-28). Defaults hang straight: `armL [7,-4]`, `armR [-7,4]`. Raise a weapon by animating only a1, keeping the arm straight: e.g. `armL={[7 + 143*up, -4 + 14*up]} itemL={<g transform="rotate(180)"><RSword /></g>}`. Items: `RSword`.
 - **Rishi (royal):** `<RoyalRishi x y s f blink look talk laugh angry sit robe pothi bless />` - white top-knot with rudraksh band, long striped white beard, tripundra + red dot, gold hoops, rudraksh mala, janeu, saffron dhoti. `sit` (default) = seated on a cushion holding a palm-leaf `Pothi` (full shot `s` ~1.25, `y` ~800); `sit={false}` = standing (`s` ~1.0, `y` ~830); `bless` 0..1 raises the blessing hand. Use it for every rishi/muni/guru (Vishwamitra, Vashishtha, Narad without veena, Durvasa with `angry`).
@@ -436,7 +436,7 @@ export const Overlay: React.FC = () => {
 // Mythology kit: flat-vector puppet characters (separate rotating parts) + backgrounds + particles.
 // Design space 540x960. Characters are drawn with origin at their FEET centre (0,0), y going up negative.
 import React from 'react';
-import { RDefs, Mouth, FaceShade, Sparkle, Talk } from './royal';
+import { RDefs, Mouth, FaceShade, Sparkle, Talk, RoyalMukut } from './royal';
 
 export const P = {
   // gold/gems are glossy animated gradients (defined in royal.tsx RDefs, included by <Defs/>)
@@ -588,26 +588,7 @@ export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakr
         <Sparkle x={-38} y={14} r={5} phase={1} />
         <path d="M-7 -36 L-4 -16 L4 -16 L7 -36" stroke="#FFF6E0" strokeWidth={2.6} fill="none" />
         <rect x={-1.2} y={-34} width={2.4} height={16} fill={P.red} />
-        <g transform="translate(0,-30) scale(1,0.72)">
-          <path d="M-44 0 Q-50 -14 -36 -12 L-10 -150 L10 -150 L36 -12 Q50 -14 44 0 Z" fill={P.gold} stroke={P.goldD} strokeWidth={1.6} />
-          <path d="M-36 -12 L-10 -150 L-2 -150 L-20 -12Z" fill={P.goldL} opacity={0.45} />
-          {[-12, -40, -66, -92, -116, -138].map((yy, i) => {
-            const w = 36 - (i * 26) / 6 - (yy < -100 ? 4 : 0);
-            return <rect key={yy} x={-w} y={yy - 4} width={w * 2} height={6} rx={2} fill={P.goldD} />;
-          })}
-          {[-26, -53, -79, -104].map((yy, i) => (
-            <g key={yy}>
-              {[-1, 0, 1].map((k) => <circle key={k} cx={k * (14 - i * 3)} cy={yy} r={i === 0 ? 4 : 3} fill={k === 0 ? P.red : P.green} stroke={P.goldD} strokeWidth={0.8} />)}
-            </g>
-          ))}
-          <rect x={-40} y={-6} width={80} height={8} rx={3} fill={P.goldD} />
-          {[-28, -14, 0, 14, 28].map((cx) => <circle key={cx} cx={cx} cy={-2} r={2.6} fill={P.pearl} />)}
-          <path d="M-10 -150 Q0 -176 10 -150Z" fill={P.gold} stroke={P.goldD} strokeWidth={1.2} />
-          <path d="M0 -168 L0 -190" stroke={P.goldD} strokeWidth={3} strokeLinecap="round" />
-          <circle cy={-192} r={4} fill={P.goldL} stroke={P.goldD} strokeWidth={1} />
-          <Sparkle x={0} y={-192} r={10} />
-          <Sparkle x={-16} y={-60} r={7} phase={3} />
-        </g>
+        <RoyalMukut y={-30} w={38} h={56} />
       </g>
     </g>
   );
@@ -920,7 +901,7 @@ export const Om: React.FC<{ x: number; y: number; f: number; k?: number; size?: 
 // Origin = feet centre (0,0); y negative upward. Head centre at (0,-466). Shoulders at (+-50,-384).
 import React from 'react';
 import { P, Arm, Shankh, Chakra, Gada, Padma, Trishul, Palm } from './deva';
-import { Mouth, FaceShade, Sparkle, Talk, Kavach } from './royal';
+import { Mouth, FaceShade, Sparkle, Talk, Kavach, RoyalMukut } from './royal';
 
 export const Sword: React.FC = () => (
   <g>
@@ -1131,26 +1112,13 @@ export const Face: React.FC<FaceP & { children?: React.ReactNode }> = ({ skin, s
     {children}
   </g>
 );
+/** Every crowned deity wears the same glossy jewelled gold dome crown as Ravan (RoyalMukut). */
 export const Mukut: React.FC<{ y?: number; w?: number; h?: number }> = ({ y = -32, w = 38, h = 44 }) => (
-  <g transform={`translate(0,${y})`}>
-    <path d={`M${-w} 0 L${-w + 4} ${-h * 0.55} L${-w * 0.5} ${-h * 0.35} L0 ${-h} L${w * 0.5} ${-h * 0.35} L${w - 4} ${-h * 0.55} L${w} 0Z`} fill={P.gold} stroke={P.goldD} strokeWidth={1.4} />
-    <rect x={-w} y={-6} width={w * 2} height={8} rx={3} fill={P.goldD} />
-    {[-w * 0.55, 0, w * 0.55].map((cx, i) => <circle key={i} cx={cx} cy={-h * (i === 1 ? 0.55 : 0.25)} r={i === 1 ? 4.5 : 3.2} fill={i === 1 ? P.red : P.green} stroke={P.goldD} strokeWidth={0.8} />)}
-    {[-24, -12, 0, 12, 24].map((cx) => <circle key={cx} cx={cx} cy={-2} r={2.2} fill={P.pearl} />)}
-    <Sparkle x={0} y={-h} r={8} /><Sparkle x={-w * 0.55} y={-h * 0.3} r={5} phase={3} />
-  </g>
+  <RoyalMukut y={y + 2} w={Math.max(w, 34) + 2} h={Math.max(h, 40)} />
 );
+/** Goddess crown: same royal gold crown, a little taller (tall 0.8..1.4). */
 export const DeviCrown: React.FC<{ tall?: number }> = ({ tall = 1 }) => (
-  <g transform="translate(0,-30)">
-    <path d={`M-36 0 Q-40 ${-40 * tall} -14 ${-62 * tall} Q0 ${-80 * tall} 14 ${-62 * tall} Q40 ${-40 * tall} 36 0Z`} fill={P.gold} stroke={P.goldD} strokeWidth={1.4} />
-    <path d={`M-24 -8 Q-26 ${-36 * tall} 0 ${-56 * tall} Q26 ${-36 * tall} 24 -8`} fill="none" stroke={P.goldD} strokeWidth={2} />
-    <circle cy={-30 * tall} r={6} fill={P.red} stroke={P.goldD} strokeWidth={1} />
-    {[-18, 18].map((cx) => <circle key={cx} cx={cx} cy={-18 * tall} r={3.4} fill={P.green} />)}
-    <circle cy={-74 * tall} r={4} fill={P.goldL} stroke={P.goldD} strokeWidth={1} />
-    <Sparkle x={0} y={-74 * tall} r={8} /><Sparkle x={-18} y={-30 * tall} r={5} phase={2} />
-    <rect x={-36} y={-6} width={72} height={8} rx={3} fill={P.goldD} />
-    {[-24, -12, 0, 12, 24].map((cx) => <circle key={cx} cx={cx} cy={-2} r={2.2} fill={P.pearl} />)}
-  </g>
+  <RoyalMukut y={-28} w={35} h={44 * Math.max(0.9, tall)} />
 );
 export const PeacockFeather: React.FC<{ f: number }> = ({ f }) => (
   <g transform={`translate(14,-70) rotate(${18 + Math.sin(f / 20) * 4})`}>
