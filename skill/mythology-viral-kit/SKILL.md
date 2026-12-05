@@ -80,7 +80,7 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
    | end-30 s | **Climax revisited** in full, now with context + dialogue | "उस छाती पर… मार दी! प्रभु!" | same climax shot again |
    | end-20 s | **Answer**: starts with "यही था जवाब:" | "यही था जवाब: लात खाकर भी जिसे अपमान नहीं लगा, वही सबसे बड़ा माना।" | gold light |
    | end-15 s | **Source + modern payoff**: "<ग्रंथ> के अनुसार…" + link to today (temple, festival, custom) | "जिसे भक्त आज… वही श्री वेंकटेश्वर हैं।" | real place / crowd |
-   | last 5 s | **CTA**: targeted share + follow + deity chant | "तिरुपति-भक्त को भेजिए। फ़ॉलो कीजिए। ॐ नमो नारायणाय!" | `FollowPill` |
+   | last 6 s | **CTA** (user's wording): polite share + "ऐसी ही वीडियो देखने के लिए सनातन रहस्य को फ़ॉलो कर लीजिए" + deity chant. Never "जो … का दीवाना है, उसे भेजिए". | "अपने उस दोस्त के साथ ये कहानी ज़रूर शेयर कीजिए, जिसे महाभारत पसंद है। ऐसी ही रहस्यमयी कहानियों के लिए सनातन रहस्य को फ़ॉलो कर लीजिए। जय श्री कृष्ण!" | `FollowPill` |
    Lines are short (3–8 words), dialogue lines are separate boxes per speaker (ElevenLabs v3, English [tags], no {}), and every folk-belief point is said as "मान्यता है…".
 
 ## Procedure
