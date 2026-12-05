@@ -20,7 +20,7 @@ export const Shivling: React.FC<{ at: V3; s?: number; glow?: number; f?: number 
       <Ink geo={spout} mat={mL} position={[0, 0.45, -2.6]} w={0.03} />
       <Ink geo={linga} mat={m} position={[0, 2.4, 0]} w={0.02} />
       {/* tripundra on the linga */}
-      {[0, 1, 2].map((i) => <mesh key={i} position={[0, 2.6 + i * 0.28, -1.0]}><boxGeometry args={[1.3, 0.09, 0.05]} /><meshBasicMaterial color="#F4F1EA" /></mesh>)}
+      {[0, 1, 2].map((i) => <mesh key={i} position={[0, 2.6 + i * 0.28, -1.0]}><boxGeometry args={[0.95, 0.09, 0.05]} /><meshBasicMaterial color="#F4F1EA" /></mesh>)}
       <mesh position={[0, 2.9, -1.04]}><sphereGeometry args={[0.1, 10, 8]} /><meshBasicMaterial color="#E01E2A" /></mesh>
       {glow > 0 && <sprite position={[0, 2.5, 0]} scale={[12 * glow, 12 * glow, 1]}><spriteMaterial map={glowTex()} transparent opacity={0.8} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>}
       {/* marigold + bel leaves */}
