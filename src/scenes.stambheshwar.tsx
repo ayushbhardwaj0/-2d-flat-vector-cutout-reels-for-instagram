@@ -4,19 +4,20 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
 import { Scene3D, CamRig, shotPath, Shot, lerp, ease } from './toon/kit3d';
 import { Character, KARTIKEYA, TARAKA, VISHNU, VISHWAKARMA, HandItem, ArmPose } from './toon/people';
 import { SeaShrine, Battlefield, Forge, Devas, GoldenPillar, Shivling } from './toon/stam';
-import { Birds, Petals, SkyRays } from './kedar3d';
+import { Birds, Petals } from './kedar3d';
+import { SKY } from './toon/sky';
 import { Snow } from './deva';
 import { FPS } from './theme';
 import { mouth, blinkAt } from './kit';
 
 type SP = { t0: number; dur: number };
 const cl = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
-const SKY_SEA = 'linear-gradient(#24306A,#8A5A8A 42%,#F0A070 74%,#F6C890)';
-const SKY_NIGHT = 'linear-gradient(#060A22,#18245A 55%,#3A3A70)';
-const SKY_DAY = 'linear-gradient(#3A78C8,#8EC0EA 55%,#E8DCC0)';
-const SKY_WAR = 'linear-gradient(#2A1238,#8A3040 50%,#F08A4A 85%)';
-const SKY_GOLD = 'linear-gradient(#2A1A50,#B0605A 45%,#FFC070 80%)';
-const FOG_SEA: [string, number, number] = ['#E8B0A0', 300, 1500];
+const SKY_SEA = SKY.sunset;
+const SKY_NIGHT = SKY.night;
+const SKY_DAY = SKY.day;
+const SKY_WAR = 'linear-gradient(#2A2A52 0%,#5A4A6E 30%,#B4787A 58%,#E8A070 80%,#F6C48A 100%)';
+const SKY_GOLD = 'linear-gradient(#3A5A9A 0%,#7A8AB8 30%,#E0B090 62%,#FFD49A 85%,#FFE8BC 100%)';
+const FOG_SEA: [string, number, number] = ['#F0C8A0', 300, 1600];
 const FOG_WAR: [string, number, number] = ['#C87A6A', 220, 1100];
 
 /** small source / place tag at the top-left (like the reference reel) */
@@ -37,12 +38,12 @@ const SPEAR_HOLD: ArmPose = { sx: 25, sz: 18, el: 70, item: 'spear', itemRot: [8
 /* 1 · 0–5.4 · hook: fly in over the sea toward the pillared shrine */
 const S1: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const shot = shotPath(f, [[0, { pos: [70, 30, -150], look: [0, 4, 0], fov: 50 }], [dur, { pos: [24, 12, -52], look: [0, 4, 0], fov: 48 }]]);
-  return <Scene3D sky={SKY_SEA} fog={FOG_SEA} fadeIn={0} under={<SkyRays cx={330} cy={430} f={f} op={0.12} />} overlay={<Birds f={f} y={180} speed={2} />}>
+  return <Scene3D sky={SKY_SEA} fog={FOG_SEA} fadeIn={0} overlay={<Birds f={f} y={180} speed={2} />}>
     <CamRig shot={shot} /><SeaShrine f={f} tide={-0.6} /></Scene3D>; };
 /* 2 · 5.4–9.9 · Gujarat coast, wide aerial */
 const S2: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const shot = shotPath(f, [[0, { pos: [-90, 70, -170], look: [0, 0, 20], fov: 55 }], [dur, { pos: [-50, 45, -120], look: [0, 2, 10], fov: 52 }]]);
-  return <Scene3D sky={SKY_SEA} fog={FOG_SEA} under={<SkyRays cx={360} cy={420} f={f} op={0.1} />} overlay={<><Pill text="कवि कंबोई, भरूच, गुजरात" f={f} /><Birds f={f + 60} y={160} /></>}>
+  return <Scene3D sky={SKY_SEA} fog={FOG_SEA} overlay={<><Pill text="कवि कंबोई, भरूच, गुजरात" f={f} /><Birds f={f + 60} y={160} /></>}>
     <CamRig shot={shot} /><SeaShrine f={f} tide={-0.6} /></Scene3D>; };
 /* 3 · 9.9–15.6 · the tide rises and the 4-ft Shivling disappears */
 const S3: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
@@ -87,7 +88,7 @@ const S8: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
 const S9: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const y = interpolate(f, [0, dur * 0.7], [26, 0], { ...cl, easing: ease });
   const shot = shotPath(f, [[0, { pos: [0, 10, -34], look: [0, 14, 0], fov: 46 }], [dur, { pos: [0, 8, -26], look: [0, 8, 0], fov: 44 }]]);
-  return <AbsoluteFill><Scene3D sky={SKY_GOLD} fog={FOG_WAR} under={<SkyRays cx={270} cy={360} f={f * 2} op={0.22} />}>
+  return <AbsoluteFill><Scene3D sky={SKY_GOLD} fog={FOG_WAR}>
     <CamRig shot={shot} /><Battlefield f={f} army={false} />
     <Character look={{ ...KARTIKEYA, halo: '#FFE7A0' }} f={f} at={[0, y, 0]} expr="calm" blink={blinkAt(f + 20)} pose={{ arms: [{ sz: 14, el: 15 }, SPEAR_HOLD] }} />
   </Scene3D><Flash f={f} a={dur * 0.62} b={dur * 0.82} peak={0.6} /></AbsoluteFill>; };
@@ -108,7 +109,7 @@ const S11: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
 /* 12 · 48.06–49.7 · Vishnu: "Prahar karo, Kumar!" */
 const S12: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useF(t0);
   const shot = shotPath(f, [[0, { pos: [0, 10.5, -20], look: [0, 10.5, 0], fov: 42 }], [dur, { pos: [0, 10.8, -17], look: [0, 10.8, 0], fov: 40 }]]);
-  return <Scene3D sky={SKY_GOLD} fog={FOG_WAR} under={<SkyRays cx={270} cy={300} f={f} op={0.18} />}><CamRig shot={shot} /><Battlefield f={f} army={false} />
+  return <Scene3D sky={SKY_GOLD} fog={FOG_WAR}><CamRig shot={shot} /><Battlefield f={f} army={false} />
     <Character look={VISHNU} f={f} expr="angry" talk={mouth('vishnu', t)} pose={{ arms: [{ sx: 30, sz: 10, el: 50, item: 'padma' }, { sx: 80, sz: 20, el: 5 }, { sz: 78, sy: 90, el: -105, item: 'shankh' }, { sz: 78, sy: 90, el: -105, item: 'chakra', itemRot: [0, 90, 0] }] }} /></Scene3D>; };
 /* 13 · 49.7–52.8 · the spear flies, flash, Tarakasura falls */
 const S13: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
@@ -138,7 +139,7 @@ const S16: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useF(t0);
 /* 17 · 62.45–69.46 · Vishnu consoles him: install Shivlingas */
 const S17: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useF(t0);
   const shot = shotPath(f, [[0, { pos: [-9, 7, -20], look: [2, 9, 6], fov: 48 }], [dur, { pos: [-6, 8, -15], look: [2, 10, 6], fov: 44 }]]);
-  return <Scene3D sky={SKY_GOLD} fog={FOG_WAR} under={<SkyRays cx={330} cy={300} f={f} op={0.14} />}><CamRig shot={shot} /><Battlefield f={f} army={false} />
+  return <Scene3D sky={SKY_GOLD} fog={FOG_WAR}><CamRig shot={shot} /><Battlefield f={f} army={false} />
     <Character look={VISHNU} f={f} at={[3, 0, 8]} rotY={-0.25} expr="calm" talk={mouth('vishnu', t)} blink={blinkAt(f)} pose={{ arms: [{ sx: 30, sz: 10, el: 50, item: 'padma' }, { sx: 55, sz: 15, el: 30 }, { sz: 78, sy: 90, el: -105, item: 'shankh' }, { sz: 78, sy: 90, el: -105, item: 'chakra', itemRot: [0, 90, 0] }] }} />
     <Character look={KARTIKEYA} f={f} at={[-3, 0, 0]} rotY={2.6} expr="sad" pose={{ kneel: 1, headTilt: -10, arms: [{ sx: 30, sz: 15, el: 60 }, { sx: 30, sz: 15, el: 60 }] }} /></Scene3D>; };
 /* 18 · 69.46–76.1 · Vishwakarma shapes three Shivlingas (they appear one by one) */
@@ -153,14 +154,14 @@ const S18: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useF(t0);
 const S19: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const rise = interpolate(f, [dur * 0.45, dur * 0.85], [0, 1], { ...cl, easing: ease });
   const shot = shotPath(f, [[0, { pos: [60, 60, -150], look: [-20, 4, 20], fov: 55 }], [dur, { pos: [20, 24, -80], look: [-24, 12, 20], fov: 50 }]]);
-  return <Scene3D sky={SKY_SEA} fog={FOG_SEA} under={<SkyRays cx={260} cy={360} f={f} op={0.14} />} overlay={<Pill text="मही-सागर संगम" f={f} />}>
+  return <Scene3D sky={SKY_SEA} fog={FOG_SEA} overlay={<Pill text="मही-सागर संगम" f={f} />}>
     <CamRig shot={shot} /><SeaShrine f={f} tide={-0.8} lamps={false} /><GoldenPillar at={[-30, 2, 20]} rise={rise} f={f} />
     <Devas f={f} at={[-30, 2, -2]} n={3} /></Scene3D>; };
 /* 20 · 81.7–84.3 · Stambheshwar Mahadev appears beside the pillar */
 const S20: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const g = interpolate(f, [0, dur * 0.6], [0.2, 1.2], cl);
   const shot = shotPath(f, [[0, { pos: [8, 6, -20], look: [-6, 6, 6], fov: 48 }], [dur, { pos: [5, 5, -14], look: [-4, 5, 4], fov: 46 }]]);
-  return <AbsoluteFill><Scene3D sky={SKY_GOLD} fog={FOG_SEA} under={<SkyRays cx={300} cy={420} f={f * 2} op={0.25} />}>
+  return <AbsoluteFill><Scene3D sky={SKY_GOLD} fog={FOG_SEA}>
     <CamRig shot={shot} /><SeaShrine f={f} tide={-0.8} glow={g} lamps={false} /><GoldenPillar at={[-30, 2, 20]} f={f} /></Scene3D>
     <Flash f={f} a={0} b={10} peak={0.5} /></AbsoluteFill>; };
 /* 21 · 84.3–91.1 · belief: since then the sea itself bathes Mahadev twice a day */
@@ -173,7 +174,7 @@ const S21: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
 const S22: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const tide = interpolate(f, [0, dur * 0.8], [3.6, 7.2], { ...cl, easing: ease });
   const shot = shotPath(f, [[0, { pos: [14, 8, -30], look: [0, 3, 0], fov: 46 }], [dur, { pos: [30, 34, -70], look: [0, 4, 0], fov: 50 }]]);
-  return <Scene3D sky={SKY_SEA} fog={FOG_SEA} under={<SkyRays cx={330} cy={430} f={f} op={0.12} />} overlay={<Birds f={f} y={170} />}>
+  return <Scene3D sky={SKY_SEA} fog={FOG_SEA} overlay={<Birds f={f} y={170} />}>
     <CamRig shot={shot} /><SeaShrine f={f} tide={tide} glow={0.3} /></Scene3D>; };
 /* 23 · 96.7–101.7 · today darshan follows the tide: devotees walk out at low tide */
 const S23: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
@@ -189,7 +190,7 @@ const S24: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
 const S25: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const a = interpolate(f, [0, dur], [-0.9, 0.2]);
   const shot: Shot = { pos: [Math.sin(a) * 46, 18, -Math.cos(a) * 46], look: [0, 5, 0], fov: 50 };
-  return <Scene3D sky={SKY_SEA} fog={FOG_SEA} under={<SkyRays cx={300} cy={420} f={f} op={0.14} />} overlay={<Birds f={f} y={170} />} fadeOut={20} dur={dur}>
+  return <Scene3D sky={SKY_SEA} fog={FOG_SEA} overlay={<Birds f={f} y={170} />} fadeOut={20} dur={dur}>
     <CamRig shot={shot} /><SeaShrine f={f} tide={1.2} glow={0.4} /></Scene3D>; };
 
 export const SCENES: { s: number; e: number; C: React.FC<SP> }[] = [

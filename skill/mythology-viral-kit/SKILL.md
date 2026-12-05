@@ -40,6 +40,9 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 18. **DEFAULT LOOK = reference 3D toon style (user's choice, Dec 2026).** Every new reel is built in REAL 3D with `src/toon/` (three.js, cel-shaded, textured, shadows) instead of the 2D SVG kit, unless the user asks for the old 2D style: see "Real 3D toon". For every place and character, first search the web for how it really looks (or how the scriptures describe it), then build it in 3D. Use karaoke captions (`CAPTION_STYLE = 'karaoke'`) and tag titles (`TITLE_STYLE = 'tag'`) in data.ts for that look. Always show an asset sheet first and wait for approval.
 17. **3D world when the place is a real landscape (user's chosen look).** For mountains, Himalaya, Kedarnath/pilgrimage places, valleys, meadows, rivers, snow peaks, forests and open battlefields, use a low-poly 3D world (`World3D`, see "3D worlds") with a moving camera (fly-through, drone follow, orbit, crane), and put the 2D puppets inside it with `actors`. Keep the flat 2D backgrounds for palaces, courts, temples' interiors, Lanka, Swarg, Patal, cosmos and close emotional shots. Never leave a 3D camera still: every 3D scene has a camera move.
 
+19. **Sky must look real (3D toon reels).** Never draw "ray fan" / stripe beams (`SkyRays`) in the sky. Use `SKY[time]` from `src/toon/sky.tsx` as the Scene3D `sky` (day / morning / sunset / dusk / night), fog = `SKY_FOG[time]`, white 3D cumulus `<Clouds f time />` in every outdoor scene (SeaShrine, Battlefield, KedarExterior already include them) and a soft `<SunGlow />` instead of rays.
+20. **Sky-dive shots:** in every reel use the sky-dive camera at least 2-3 times (opening, a big reveal, a character entry): `<CamRig shot={camSkyDive(f, dur, target, { endR, endH, turns })} />` starts up among the clouds looking at the horizon, circles (`turns` 0.4-0.6) while coming down, tilts down and ends on a front close-up of the character/object at `target` (face height). Scene length 4-6 s for it. Demo: `src/scenes.sky-demo.tsx`.
+
 ## Procedure
 0. **Environment:** `node -v` (>=18), `ffmpeg -version`, `python3 -c "import numpy, PIL"` (else `pip install numpy pillow --break-system-packages`), a browser for Remotion: `ls /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell` or `which chromium google-chrome`; else `npx remotion browser ensure`. If no browser can run, tell the user (Hindi) that video cannot be rendered here and stop. Use `--concurrency` = min(`nproc`, 2).
 1. **Get the LATEST kit from GitHub first (always).** The user keeps every update in the GitHub repo `ayushbhardwaj0/-2d-flat-vector-cutout-reels-for-instagram` (code at the repo root, newest rules in `skill/mythology-viral-kit/SKILL.md`), so they never have to re-upload this skill. Clone it:
@@ -4852,4 +4855,116 @@ const LIST: React.FC<SP>[] = [
   mk('घाटी', 'हिमालय · मंदाकिनी', (f) => <KedarExterior f={f} cam={camLookAt([-70, 70, 60], [0, 40, 300], 60)} />),
 ];
 export const SCENES = LIST.map((C, i) => ({ s: i, e: i + 1, C }));
+```
+
+
+<!-- FILE: src/toon/sky.tsx -->
+```tsx
+// REALISTIC SKY for the 3D toon reels: natural gradients per time of day + soft white 3D cumulus clouds + a gentle sun / moon glow.
+// Rule: never draw "ray fan" stripes in the sky. Use SKY[time] as the Scene3D `sky`, and put <Clouds time /> inside the 3D scene.
+import React, { useMemo } from 'react';
+import * as THREE from 'three';
+import { hash, glowTex, V3 } from './kit3d';
+
+export type SkyTime = 'day' | 'morning' | 'sunset' | 'dusk' | 'night';
+/** CSS sky gradients (top -> horizon), tuned to look like a real sky, not purple stripes */
+export const SKY: Record<SkyTime, string> = {
+  day: 'linear-gradient(#2F6FC4 0%,#5C97DA 30%,#9CC4EC 62%,#D8E8F4 85%,#EEF3F4 100%)',
+  morning: 'linear-gradient(#4A7EC8 0%,#88B2E0 35%,#D6E2EE 65%,#F8E2C8 88%,#FCEBD2 100%)',
+  sunset: 'linear-gradient(#2E4C8E 0%,#5E78B4 28%,#C8949A 55%,#F2B07A 75%,#FFD49A 90%,#FFE8BC 100%)',
+  dusk: 'linear-gradient(#1C2A5A 0%,#3E5090 35%,#9A7EA0 62%,#E8A880 85%,#F6C898 100%)',
+  night: 'linear-gradient(#050A1E 0%,#0E1A40 45%,#1E2E5E 80%,#2A3A6A 100%)',
+};
+/** fog colour that matches each sky's horizon */
+export const SKY_FOG: Record<SkyTime, string> = { day: '#DCE8F2', morning: '#F2E2D0', sunset: '#F0C8A0', dusk: '#D8B0A0', night: '#1E2A50' };
+
+const CLOUD_COL: Record<SkyTime, [string, string]> = {
+  day: ['#FFFFFF', '#C9D6E6'], morning: ['#FFFFFF', '#DCDCE6'], sunset: ['#FFFFFF', '#E2D2D6'], dusk: ['#FFFFFF', '#C8C0D4'], night: ['#5A6A9A', '#2A365E'],
+};
+let puff: THREE.SphereGeometry | null = null;
+const toonCache: Record<string, THREE.MeshToonMaterial> = {};
+const cloudMat = (c: string) => {
+  if (!toonCache[c]) {
+    const t = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 215, 215, 215, 255, 255, 255, 255, 255]), 3, 1, THREE.RGBAFormat);
+    t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true;
+    toonCache[c] = new THREE.MeshToonMaterial({ color: c, gradientMap: t, fog: true });
+  }
+  return toonCache[c];
+};
+
+/** one cumulus: a flat-bottomed cluster of soft puffs; bottom puffs darker (shade colour) */
+const Cumulus: React.FC<{ at: V3; s: number; seed: number; top: string; base: string }> = ({ at, s, seed, top, base }) => {
+  const g = puff ?? (puff = new THREE.SphereGeometry(1, 20, 14));
+  const parts = useMemo(() => {
+    const n = 7 + Math.floor(hash(seed, 1) * 6), out: { p: V3; r: number; low: boolean }[] = [];
+    for (let i = 0; i < n; i++) {
+      const x = (hash(seed, i, 2) - 0.5) * 3.2, z = (hash(seed, i, 3) - 0.5) * 1.4;
+      const r = 0.55 + hash(seed, i, 4) * 0.75 * (1 - Math.abs(x) / 2.2);
+      out.push({ p: [x, r * 0.55 + hash(seed, i, 5) * 0.4, z], r, low: false });
+    }
+    for (let i = 0; i < 4; i++) out.push({ p: [(i - 1.5) * 0.9, 0.18, 0], r: 0.6, low: true }); // flat dark base
+    return out;
+  }, [seed]);
+  return (
+    <group position={at} scale={[s, s * 0.62, s]}>
+      {parts.map((q, i) => <mesh key={i} geometry={g} material={cloudMat(q.low ? base : top)} position={q.p} scale={[q.r * 1.15, q.r, q.r]} />)}
+    </group>
+  );
+};
+
+/** a field of drifting clouds in a wide ring far from the camera. centre = where the action is; n = how many */
+export const Clouds: React.FC<{ f: number; time?: SkyTime; centre?: V3; n?: number; radius?: number; height?: number; drift?: number }> = ({ f, time = 'day', centre = [0, 0, 0], n = 16, radius = 520, height = 120, drift = 0.06 }) => {
+  const [top, base] = CLOUD_COL[time];
+  const list = useMemo(() => Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 + hash(i, 9) * 0.5, r = radius * (0.65 + hash(i, 8) * 0.6);
+    return { a, r, y: height * (0.7 + hash(i, 7) * 0.7), s: 18 + hash(i, 6) * 26 };
+  }), [n, radius, height]);
+  const near = useMemo(() => Array.from({ length: Math.round(n * 0.6) }, (_, i) => {
+    const a = (i / (n * 0.6)) * Math.PI * 2 + hash(i, 19), r = radius * (0.22 + hash(i, 18) * 0.3);
+    return { a, r, y: height * (0.85 + hash(i, 17) * 0.5), s: 10 + hash(i, 16) * 14 };
+  }), [n, radius, height]);
+  if (time === 'night' && n > 6) return null;
+  return (
+    <group position={centre}>
+      {near.map((c, i) => <Cumulus key={'n' + i} seed={i + 40} top={top} base={base} s={c.s}
+        at={[Math.sin(c.a) * c.r + f * drift, c.y, Math.cos(c.a) * c.r]} />)}
+      {list.map((c, i) => <Cumulus key={i} seed={i + 1} top={top} base={base} s={c.s}
+        at={[Math.sin(c.a + f * drift * 0.001) * c.r + f * drift, c.y, Math.cos(c.a) * c.r]} />)}
+    </group>
+  );
+};
+
+/** soft sun (or moon) glow low on the horizon, no rays */
+export const SunGlow: React.FC<{ at: V3; time?: SkyTime; size?: number }> = ({ at, time = 'sunset', size = 60 }) => {
+  const c = time === 'night' ? '#E8ECFF' : time === 'day' ? '#FFFBEA' : '#FFE0A8';
+  return (
+    <group position={at}>
+      <sprite scale={[size * 5, size * 5, 1]}><spriteMaterial map={glowTex()} color={c} transparent opacity={0.45} depthWrite={false} fog={false} /></sprite>
+      <mesh><sphereGeometry args={[size * 0.35, 24, 16]} /><meshBasicMaterial color={c} fog={false} /></mesh>
+    </group>
+  );
+};
+```
+
+<!-- FILE: src/scenes.sky-demo.tsx -->
+```tsx
+// DEMO: realistic sky (gradient + white 3D clouds, no ray stripes) and the sky-dive camera (clouds -> circle down -> close-up)
+import React from 'react';
+import { useCurrentFrame } from 'remotion';
+import { Scene3D, CamRig, camSkyDive } from './toon/kit3d';
+import { Character, KARTIKEYA } from './toon/people';
+import { SeaShrine, Battlefield } from './toon/stam';
+import { SKY, SKY_FOG } from './toon/sky';
+import { blinkAt } from './kit';
+
+type SP = { t0: number; dur: number };
+const A: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
+  return <Scene3D sky={SKY.sunset} fog={[SKY_FOG.sunset, 400, 1800]}><CamRig shot={camSkyDive(f, dur, [0, 3.4, 0], { endR: 14, endH: 4.6, turns: 0.5 })} /><SeaShrine f={f} tide={-0.6} /></Scene3D>; };
+const B: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
+  return <Scene3D sky={'linear-gradient(#2A2A52 0%,#5A4A6E 30%,#B4787A 58%,#E8A070 80%,#F6C48A 100%)'} fog={['#D8A088', 300, 1500]}>
+    <CamRig shot={camSkyDive(f, dur, [0, 10.6, 0], { endR: 15, endH: 10.8, turns: 0.5 })} /><Battlefield f={f} />
+    <Character look={KARTIKEYA} f={f} blink={blinkAt(f)} pose={{ arms: [{ sz: 10, el: 15 }, { sx: 25, sz: 18, el: 70, item: 'spear', itemRot: [85, 0, 0] }] }} /></Scene3D>; };
+const C: React.FC<SP> = () => { const f = useCurrentFrame() + 40;
+  return <Scene3D sky={SKY.day} fog={[SKY_FOG.day, 400, 1800]}><CamRig shot={{ pos: [-60, 40, -150], look: [0, 30, 100], fov: 55 }} /><SeaShrine f={f} tide={-1} time="day" pilgrims /></Scene3D>; };
+export const SCENES = [{ s: 0, e: 5, C: A }, { s: 5, e: 10, C: B }, { s: 10, e: 11, C: C }];
 ```

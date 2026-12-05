@@ -2,6 +2,7 @@
 // Units: a person is ~10 tall. Exterior: courtyard y=0, plinth top y=4, temple facade at z=0 facing -z (camera stays at negative z).
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
+import { Clouds } from './sky';
 import { toon, Ink, brickTex, tileTex, worldBox, scaleUV, Flame, V3, hash, fbm, toonGrad, glowTex } from './kit3d';
 
 const GOLD = '#E9A92E', GOLD_L = '#F7CB55';
@@ -232,6 +233,7 @@ export const KedarExterior: React.FC<{ f: number }> = ({ f }) => {
   return (
     <>
       <ExteriorLights />
+      <Clouds f={f} time="dusk" centre={[0, 0, 0]} radius={800} height={260} />
       <Valley />
       <Peaks />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -20]} receiveShadow><planeGeometry args={[150, 130]} /><meshToonMaterial map={court} color="#ffffff" gradientMap={toonGrad()} /></mesh>

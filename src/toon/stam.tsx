@@ -4,6 +4,7 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { toon, Ink, brickTex, worldBox, Flame, V3, fbm, hash, toonGrad, glowTex } from './kit3d';
 import { Character, DEVA } from './people';
+import { Clouds, SunGlow } from './sky';
 
 const GOLD = '#E9A92E';
 const stoneTex = () => brickTex('stam', { rows: 5, cols: 3, base: ['#B4AA9A', '#A89E8E', '#C0B6A6', '#9E9484'], mortar: '#6A6052' });
@@ -40,7 +41,7 @@ export const Sea: React.FC<{ f: number; level: number; size?: number; color?: st
     const y = Math.sin(x * 0.06 + f * 0.09) * 0.35 + Math.sin(z * 0.08 - f * 0.07 + x * 0.02) * 0.45 + Math.sin((x + z) * 0.15 + f * 0.13) * 0.15;
     p.setY(i, y);
     const t = Math.min(1, Math.max(0, (z + 100) / 900));
-    const c = y > 0.62 ? foam : c1.clone().lerp(c2, t);
+    const c = y > 0.8 ? foam : c1.clone().lerp(c2, t);
     col.push(c.r, c.g, c.b);
   }
   p.needsUpdate = true; geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals();
@@ -72,6 +73,8 @@ export const SeaShrine: React.FC<{ f: number; tide: number; time?: 'dusk' | 'day
       <hemisphereLight args={[nightC ? '#7A88C8' : '#FFE0C8', '#5A4A60', nightC ? 0.9 : 1.3]} />
       <directionalLight position={time === 'dusk' ? [160, 90, 400] : [-120, 200, -160]} intensity={nightC ? 0.9 : 2.0} color={time === 'dusk' ? '#FFC090' : nightC ? '#B8C8FF' : '#FFF4E8'} castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-80} shadow-camera-right={80} shadow-camera-top={80} shadow-camera-bottom={-80} shadow-camera-near={10} shadow-camera-far={900} shadow-bias={-0.0005} />
       <ambientLight intensity={0.3} color={nightC ? '#8090D0' : '#FFD8C0'} />
+      <Clouds f={f} time={time === 'dusk' ? 'sunset' : time} centre={[0, 0, 0]} radius={650} height={140} />
+      {time !== 'day' && <SunGlow at={time === 'night' ? [260, 260, 1200] : [180, 60, 1300]} time={time === 'dusk' ? 'sunset' : time} size={time === 'night' ? 40 : 70} />}
       <mesh geometry={mud} material={toon('#ffffff', { vc: true, flat: true })} receiveShadow />
       {/* shrine: square deck on stone pillars, low parapet, small roof on 4 pillars over the Shivling */}
       <mesh geometry={deck} material={st} position={[0, -0.4, 0]} receiveShadow castShadow />
@@ -140,6 +143,8 @@ export const Battlefield: React.FC<{ f: number; army?: boolean }> = ({ f, army =
       <directionalLight position={[200, 80, 300]} intensity={2.2} color="#FF9A60" castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-60} shadow-camera-right={60} shadow-camera-top={60} shadow-camera-bottom={-60} shadow-camera-near={10} shadow-camera-far={900} />
       <directionalLight position={[-150, 120, -200]} intensity={0.6} color="#8A7AC8" />
       <ambientLight intensity={0.3} color="#FFB0A0" />
+      <Clouds f={f} time="dusk" centre={[0, 0, 0]} radius={700} height={150} />
+      <SunGlow at={[260, 70, 1250]} time="sunset" size={70} />
       <mesh geometry={ground} material={toon('#ffffff', { vc: true, flat: true })} receiveShadow />
       {/* rocks, broken wheels, fallen flags, smoke */}
       {Array.from({ length: 26 }, (_, i) => { const x = (hash(i, 1) - 0.5) * 160, z = 20 + hash(i, 2) * 160; return <mesh key={i} position={[x, 0.6, z]} rotation={[hash(i, 3), hash(i, 4) * 3, 0]} material={toon('#5A4A44', { flat: true })} castShadow><dodecahedronGeometry args={[1 + hash(i, 5) * 2.5, 0]} /></mesh>; })}

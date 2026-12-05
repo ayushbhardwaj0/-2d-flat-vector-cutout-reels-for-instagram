@@ -146,3 +146,21 @@ export const Scene3D: React.FC<{ sky?: string; children: React.ReactNode; overla
   );
 };
 export const useGeo = <T,>(fn: () => T, deps: any[] = []) => useMemo(fn, deps); // eslint-disable-line
+
+/** SKY-DIVE camera: starts up in the clouds looking at the horizon, circles around the subject while coming down,
+ *  tilts down and ends in a front close-up (the subject faces -z, so the move ends on the -z side by default).
+ *  target = point to end on (a character's face), turns = how much it circles (0.5 = half a circle). */
+export const camSkyDive = (f: number, dur: number, target: V3, o: { startH?: number; startR?: number; endR?: number; endH?: number; turns?: number; endA?: number; fov0?: number; fov1?: number } = {}): Shot => {
+  const { startH = 150, startR = 260, endR = 16, endH = target[1] + 0.6, turns = 0.5, endA = 0, fov0 = 62, fov1 = 40 } = o;
+  const t = ease(Math.min(1, f / dur));
+  const a = endA - turns * Math.PI * 2 * (1 - t);
+  const r = lerp(startR, endR, Math.pow(t, 0.7));
+  const h = lerp(startH, endH, Math.pow(t, 1.3));
+  const pos: V3 = [target[0] + Math.sin(a) * r, h, target[2] - Math.cos(a) * r];
+  // look: first far ahead at the horizon / clouds (same height), then down onto the subject
+  const dx = target[0] - pos[0], dz = target[2] - pos[2], d = Math.hypot(dx, dz) || 1;
+  const horizon: V3 = [pos[0] + (dx / d) * 600, h - 15, pos[2] + (dz / d) * 600];
+  const k = Math.min(1, Math.max(0, (t - 0.15) / 0.55));
+  const kk = k * k * (3 - 2 * k);
+  return { pos, look: [lerp(horizon[0], target[0], kk), lerp(horizon[1], target[1], kk), lerp(horizon[2], target[2], kk)], fov: lerp(fov0, fov1, t) };
+};
