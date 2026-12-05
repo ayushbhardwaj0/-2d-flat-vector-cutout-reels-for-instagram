@@ -183,6 +183,8 @@ const Face: React.FC<{ skin: THREE.Material; skinD: string; expr: Expr; talk: nu
   const white = toon('#FBF8F2'), dark = toon('#0E0808'), ink = toon('#1A1012'), hi = toon('#FFFFFF', { emissive: '#FFFFFF', ei: 0.6 });
   const lidArc = useMemo(() => arc(1, 0.11, Math.PI), []), browArc = useMemo(() => arc(1, 0.16, Math.PI * 0.8), []);
   const lipC = useMemo(() => '#' + new THREE.Color(skinD).lerp(new THREE.Color('#B0384A'), 0.55).getHexString(), [skinD]);
+  const nostril = useMemo(() => toon('#' + new THREE.Color(skinD).multiplyScalar(0.45).getHexString()), [skinD]);
+  const shade = useMemo(() => new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.12, depthWrite: false }), []);
   const blush = useMemo(() => new THREE.MeshBasicMaterial({ color: '#FF7A7A', transparent: true, opacity: 0.16, depthWrite: false }), []);
   return (
     <group>
@@ -207,8 +209,16 @@ const Face: React.FC<{ skin: THREE.Material; skinD: string; expr: Expr; talk: nu
       {/* soft cheek blush */}
       {[-1, 1].map((s) => <mesh key={'b' + s} geometry={g.sph} scale={[0.2, 0.11, 0.05]} position={[s * 0.52, -0.2, -0.86]} material={blush} />)}
       {/* nose */}
-      <mesh geometry={g.sph} scale={[0.11, 0.26, 0.14]} position={[0, -0.1, -1.0]} material={skin} />
-      {[-1, 1].map((s) => <mesh key={'n' + s} geometry={g.sph} scale={[0.07, 0.06, 0.06]} position={[s * 0.09, -0.3, -1.0]} material={toon(skinD)} />)}
+      {/* human nose: bridge sloping out, rounded tip, nostril wings (alae), nostril openings, soft shadow under it */}
+      <group>
+        <mesh geometry={g.cap} scale={[0.058, 0.17, 0.07]} position={[0, -0.035, -1.035]} rotation={[0.39, 0, 0]} material={skin} />
+        <mesh geometry={g.cap} scale={[0.02, 0.15, 0.01]} position={[0.07, -0.06, -1.055]} rotation={[0.39, 0, 0.12]} material={shade} />
+        <mesh geometry={g.sph} scale={[0.105, 0.092, 0.095]} position={[0, -0.25, -1.115]} material={skin} />
+        {[-1, 1].map((s) => <mesh key={'al' + s} geometry={g.sph} scale={[0.06, 0.055, 0.07]} position={[s * 0.088, -0.282, -1.06]} rotation={[0, s * 0.5, s * 0.3]} material={skin} />)}
+        {[-1, 1].map((s) => <mesh key={'ns' + s} geometry={g.sph} scale={[0.04, 0.019, 0.03]} position={[s * 0.052, -0.322, -1.1]} rotation={[0, 0, s * 0.35]} material={nostril} />)}
+        {[-1, 1].map((s) => <mesh key={'cr' + s} geometry={g.box} scale={[0.012, 0.07, 0.01]} position={[s * 0.142, -0.275, -1.03]} rotation={[0, 0, s * -0.5]} material={nostril} />)}
+        <mesh geometry={g.sph} scale={[0.15, 0.04, 0.03]} position={[0, -0.375, -1.0]} material={shade} />
+      </group>
       {/* mouth */}
       <group position={[0, -0.52, -0.9]}>
         {mo > 0.08
