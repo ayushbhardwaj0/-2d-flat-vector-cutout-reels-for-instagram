@@ -126,7 +126,8 @@ export const Overlay: React.FC = () => {
             </Sequence>
           ))}
           {CAPS.map((c, i) => {
-            const len = T(c.e + 0.15) - T(c.s);
+            const nxt = CAPS[i + 1]?.s ?? 1e9;
+            const len = Math.max(4, Math.min(T(c.e + 0.15), T(nxt)) - T(c.s));
             return (
               <Sequence key={i} from={T(c.s)} durationInFrames={len}>
                 {CAP_STYLE === 'karaoke' ? <KaraokeCaption cap={c} len={len} /> : <Caption cap={c} len={len} />}
