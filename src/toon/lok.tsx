@@ -94,3 +94,34 @@ export const Crowd: React.FC<{ f: number; at?: V3; rows?: number; cols?: number;
     </group>
   );
 };
+
+/** lotus seat: rings of petals around a seed disc. colour 'pink' (Brahma / Lakshmi) or 'gold' (rishi). Top surface y ≈ 1.6*s */
+export const LotusSeat: React.FC<{ at: V3; s?: number; kind?: 'pink' | 'gold' }> = ({ at, s = 1, kind = 'pink' }) => {
+  const petal = useMemo(() => { const g = new THREE.SphereGeometry(1, 16, 12); g.scale(0.55, 1, 0.22); g.translate(0, 1, 0); return g; }, []);
+  const [c1, c2, c3] = kind === 'pink' ? ['#F48AB4', '#E8609A', '#FFC8DC'] : ['#F7CB55', '#E9A92E', '#FFE8A0'];
+  return (
+    <group position={at} scale={s}>
+      {kind === 'gold' && <mesh position={[0, 0.25, 0]} material={toon('#C88A1E')}><cylinderGeometry args={[4.6, 4.2, 0.5, 32]} /></mesh>}
+      {([[16, 2.0, 1.15, c2, 0.3], [12, 1.5, 0.75, c1, 0.6], [9, 0.9, 0.35, c3, 0.9]] as [number, number, number, string, number][]).map(([n, r, tilt, c, y], k) =>
+        Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2 + k * 0.25; return (
+          <group key={k + '-' + i} rotation={[0, a, 0]}><mesh geometry={petal} material={toon(c)} position={[r, y, 0]} rotation={[0, 0, -tilt]} scale={[1.5 - k * 0.3, 1.6 - k * 0.45, 1.5]} /></group>); }))}
+      <mesh position={[0, 1.0, 0]} material={toon(kind === 'pink' ? '#F2C040' : '#FFF0B0')}><cylinderGeometry args={[1.9, 1.7, 0.5, 28]} /></mesh>
+    </group>
+  );
+};
+
+/** hamsa (swan), Brahma's vahan */
+export const Hamsa: React.FC<{ at: V3; s?: number; rotY?: number; f: number }> = ({ at, s = 1, rotY = 0, f }) => {
+  const neck = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.6, -1.4), new THREE.Vector3(0, 1.8, -1.9), new THREE.Vector3(0, 3.0, -1.4), new THREE.Vector3(0, 3.6, -1.9)]), 20, 0.32, 10), []);
+  return (
+    <group position={at} rotation={[0, rotY, 0]} scale={s}>
+      <Ink geo={useMemo(() => new THREE.SphereGeometry(1, 24, 16), [])} mat={toon('#FFFFFF')} scale={[1.3, 1.0, 2.0]} position={[0, 0.9, 0]} w={0.04} />
+      {[-1, 1].map((sd) => <mesh key={sd} position={[sd * 1.0, 1.3, 0.3]} rotation={[0.3, 0, sd * 0.4 + Math.sin(f / 20) * 0.05 * sd]} scale={[0.4, 0.9, 1.6]} material={toon('#F2F2F6')}><sphereGeometry args={[1, 16, 12]} /></mesh>)}
+      <mesh geometry={neck} material={toon('#FFFFFF')} />
+      <mesh position={[0, 3.65, -2.0]} material={toon('#FFFFFF')}><sphereGeometry args={[0.48, 16, 12]} /></mesh>
+      <mesh position={[0, 3.55, -2.6]} rotation={[-Math.PI / 2, 0, 0]} material={toon('#F08A1E')}><coneGeometry args={[0.18, 0.7, 10]} /></mesh>
+      {[-1, 1].map((sd) => <mesh key={'e' + sd} position={[sd * 0.3, 3.75, -2.25]} material={toon('#14100E')}><sphereGeometry args={[0.07, 8, 6]} /></mesh>)}
+      <mesh position={[0, 4.15, -2.0]} material={toon(GOLD)}><coneGeometry args={[0.22, 0.5, 8]} /></mesh>
+    </group>
+  );
+};
