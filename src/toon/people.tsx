@@ -390,7 +390,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
           <Face beardLong={L.beardLong ?? L.head === 'sage'} blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} look={look2} fangs={L.fangs} eyeC={L.eyeC} tears={tears} f={f} />
           <Headwear kind={L.head} hair={L.hair} open={L.hairOpen ?? L.head === 'sage'} />
           {(L.heads ?? 1) >= 3 && [-1, 1].map((sd) => (
-            <group key={'hd' + sd} position={[sd * 1.85, -0.15, 0.75]} rotation={[0, sd * 0.78, 0]} scale={0.82}>
+            <group key={'hd' + sd} position={[sd * 1.7, -0.15, 0.55]} rotation={[0, -sd * 0.85, 0]} scale={0.82}>
               <Face beardLong={L.beardLong} skin={skin} skinD={L.skinD} expr={expr} talk={0} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} eyeC={L.eyeC} f={f} />
               <Headwear kind={L.head} hair={L.hair} />
             </group>))}

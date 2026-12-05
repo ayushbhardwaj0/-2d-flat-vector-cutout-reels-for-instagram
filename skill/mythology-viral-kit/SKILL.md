@@ -62,7 +62,7 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 24. **Rishis and Brahma (user's reference images, Dec 2026):**
    - Old rishi = `RISHI` (also `MANDAVYA`): long white open hair down the back + top knot with rudraksh band, long white beard (chest length, lips always visible between moustache and beard), tripundra, saffron cloth draped over the left shoulder (`chest: 'drape'`), two rudraksh malas. Meditation = `pose.sit: 1` (padmasana) with `GYAN` arms (hands resting on the knees, index finger + thumb forming a ring: `mudra: 'gyan'`), on `<LotusSeat kind="gold" />` or a mat/rock.
    - Middle-aged rishi = `RISHI_YUVA`: dark brown hair + bun, dark beard, tripundra, saffron dhoti + yellow uttariya.
-   - Brahma = `BRAHMA`: four heads (three faces visible), golden crowns, white beards, four arms with `BRAHMA_ARMS` (mala, kamandal, padma, Vedas), flower garland, red drape, sun halo. ALWAYS seated in padmasana on `<LotusSeat kind="pink" />` with the `<Hamsa />` beside him; only in walking scenes show him standing with legs.
+   - Brahma = `BRAHMA`: four heads (three faces visible; the side faces look OUTWARD: left face to the left, right face to the right), golden crowns, white beards, four arms with `BRAHMA_ARMS` (mala, kamandal, padma, Vedas), flower garland, red drape, sun halo. ALWAYS seated in padmasana on `<LotusSeat kind="pink" />` with the `<Hamsa />` beside him; only in walking scenes show him standing with legs.
 
 25. **Quality (engine):** `Scene3D` renders with soft shadows, a light cinematic grade (saturation +12%, contrast +6%) and a soft vignette. **Character / asset sheets are always HD:** render each panel with `tools/stillsHD.sh` (`--scale=2`, 2160x3840) and downsample with LANCZOS to 1080x1920, then tile 3 per row (3240 px wide) into one JPEG (quality 92). Never send small blurry tiles. (`EffectComposer`/postprocessing bloom does NOT work inside Remotion's ThreeCanvas: the frame comes out blank; keep `post=false`.)
 
@@ -5410,7 +5410,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
           <Face beardLong={L.beardLong ?? L.head === 'sage'} blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} look={look2} fangs={L.fangs} eyeC={L.eyeC} tears={tears} f={f} />
           <Headwear kind={L.head} hair={L.hair} open={L.hairOpen ?? L.head === 'sage'} />
           {(L.heads ?? 1) >= 3 && [-1, 1].map((sd) => (
-            <group key={'hd' + sd} position={[sd * 1.85, -0.15, 0.75]} rotation={[0, sd * 0.78, 0]} scale={0.82}>
+            <group key={'hd' + sd} position={[sd * 1.7, -0.15, 0.55]} rotation={[0, -sd * 0.85, 0]} scale={0.82}>
               <Face beardLong={L.beardLong} skin={skin} skinD={L.skinD} expr={expr} talk={0} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} eyeC={L.eyeC} f={f} />
               <Headwear kind={L.head} hair={L.hair} />
             </group>))}
