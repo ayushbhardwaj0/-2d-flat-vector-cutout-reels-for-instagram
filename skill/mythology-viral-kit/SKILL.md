@@ -67,6 +67,22 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 24a. **Lips + moustache must look real:** lips are extruded real shapes (`upperLip` with a cupid's bow, fuller `lowerLip`, dusky-rose colour, no cartoon line); talking parts them over a dark mouth with teeth + tongue. Beards follow the user's rishi reference: full, wavy, layered locks in 3 shades (back layer wide + front layer tapering), joined to the sideburns and the moustache, lying over the chest and tapering to a point at mid-chest for rishis (short for elders). The moustache (`moustacheHalf`) is bushy, starts UNDER the nose at the centre and drapes over the upper-lip edge to past the mouth corners, never out of the nose sides.
 25. **Quality (engine):** `Scene3D` renders with soft shadows, a light cinematic grade (saturation +12%, contrast +6%) and a soft vignette. **Character / asset sheets are always HD:** render each panel with `tools/stillsHD.sh` (`--scale=2`, 2160x3840) and downsample with LANCZOS to 1080x1920, then tile 3 per row (3240 px wide) into one JPEG (quality 92). Never send small blurry tiles. (`EffectComposer`/postprocessing bloom does NOT work inside Remotion's ThreeCanvas: the frame comes out blank; keep `post=false`.)
 
+26. **Script blueprint (Puran Paper reference, Dec 2026) — use for every new script, and build the scenes to match:**
+   | time | beat | example (reference) | visuals |
+   |---|---|---|---|
+   | 0–1 s | **Cold-open cry**: 1–2 word exclamation by a character at the climax | "प्रभु!!" | climax shot, character gasp |
+   | 1–2.5 s | **Climax act in one line**, the shock word last | "भगवान विष्णु की छाती पर… एक ऋषि ने लात मार दी!" | `Impact` + shake + flash on the shock word |
+   | 2.5–7 s | **Twist**: the unexpected reaction | "और भगवान ने… उसी के पैर दबाए!" | reaction close-up |
+   | ~7.5 s | **"क्यों?"** alone | "क्यों?" | quiet wide shot |
+   | 8–15 s | **Escalation**: 2–3 bigger stakes, each a short punch | "इसी ऋषि पर महादेव ने त्रिशूल उठाया… ब्रह्मा भी भड़क उठे। और इस एक लात की कीमत… लक्ष्मी ने वैकुंठ छोड़ दिया।" | fast cuts, krodh sky |
+   | 15–20 s | **Question again + promise** | "भगवान झुके क्यों? जवाब थोड़ी ही देर में।" | sky-dive / establishing |
+   | body | **Story**: place + the central question → hero intro with NameTag → his plan in dialogue → each test = action, dialogue, reaction | "सरस्वती किनारे… सबसे बड़ा कौन? परखने गए… महर्षि भृगु।" | one scene per line |
+   | end-30 s | **Climax revisited** in full, now with context + dialogue | "उस छाती पर… मार दी! प्रभु!" | same climax shot again |
+   | end-20 s | **Answer**: starts with "यही था जवाब:" | "यही था जवाब: लात खाकर भी जिसे अपमान नहीं लगा, वही सबसे बड़ा माना।" | gold light |
+   | end-15 s | **Source + modern payoff**: "<ग्रंथ> के अनुसार…" + link to today (temple, festival, custom) | "जिसे भक्त आज… वही श्री वेंकटेश्वर हैं।" | real place / crowd |
+   | last 5 s | **CTA**: targeted share + follow + deity chant | "तिरुपति-भक्त को भेजिए। फ़ॉलो कीजिए। ॐ नमो नारायणाय!" | `FollowPill` |
+   Lines are short (3–8 words), dialogue lines are separate boxes per speaker (ElevenLabs v3, English [tags], no {}), and every folk-belief point is said as "मान्यता है…".
+
 ## Procedure
 0. **Environment:** `node -v` (>=18), `ffmpeg -version`, `python3 -c "import numpy, PIL"` (else `pip install numpy pillow --break-system-packages`), a browser for Remotion: `ls /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell` or `which chromium google-chrome`; else `npx remotion browser ensure`. If no browser can run, tell the user (Hindi) that video cannot be rendered here and stop. Use `--concurrency` = min(`nproc`, 2).
 1. **Get the LATEST kit from GitHub first (always).** The user keeps every update in the GitHub repo `ayushbhardwaj0/-2d-flat-vector-cutout-reels-for-instagram` (code at the repo root, newest rules in `skill/mythology-viral-kit/SKILL.md`), so they never have to re-upload this skill. Clone it:
