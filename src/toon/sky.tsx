@@ -4,7 +4,7 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { hash, glowTex, V3 } from './kit3d';
 
-export type SkyTime = 'day' | 'morning' | 'sunset' | 'dusk' | 'night';
+export type SkyTime = 'day' | 'morning' | 'sunset' | 'dusk' | 'night' | 'krodh';
 /** CSS sky gradients (top -> horizon), tuned to look like a real sky, not purple stripes */
 export const SKY: Record<SkyTime, string> = {
   day: 'linear-gradient(#2F6FC4 0%,#5C97DA 30%,#9CC4EC 62%,#D8E8F4 85%,#EEF3F4 100%)',
@@ -12,12 +12,14 @@ export const SKY: Record<SkyTime, string> = {
   sunset: 'linear-gradient(#2E4C8E 0%,#5E78B4 28%,#C8949A 55%,#F2B07A 75%,#FFD49A 90%,#FFE8BC 100%)',
   dusk: 'linear-gradient(#1C2A5A 0%,#3E5090 35%,#9A7EA0 62%,#E8A880 85%,#F6C898 100%)',
   night: 'linear-gradient(#050A1E 0%,#0E1A40 45%,#1E2E5E 80%,#2A3A6A 100%)',
+  /** anger / curse / divine wrath: dark storm red */
+  krodh: 'linear-gradient(#12040A 0%,#3A0A14 30%,#7A1418 60%,#C8401A 88%,#E8702A 100%)',
 };
 /** fog colour that matches each sky's horizon */
-export const SKY_FOG: Record<SkyTime, string> = { day: '#DCE8F2', morning: '#F2E2D0', sunset: '#F0C8A0', dusk: '#D8B0A0', night: '#1E2A50' };
+export const SKY_FOG: Record<SkyTime, string> = { day: '#DCE8F2', morning: '#F2E2D0', sunset: '#F0C8A0', dusk: '#D8B0A0', night: '#1E2A50', krodh: '#5A1414' };
 
 const CLOUD_COL: Record<SkyTime, [string, string]> = {
-  day: ['#FFFFFF', '#C9D6E6'], morning: ['#FFFFFF', '#DCDCE6'], sunset: ['#FFFFFF', '#E2D2D6'], dusk: ['#FFFFFF', '#C8C0D4'], night: ['#5A6A9A', '#2A365E'],
+  day: ['#FFFFFF', '#C9D6E6'], morning: ['#FFFFFF', '#DCDCE6'], sunset: ['#FFFFFF', '#E2D2D6'], dusk: ['#FFFFFF', '#C8C0D4'], night: ['#5A6A9A', '#2A365E'], krodh: ['#5A2A30', '#24080E'],
 };
 let puff: THREE.SphereGeometry | null = null;
 const toonCache: Record<string, THREE.MeshToonMaterial> = {};

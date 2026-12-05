@@ -83,7 +83,7 @@ export const Treasure: React.FC<{ at: V3; open?: number }> = ({ at, open = 0.6 }
 );
 
 /* ---------- forest ashram (morning) ---------- */
-export const Ashram: React.FC<{ f: number; time?: SkyTime; chest?: boolean }> = ({ f, time = 'morning', chest }) => {
+export const Ashram: React.FC<{ f: number; time?: SkyTime; chest?: boolean; bare?: boolean }> = ({ f, time = 'morning', chest, bare }) => {
   const ground = useGround(['#6E9A44', '#5A8638', '#8AAE56']);
   const trees: [number, number, number, 'round' | 'banyan' | 'pine'][] = [[-28, 18, 1.2, 'round'], [30, 22, 1.1, 'round'], [-45, 55, 1.4, 'pine'], [48, 60, 1.3, 'round'], [-14, 70, 1.5, 'round'], [20, 85, 1.6, 'pine'], [-70, 30, 1.6, 'round'], [75, 35, 1.5, 'pine'], [-60, 100, 2, 'round'], [70, 110, 2, 'round'], [0, 120, 2.2, 'pine'], [-35, -30, 1.3, 'round'], [38, -34, 1.2, 'round']];
   return (
@@ -92,9 +92,9 @@ export const Ashram: React.FC<{ f: number; time?: SkyTime; chest?: boolean }> = 
       <Clouds f={f} time={time} radius={620} height={150} />
       <mesh geometry={ground} material={toon('#ffffff', { vc: true, flat: true })} receiveShadow />
       <mesh position={[0, 0.05, 6]} rotation={[-Math.PI / 2, 0, 0]} material={toon('#B89A6A')} receiveShadow><circleGeometry args={[18, 40]} /></mesh>
-      <Hut at={[16, 0, 26]} rotY={-0.5} />
-      <Tree at={[-9, 0, 9]} s={1.25} seed={7} kind="banyan" />
-      {trees.map(([x, z, s, k], i) => <Tree key={i} at={[x, 0, z]} s={s} seed={i + 2} kind={k} />)}
+      {!bare && <><Hut at={[16, 0, 26]} rotY={-0.5} />
+      <Tree at={[-9, 0, 9]} s={1.25} seed={7} kind="banyan" /></>}
+      {trees.filter(([x, z]) => !bare || Math.abs(x) > 40 || z < 0).map(([x, z, s, k], i) => <Tree key={i} at={[x, 0, z]} s={s} seed={i + 2} kind={k} />)}
       {/* deer-skin seat + small yagya kund with fire */}
       <mesh position={[0, 0.12, 0]} rotation={[-Math.PI / 2, 0, 0.3]} material={toon('#C89A6A')}><circleGeometry args={[3.2, 7]} /></mesh>
       <group position={[-6, 0, -6]}><mesh position={[0, 0.5, 0]} material={toon('#9A6A44')}><boxGeometry args={[3, 1, 3]} /></mesh><Flame at={[0, 1.1, 0]} f={f} s={0.7} /></group>

@@ -189,16 +189,17 @@ const Hand: React.FC<{ skin: THREE.Material; side: 1 | -1; len: number; grip: bo
 };
 
 /* ---------- face ---------- */
-export type Expr = 'calm' | 'angry' | 'sad' | 'anguish' | 'smile' | 'fierce';
-const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; expr: Expr; talk: number; blink: boolean; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; look?: number; fangs?: boolean; eyeC?: string }> = ({ blind, skin, skinD, expr, talk, blink: blink0, tilak, beard, mustache, look = 0, fangs, eyeC = '#1A1210' }) => {
+export type Expr = 'calm' | 'angry' | 'sad' | 'anguish' | 'smile' | 'fierce' | 'shock';
+const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; expr: Expr; talk: number; blink: boolean; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; look?: number; fangs?: boolean; eyeC?: string; tears?: number; f?: number }> = ({ blind, skin, skinD, expr, talk, blink: blink0, tilak, beard, mustache, look = 0, fangs, eyeC = '#1A1210', tears = 0, f = 0 }) => {
   const g = geo();
-  const brow = { calm: [0.05, 0], angry: [-0.28, -0.12], fierce: [-0.32, -0.15], sad: [0.3, 0.12], anguish: [0.38, 0.18], smile: [0.1, 0.05] }[expr];
+  const brow = { calm: [0.05, 0], angry: [-0.28, -0.12], fierce: [-0.32, -0.15], sad: [0.3, 0.12], anguish: [0.38, 0.18], smile: [0.1, 0.05], shock: [0.18, 0.2] }[expr];
   const blink = blink0 || !!blind;
-  const lid = blink ? 0.08 : expr === 'sad' ? 0.55 : expr === 'calm' ? 0.8 : 1;
-  const mo = Math.max(talk, expr === 'anguish' ? 0.75 : 0);
+  const lid = blink ? 0.08 : expr === 'sad' ? 0.55 : expr === 'calm' ? 0.8 : expr === 'shock' ? 1.25 : 1;
+  const mo = Math.max(talk, expr === 'anguish' ? 0.75 : expr === 'shock' ? 0.55 : 0);
   const white = toon('#FBF8F2'), dark = toon('#0E0808'), ink = toon('#1A1012'), hi = toon('#FFFFFF', { emissive: '#FFFFFF', ei: 0.6 });
   const lidArc = useMemo(() => arc(1, 0.11, Math.PI), []), browArc = useMemo(() => arc(1, 0.16, Math.PI * 0.8), []);
   const lipC = useMemo(() => '#' + new THREE.Color(skinD).lerp(new THREE.Color('#B0384A'), 0.55).getHexString(), [skinD]);
+  const tearM = useMemo(() => new THREE.MeshToonMaterial({ color: '#BFE6FF', emissive: '#6AB8FF', emissiveIntensity: 0.35, transparent: true, opacity: 0.85 }), []);
   const nostril = useMemo(() => toon('#' + new THREE.Color(skinD).multiplyScalar(0.45).getHexString()), [skinD]);
   const shade = useMemo(() => new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.12, depthWrite: false }), []);
   const blush = useMemo(() => new THREE.MeshBasicMaterial({ color: '#FF7A7A', transparent: true, opacity: 0.16, depthWrite: false }), []);
@@ -235,6 +236,12 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
         {[-1, 1].map((s) => <mesh key={'cr' + s} geometry={g.box} scale={[0.012, 0.07, 0.01]} position={[s * 0.142, -0.275, -1.03]} rotation={[0, 0, s * -0.5]} material={nostril} />)}
         <mesh geometry={g.sph} scale={[0.15, 0.04, 0.03]} position={[0, -0.375, -1.0]} material={shade} />
       </group>
+      {/* tears: drops slide down from the lower lids, wet streak stays */}
+      {tears > 0 && [-1, 1].map((sd) => (
+        <group key={'tr' + sd} position={[sd * 0.4, 0, -0.93]}>
+          <mesh geometry={g.box} scale={[0.035, 0.3 * tears, 0.01]} position={[0, -0.12 - 0.15 * tears, 0]} material={tearM} />
+          {[0, 1].map((k) => { const ph = ((f / 40 + k * 0.5 + (sd > 0 ? 0.25 : 0)) % 1); return <mesh key={k} geometry={g.sph} scale={[0.05, 0.075, 0.04]} position={[0, -0.05 - ph * 0.5 * tears, -0.02]} material={tearM} />; })}
+        </group>))}
       {/* mouth */}
       <group position={[0, -0.52, -0.9]}>
         {mo > 0.08
@@ -294,10 +301,10 @@ export type Look = {
   skin: string; skinD: string; build?: number; height?: number;
   head: Head; hair: string; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; fangs?: boolean; eyeC?: string; blind?: boolean;
   dhoti: string; dhotiD: string; sash?: string; chest?: 'bare' | 'armor' | 'kavach' | 'robe'; robe?: string;
-  necklace?: 'gold' | 'rudraksh' | 'vaijayanti' | 'none'; halo?: string;
+  necklace?: 'gold' | 'rudraksh' | 'vaijayanti' | 'none'; halo?: string; haloStyle?: 'ring' | 'sun';
 };
 export type Pose = { arms: ArmPose[]; kneel?: number; lean?: number; headTilt?: number; headTurn?: number; bob?: number };
-export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; rotY?: number; s?: number; expr?: Expr; talk?: number; blink?: boolean; look2?: number }> = ({ look: L, pose, f, at = [0, 0, 0], rotY = 0, s = 1, expr = 'calm', talk = 0, blink = false, look2 = 0 }) => {
+export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; rotY?: number; s?: number; expr?: Expr; talk?: number; blink?: boolean; look2?: number; tears?: number }> = ({ look: L, pose, f, at = [0, 0, 0], rotY = 0, s = 1, expr = 'calm', talk = 0, blink = false, look2 = 0, tears = 0 }) => {
   const g = geo();
   const skin = skinMat(L.skin, L.halo ? '#FFF2C8' : '#FFE0C0'), b = L.build ?? 1, h = L.height ?? 1;
   const breathe = Math.sin(f / 22) * 0.06;
@@ -313,7 +320,11 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
       {L.halo && <group position={[0, hipY + 6.3 * h, 1.0]}>
         <sprite scale={[7.5, 7.5, 1]}><spriteMaterial map={glowTex()} color={L.halo} transparent opacity={0.55} depthWrite={false} /></sprite>
         <mesh geometry={g.tor} scale={[2.5, 2.5, 0.6]} material={toon(GOLD_L, { emissive: '#FFC040', ei: 0.45 })} />
-        {Array.from({ length: 24 }, (_, i) => <mesh key={i} geometry={g.cone} scale={[0.14, 0.45, 0.05]} position={[Math.cos(i * 0.2618) * 2.8, Math.sin(i * 0.2618) * 2.8, 0]} rotation={[0, 0, i * 0.2618 - Math.PI / 2]} material={toon(GOLD)} />)}
+        {L.haloStyle === 'sun'
+          ? <>{Array.from({ length: 16 }, (_, i) => { const a = i * 0.3927 + f * 0.004; return <mesh key={i} geometry={g.cone} scale={[0.42, 1.9, 0.08]} position={[Math.cos(a) * 3.6, Math.sin(a) * 3.6, 0.05]} rotation={[0, 0, a - Math.PI / 2]} material={toon(GOLD_L, { emissive: '#FFB020', ei: 0.35 })} />; })}
+              {Array.from({ length: 16 }, (_, i) => { const a = i * 0.3927 + 0.196 - f * 0.003; return <mesh key={'b' + i} geometry={g.cone} scale={[0.3, 1.1, 0.06]} position={[Math.cos(a) * 3.1, Math.sin(a) * 3.1, 0.1]} rotation={[0, 0, a - Math.PI / 2]} material={toon('#D3162A')} />; })}
+              <mesh geometry={g.tor} scale={[3.0, 3.0, 0.8]} material={toon(GOLD)} /></>
+          : Array.from({ length: 24 }, (_, i) => <mesh key={i} geometry={g.cone} scale={[0.14, 0.45, 0.05]} position={[Math.cos(i * 0.2618) * 2.8, Math.sin(i * 0.2618) * 2.8, 0]} rotation={[0, 0, i * 0.2618 - Math.PI / 2]} material={toon(GOLD)} />)}
       </group>}
       {/* legs: dhoti skirt (standing) or kneeling thighs */}
       {kneel < 0.5
@@ -339,7 +350,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
         {/* neck + head */}
         <mesh geometry={g.cyl} scale={[0.5, 0.9, 0.5]} position={[0, 4.2 * h, 0]} material={skin} />
         <group position={[0, 5.3 * h + Math.sin(f / 30) * 0.03, 0]} rotation={[(pose.headTilt ?? 0) * Math.PI / 180, (pose.headTurn ?? 0) * Math.PI / 180, 0]}>
-          <Face blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} look={look2} fangs={L.fangs} eyeC={L.eyeC} />
+          <Face blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} look={look2} fangs={L.fangs} eyeC={L.eyeC} tears={tears} f={f} />
           <Headwear kind={L.head} hair={L.hair} />
         </group>
         {/* arms */}
@@ -370,3 +381,7 @@ export const DHRITARASHTRA: Look = { skin: '#D6A27C', skinD: '#B6825C', head: 'm
 export const KING: Look = { skin: '#D6A07A', skinD: '#B6805A', head: 'mukut', hair: '#1A1210', tilak: 'red', mustache: '#1A1210', dhoti: '#C81E2A', dhotiD: '#9A1420', sash: '#E9A92E', necklace: 'gold', build: 1.1 };
 export const SOLDIER: Look = { skin: '#B67A50', skinD: '#965E3A', head: 'helmet', hair: '#1A1210', tilak: 'none', mustache: '#1A1210', dhoti: '#6A4A2A', dhotiD: '#4A321C', chest: 'armor', necklace: 'none', build: 1.08 };
 export const THIEF: Look = { skin: '#A8704A', skinD: '#88543A', head: 'scarf', hair: '#2A2A30', tilak: 'none', mustache: '#1A1210', dhoti: '#3A3A44', dhotiD: '#2A2A32', necklace: 'none', build: 0.95 };
+
+/** gasp: one hand pressed to the chest. Use as one arm of pose.arms with expr="shock" */
+export const GASP: ArmPose = { sx: 58, sz: -22, el: 72 };
+export const BRAHMA: Look = { skin: '#E0A878', skinD: '#C08858', head: 'mukut', hair: '#F2EEE6', tilak: 'red', beard: '#F2EEE6', mustache: '#F2EEE6', dhoti: '#F4F0E6', dhotiD: '#D8CFBE', sash: '#E9A92E', necklace: 'gold', halo: '#FFD060', haloStyle: 'sun', build: 1.05 };

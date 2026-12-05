@@ -46,6 +46,19 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 21. **Vishnu's Sudarshan chakra spins FLAT (horizontal) on the raised index finger** (item `chakra`, it auto-levels in world space with a slight tilt toward the camera); never a vertical wheel.
 22. **Polished characters (people.tsx):** rim-lit 5-step skin (`skinMat`), almond kajal eyes with iris + catch-lights, arched brows, lips, cheek blush, human nose (bridge, rounded tip, nostril wings, nostrils, side shade), hands with fingers (curl around held items), folded dhoti with gold hem, kamarbandh, armlet gems, anklets, uttariya scarf for deities with a sash, detailed kirit crown and a glowing jewelled halo. Every new character gets these automatically; keep this level of detail.
 
+23. **Story FX learned from the Puran Paper reference (use in every 3D reel):**
+   - **Cold open on the climax:** the first 1-2 s show the story's biggest moment (curse, strike, kick, transformation) with `<Impact f at x y />` overlay + `shake(f, at)` added to the camera (`addV`), THEN the hook question.
+   - **Name tags:** the first time a character appears, pop a `<NameTag text="विष्णु" x y px py at />` pill (add a relation when useful: "ब्रह्मा · भृगु के पिता").
+   - **Anger changes the world:** krodh/curse/wrath scenes switch to `SKY.krodh` + `SKY_FOG.krodh`, `<Clouds time="krodh" />` storm clouds and rising `<Embers />`; cut to it with an `Impact` flash.
+   - **Bright divine realms:** Swarg / Vaikunth / Brahmalok use `SwargLok` (floating islands, terraced gardens, golden `Pavilion`, waterfalls) from `src/toon/lok.tsx`, never a dark set.
+   - **Petals:** `Petals3D` in blessing / divine / wedding scenes.
+   - **Emotions:** `tears={0..1}` on Character for sorrow; `expr="shock"` (wide eyes, open mouth) with the `GASP` arm (hand on chest) for shock.
+   - **Halo:** devas like Brahma use `haloStyle: 'sun'` (two rings of sharp golden/red spikes, slowly turning).
+   - **Crowds:** temple / festival / ending scenes use `<Crowd rows cols dir />` of walking devotees.
+   - **End card:** last scene shows `<FollowPill handle="@sanatan_rahasya2" />` (bell rings) while the CTA line plays.
+   - Source pill shows "शास्त्र · <ग्रंथ>" for scripture and "मान्यता · <परंपरा>" for folk belief.
+   Do NOT copy the reference's 2D paper-cutout characters or its cartoon clouds; keep our 3D toon characters and realistic sky. Demo: `src/scenes.fx-demo.tsx`.
+
 ## Procedure
 0. **Environment:** `node -v` (>=18), `ffmpeg -version`, `python3 -c "import numpy, PIL"` (else `pip install numpy pillow --break-system-packages`), a browser for Remotion: `ls /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell` or `which chromium google-chrome`; else `npx remotion browser ensure`. If no browser can run, tell the user (Hindi) that video cannot be rendered here and stop. Use `--concurrency` = min(`nproc`, 2).
 1. **Get the LATEST kit from GitHub first (always).** The user keeps every update in the GitHub repo `ayushbhardwaj0/-2d-flat-vector-cutout-reels-for-instagram` (code at the repo root, newest rules in `skill/mythology-viral-kit/SKILL.md`), so they never have to re-upload this skill. Clone it:
@@ -4869,7 +4882,7 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { hash, glowTex, V3 } from './kit3d';
 
-export type SkyTime = 'day' | 'morning' | 'sunset' | 'dusk' | 'night';
+export type SkyTime = 'day' | 'morning' | 'sunset' | 'dusk' | 'night' | 'krodh';
 /** CSS sky gradients (top -> horizon), tuned to look like a real sky, not purple stripes */
 export const SKY: Record<SkyTime, string> = {
   day: 'linear-gradient(#2F6FC4 0%,#5C97DA 30%,#9CC4EC 62%,#D8E8F4 85%,#EEF3F4 100%)',
@@ -4877,12 +4890,14 @@ export const SKY: Record<SkyTime, string> = {
   sunset: 'linear-gradient(#2E4C8E 0%,#5E78B4 28%,#C8949A 55%,#F2B07A 75%,#FFD49A 90%,#FFE8BC 100%)',
   dusk: 'linear-gradient(#1C2A5A 0%,#3E5090 35%,#9A7EA0 62%,#E8A880 85%,#F6C898 100%)',
   night: 'linear-gradient(#050A1E 0%,#0E1A40 45%,#1E2E5E 80%,#2A3A6A 100%)',
+  /** anger / curse / divine wrath: dark storm red */
+  krodh: 'linear-gradient(#12040A 0%,#3A0A14 30%,#7A1418 60%,#C8401A 88%,#E8702A 100%)',
 };
 /** fog colour that matches each sky's horizon */
-export const SKY_FOG: Record<SkyTime, string> = { day: '#DCE8F2', morning: '#F2E2D0', sunset: '#F0C8A0', dusk: '#D8B0A0', night: '#1E2A50' };
+export const SKY_FOG: Record<SkyTime, string> = { day: '#DCE8F2', morning: '#F2E2D0', sunset: '#F0C8A0', dusk: '#D8B0A0', night: '#1E2A50', krodh: '#5A1414' };
 
 const CLOUD_COL: Record<SkyTime, [string, string]> = {
-  day: ['#FFFFFF', '#C9D6E6'], morning: ['#FFFFFF', '#DCDCE6'], sunset: ['#FFFFFF', '#E2D2D6'], dusk: ['#FFFFFF', '#C8C0D4'], night: ['#5A6A9A', '#2A365E'],
+  day: ['#FFFFFF', '#C9D6E6'], morning: ['#FFFFFF', '#DCDCE6'], sunset: ['#FFFFFF', '#E2D2D6'], dusk: ['#FFFFFF', '#C8C0D4'], night: ['#5A6A9A', '#2A365E'], krodh: ['#5A2A30', '#24080E'],
 };
 let puff: THREE.SphereGeometry | null = null;
 const toonCache: Record<string, THREE.MeshToonMaterial> = {};
@@ -5165,16 +5180,17 @@ const Hand: React.FC<{ skin: THREE.Material; side: 1 | -1; len: number; grip: bo
 };
 
 /* ---------- face ---------- */
-export type Expr = 'calm' | 'angry' | 'sad' | 'anguish' | 'smile' | 'fierce';
-const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; expr: Expr; talk: number; blink: boolean; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; look?: number; fangs?: boolean; eyeC?: string }> = ({ blind, skin, skinD, expr, talk, blink: blink0, tilak, beard, mustache, look = 0, fangs, eyeC = '#1A1210' }) => {
+export type Expr = 'calm' | 'angry' | 'sad' | 'anguish' | 'smile' | 'fierce' | 'shock';
+const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; expr: Expr; talk: number; blink: boolean; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; look?: number; fangs?: boolean; eyeC?: string; tears?: number; f?: number }> = ({ blind, skin, skinD, expr, talk, blink: blink0, tilak, beard, mustache, look = 0, fangs, eyeC = '#1A1210', tears = 0, f = 0 }) => {
   const g = geo();
-  const brow = { calm: [0.05, 0], angry: [-0.28, -0.12], fierce: [-0.32, -0.15], sad: [0.3, 0.12], anguish: [0.38, 0.18], smile: [0.1, 0.05] }[expr];
+  const brow = { calm: [0.05, 0], angry: [-0.28, -0.12], fierce: [-0.32, -0.15], sad: [0.3, 0.12], anguish: [0.38, 0.18], smile: [0.1, 0.05], shock: [0.18, 0.2] }[expr];
   const blink = blink0 || !!blind;
-  const lid = blink ? 0.08 : expr === 'sad' ? 0.55 : expr === 'calm' ? 0.8 : 1;
-  const mo = Math.max(talk, expr === 'anguish' ? 0.75 : 0);
+  const lid = blink ? 0.08 : expr === 'sad' ? 0.55 : expr === 'calm' ? 0.8 : expr === 'shock' ? 1.25 : 1;
+  const mo = Math.max(talk, expr === 'anguish' ? 0.75 : expr === 'shock' ? 0.55 : 0);
   const white = toon('#FBF8F2'), dark = toon('#0E0808'), ink = toon('#1A1012'), hi = toon('#FFFFFF', { emissive: '#FFFFFF', ei: 0.6 });
   const lidArc = useMemo(() => arc(1, 0.11, Math.PI), []), browArc = useMemo(() => arc(1, 0.16, Math.PI * 0.8), []);
   const lipC = useMemo(() => '#' + new THREE.Color(skinD).lerp(new THREE.Color('#B0384A'), 0.55).getHexString(), [skinD]);
+  const tearM = useMemo(() => new THREE.MeshToonMaterial({ color: '#BFE6FF', emissive: '#6AB8FF', emissiveIntensity: 0.35, transparent: true, opacity: 0.85 }), []);
   const nostril = useMemo(() => toon('#' + new THREE.Color(skinD).multiplyScalar(0.45).getHexString()), [skinD]);
   const shade = useMemo(() => new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.12, depthWrite: false }), []);
   const blush = useMemo(() => new THREE.MeshBasicMaterial({ color: '#FF7A7A', transparent: true, opacity: 0.16, depthWrite: false }), []);
@@ -5211,6 +5227,12 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
         {[-1, 1].map((s) => <mesh key={'cr' + s} geometry={g.box} scale={[0.012, 0.07, 0.01]} position={[s * 0.142, -0.275, -1.03]} rotation={[0, 0, s * -0.5]} material={nostril} />)}
         <mesh geometry={g.sph} scale={[0.15, 0.04, 0.03]} position={[0, -0.375, -1.0]} material={shade} />
       </group>
+      {/* tears: drops slide down from the lower lids, wet streak stays */}
+      {tears > 0 && [-1, 1].map((sd) => (
+        <group key={'tr' + sd} position={[sd * 0.4, 0, -0.93]}>
+          <mesh geometry={g.box} scale={[0.035, 0.3 * tears, 0.01]} position={[0, -0.12 - 0.15 * tears, 0]} material={tearM} />
+          {[0, 1].map((k) => { const ph = ((f / 40 + k * 0.5 + (sd > 0 ? 0.25 : 0)) % 1); return <mesh key={k} geometry={g.sph} scale={[0.05, 0.075, 0.04]} position={[0, -0.05 - ph * 0.5 * tears, -0.02]} material={tearM} />; })}
+        </group>))}
       {/* mouth */}
       <group position={[0, -0.52, -0.9]}>
         {mo > 0.08
@@ -5270,10 +5292,10 @@ export type Look = {
   skin: string; skinD: string; build?: number; height?: number;
   head: Head; hair: string; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; fangs?: boolean; eyeC?: string; blind?: boolean;
   dhoti: string; dhotiD: string; sash?: string; chest?: 'bare' | 'armor' | 'kavach' | 'robe'; robe?: string;
-  necklace?: 'gold' | 'rudraksh' | 'vaijayanti' | 'none'; halo?: string;
+  necklace?: 'gold' | 'rudraksh' | 'vaijayanti' | 'none'; halo?: string; haloStyle?: 'ring' | 'sun';
 };
 export type Pose = { arms: ArmPose[]; kneel?: number; lean?: number; headTilt?: number; headTurn?: number; bob?: number };
-export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; rotY?: number; s?: number; expr?: Expr; talk?: number; blink?: boolean; look2?: number }> = ({ look: L, pose, f, at = [0, 0, 0], rotY = 0, s = 1, expr = 'calm', talk = 0, blink = false, look2 = 0 }) => {
+export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; rotY?: number; s?: number; expr?: Expr; talk?: number; blink?: boolean; look2?: number; tears?: number }> = ({ look: L, pose, f, at = [0, 0, 0], rotY = 0, s = 1, expr = 'calm', talk = 0, blink = false, look2 = 0, tears = 0 }) => {
   const g = geo();
   const skin = skinMat(L.skin, L.halo ? '#FFF2C8' : '#FFE0C0'), b = L.build ?? 1, h = L.height ?? 1;
   const breathe = Math.sin(f / 22) * 0.06;
@@ -5289,7 +5311,11 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
       {L.halo && <group position={[0, hipY + 6.3 * h, 1.0]}>
         <sprite scale={[7.5, 7.5, 1]}><spriteMaterial map={glowTex()} color={L.halo} transparent opacity={0.55} depthWrite={false} /></sprite>
         <mesh geometry={g.tor} scale={[2.5, 2.5, 0.6]} material={toon(GOLD_L, { emissive: '#FFC040', ei: 0.45 })} />
-        {Array.from({ length: 24 }, (_, i) => <mesh key={i} geometry={g.cone} scale={[0.14, 0.45, 0.05]} position={[Math.cos(i * 0.2618) * 2.8, Math.sin(i * 0.2618) * 2.8, 0]} rotation={[0, 0, i * 0.2618 - Math.PI / 2]} material={toon(GOLD)} />)}
+        {L.haloStyle === 'sun'
+          ? <>{Array.from({ length: 16 }, (_, i) => { const a = i * 0.3927 + f * 0.004; return <mesh key={i} geometry={g.cone} scale={[0.42, 1.9, 0.08]} position={[Math.cos(a) * 3.6, Math.sin(a) * 3.6, 0.05]} rotation={[0, 0, a - Math.PI / 2]} material={toon(GOLD_L, { emissive: '#FFB020', ei: 0.35 })} />; })}
+              {Array.from({ length: 16 }, (_, i) => { const a = i * 0.3927 + 0.196 - f * 0.003; return <mesh key={'b' + i} geometry={g.cone} scale={[0.3, 1.1, 0.06]} position={[Math.cos(a) * 3.1, Math.sin(a) * 3.1, 0.1]} rotation={[0, 0, a - Math.PI / 2]} material={toon('#D3162A')} />; })}
+              <mesh geometry={g.tor} scale={[3.0, 3.0, 0.8]} material={toon(GOLD)} /></>
+          : Array.from({ length: 24 }, (_, i) => <mesh key={i} geometry={g.cone} scale={[0.14, 0.45, 0.05]} position={[Math.cos(i * 0.2618) * 2.8, Math.sin(i * 0.2618) * 2.8, 0]} rotation={[0, 0, i * 0.2618 - Math.PI / 2]} material={toon(GOLD)} />)}
       </group>}
       {/* legs: dhoti skirt (standing) or kneeling thighs */}
       {kneel < 0.5
@@ -5315,7 +5341,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
         {/* neck + head */}
         <mesh geometry={g.cyl} scale={[0.5, 0.9, 0.5]} position={[0, 4.2 * h, 0]} material={skin} />
         <group position={[0, 5.3 * h + Math.sin(f / 30) * 0.03, 0]} rotation={[(pose.headTilt ?? 0) * Math.PI / 180, (pose.headTurn ?? 0) * Math.PI / 180, 0]}>
-          <Face blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} look={look2} fangs={L.fangs} eyeC={L.eyeC} />
+          <Face blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} look={look2} fangs={L.fangs} eyeC={L.eyeC} tears={tears} f={f} />
           <Headwear kind={L.head} hair={L.hair} />
         </group>
         {/* arms */}
@@ -5346,6 +5372,10 @@ export const DHRITARASHTRA: Look = { skin: '#D6A27C', skinD: '#B6825C', head: 'm
 export const KING: Look = { skin: '#D6A07A', skinD: '#B6805A', head: 'mukut', hair: '#1A1210', tilak: 'red', mustache: '#1A1210', dhoti: '#C81E2A', dhotiD: '#9A1420', sash: '#E9A92E', necklace: 'gold', build: 1.1 };
 export const SOLDIER: Look = { skin: '#B67A50', skinD: '#965E3A', head: 'helmet', hair: '#1A1210', tilak: 'none', mustache: '#1A1210', dhoti: '#6A4A2A', dhotiD: '#4A321C', chest: 'armor', necklace: 'none', build: 1.08 };
 export const THIEF: Look = { skin: '#A8704A', skinD: '#88543A', head: 'scarf', hair: '#2A2A30', tilak: 'none', mustache: '#1A1210', dhoti: '#3A3A44', dhotiD: '#2A2A32', necklace: 'none', build: 0.95 };
+
+/** gasp: one hand pressed to the chest. Use as one arm of pose.arms with expr="shock" */
+export const GASP: ArmPose = { sx: 58, sz: -22, el: 72 };
+export const BRAHMA: Look = { skin: '#E0A878', skinD: '#C08858', head: 'mukut', hair: '#F2EEE6', tilak: 'red', beard: '#F2EEE6', mustache: '#F2EEE6', dhoti: '#F4F0E6', dhotiD: '#D8CFBE', sash: '#E9A92E', necklace: 'gold', halo: '#FFD060', haloStyle: 'sun', build: 1.05 };
 ```
 
 <!-- FILE: src/toon/vidura.tsx -->
@@ -5435,7 +5465,7 @@ export const Treasure: React.FC<{ at: V3; open?: number }> = ({ at, open = 0.6 }
 );
 
 /* ---------- forest ashram (morning) ---------- */
-export const Ashram: React.FC<{ f: number; time?: SkyTime; chest?: boolean }> = ({ f, time = 'morning', chest }) => {
+export const Ashram: React.FC<{ f: number; time?: SkyTime; chest?: boolean; bare?: boolean }> = ({ f, time = 'morning', chest, bare }) => {
   const ground = useGround(['#6E9A44', '#5A8638', '#8AAE56']);
   const trees: [number, number, number, 'round' | 'banyan' | 'pine'][] = [[-28, 18, 1.2, 'round'], [30, 22, 1.1, 'round'], [-45, 55, 1.4, 'pine'], [48, 60, 1.3, 'round'], [-14, 70, 1.5, 'round'], [20, 85, 1.6, 'pine'], [-70, 30, 1.6, 'round'], [75, 35, 1.5, 'pine'], [-60, 100, 2, 'round'], [70, 110, 2, 'round'], [0, 120, 2.2, 'pine'], [-35, -30, 1.3, 'round'], [38, -34, 1.2, 'round']];
   return (
@@ -5444,9 +5474,9 @@ export const Ashram: React.FC<{ f: number; time?: SkyTime; chest?: boolean }> = 
       <Clouds f={f} time={time} radius={620} height={150} />
       <mesh geometry={ground} material={toon('#ffffff', { vc: true, flat: true })} receiveShadow />
       <mesh position={[0, 0.05, 6]} rotation={[-Math.PI / 2, 0, 0]} material={toon('#B89A6A')} receiveShadow><circleGeometry args={[18, 40]} /></mesh>
-      <Hut at={[16, 0, 26]} rotY={-0.5} />
-      <Tree at={[-9, 0, 9]} s={1.25} seed={7} kind="banyan" />
-      {trees.map(([x, z, s, k], i) => <Tree key={i} at={[x, 0, z]} s={s} seed={i + 2} kind={k} />)}
+      {!bare && <><Hut at={[16, 0, 26]} rotY={-0.5} />
+      <Tree at={[-9, 0, 9]} s={1.25} seed={7} kind="banyan" /></>}
+      {trees.filter(([x, z]) => !bare || Math.abs(x) > 40 || z < 0).map(([x, z, s, k], i) => <Tree key={i} at={[x, 0, z]} s={s} seed={i + 2} kind={k} />)}
       {/* deer-skin seat + small yagya kund with fire */}
       <mesh position={[0, 0.12, 0]} rotation={[-Math.PI / 2, 0, 0.3]} material={toon('#C89A6A')}><circleGeometry args={[3.2, 7]} /></mesh>
       <group position={[-6, 0, -6]}><mesh position={[0, 0.5, 0]} material={toon('#9A6A44')}><boxGeometry args={[3, 1, 3]} /></mesh><Flame at={[0, 1.1, 0]} f={f} s={0.7} /></group>
@@ -5643,4 +5673,262 @@ export const SoulFlow: React.FC<{ from: V3; to: V3; t: number }> = ({ from, to, 
     </group>
   );
 };
+```
+
+<!-- FILE: src/toon/fx.tsx -->
+```tsx
+// Story FX for the 3D toon reels (learned from the Puran Paper reference):
+// Impact (cold-open hit: shockwave rings + speed lines + petal burst), camera shake, character NameTag pills,
+// Follow pill for the end, 3D embers for anger scenes, falling 3D petals for divine scenes.
+import React, { useMemo } from 'react';
+import * as THREE from 'three';
+import { interpolate } from 'remotion';
+import { V3, hash } from './kit3d';
+
+const cl = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
+
+/** SVG overlay (540x960): a big hit at screen point (x,y) starting at frame `at` */
+export const Impact: React.FC<{ f: number; at?: number; x?: number; y?: number; color?: string }> = ({ f, at = 0, x = 270, y = 420, color = '#FFE7A0' }) => {
+  const t = f - at;
+  if (t < 0 || t > 30) return null;
+  const k = t / 30;
+  return (
+    <g>
+      <rect width={540} height={960} fill="#FFF8E0" opacity={Math.max(0, 0.55 - t * 0.09)} />
+      {[0, 1, 2].map((i) => { const r = 20 + (t - i * 4) * 26; return r > 0 ? <circle key={i} cx={x} cy={y} r={r} fill="none" stroke={i === 1 ? '#FFFFFF' : color} strokeWidth={Math.max(0.5, 9 - (t - i * 4) * 0.5)} opacity={Math.max(0, 1 - (t - i * 4) / 18)} /> : null; })}
+      {Array.from({ length: 22 }, (_, i) => {
+        const a = (i / 22) * Math.PI * 2 + hash(i, 1) * 0.2, r0 = 60 + t * 18, r1 = r0 + 60 + hash(i, 2) * 90;
+        return <line key={i} x1={x + Math.cos(a) * r0} y1={y + Math.sin(a) * r0} x2={x + Math.cos(a) * r1} y2={y + Math.sin(a) * r1} stroke="#FFFFFF" strokeWidth={3 + hash(i, 3) * 3} strokeLinecap="round" opacity={Math.max(0, 0.9 - k * 1.3)} />;
+      })}
+      {Array.from({ length: 18 }, (_, i) => {
+        const a = hash(i, 4) * Math.PI * 2, v = 8 + hash(i, 5) * 14, px = x + Math.cos(a) * v * t, py = y + Math.sin(a) * v * t + 0.5 * t * t * 0.6;
+        return <ellipse key={'p' + i} cx={px} cy={py} rx={7} ry={4} transform={`rotate(${t * 20 + i * 40} ${px} ${py})`} fill={['#E8501E', '#FF9A1E', '#C81E3A', '#FFC020'][i % 4]} opacity={Math.max(0, 1 - k)} />;
+      })}
+    </g>
+  );
+};
+
+/** add to a camera position for a hit: shake(f, at, amp) -> [dx,dy,dz] */
+export const shake = (f: number, at: number, amp = 0.6, len = 14): V3 => {
+  const t = f - at;
+  if (t < 0 || t > len) return [0, 0, 0];
+  const d = amp * (1 - t / len);
+  return [Math.sin(t * 2.7) * d, Math.cos(t * 3.3) * d, Math.sin(t * 1.9) * d * 0.5];
+};
+export const addV = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+
+/** small name pill that pops in next to a character: "• विष्णु" with a thin pointer to (px,py) */
+export const NameTag: React.FC<{ f: number; text: string; x: number; y: number; px?: number; py?: number; at?: number; hold?: number }> = ({ f, text, x, y, px, py, at = 6, hold = 200 }) => {
+  const k = interpolate(f, [at, at + 7, at + hold, at + hold + 8], [0, 1, 1, 0], cl);
+  if (k <= 0) return null;
+  const w = text.length * 10.5 + 34, s = 0.6 + 0.4 * k;
+  return (
+    <g opacity={k}>
+      {px !== undefined && py !== undefined && <><line x1={x + w / 2} y1={y + 15} x2={px} y2={py} stroke="#FBEBC6" strokeWidth={2} /><circle cx={px} cy={py} r={4} fill="#FBEBC6" stroke="#4A2C12" strokeWidth={1.5} /></>}
+      <g transform={`translate(${x + w / 2},${y + 15}) scale(${s}) translate(${-w / 2},-15)`}>
+        <rect x={3} y={4} width={w} height={30} rx={8} fill="#1A0C04" opacity={0.45} />
+        <rect width={w} height={30} rx={8} fill="#FBEBC6" stroke="#4A2C12" strokeWidth={2} />
+        <circle cx={15} cy={15} r={4} fill="#4A2C12" />
+        <text x={26} y={21} fontFamily="HindD" fontWeight={700} fontSize={17} fill="#2A1808">{text}</text>
+      </g>
+    </g>
+  );
+};
+
+/** end-card follow pill: "@handle 🔔" near the top */
+export const FollowPill: React.FC<{ f: number; handle?: string; at?: number }> = ({ f, handle = '@sanatan_rahasya2', at = 0 }) => {
+  const k = interpolate(f, [at, at + 8], [0, 1], cl), ring = Math.sin((f - at) / 3) * 12 * Math.max(0, 1 - (f - at) / 40);
+  const w = handle.length * 10 + 70;
+  return (
+    <g transform={`translate(${270 - w / 2},${110 - (1 - k) * 14})`} opacity={k}>
+      <rect x={3} y={5} width={w} height={40} rx={12} fill="#1A0C04" opacity={0.45} />
+      <rect width={w} height={40} rx={12} fill="#FBEBC6" stroke="#4A2C12" strokeWidth={2.5} />
+      <circle cx={18} cy={20} r={5} fill="#C8202A" />
+      <text x={32} y={27} fontFamily="HindD" fontWeight={700} fontSize={20} fill="#2A1808">{handle}</text>
+      <text x={w - 30} y={29} fontSize={22} transform={`rotate(${ring} ${w - 19} 12)`}>🔔</text>
+    </g>
+  );
+};
+
+/** 3D embers rising (anger / curse / Yamlok). centre = where; r = radius */
+export const Embers: React.FC<{ f: number; centre?: V3; r?: number; h?: number; n?: number; color?: string }> = ({ f, centre = [0, 0, 0], r = 30, h = 40, n = 60, color = '#FFB060' }) => {
+  const geo = useMemo(() => new THREE.SphereGeometry(1, 6, 6), []);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color }), [color]);
+  return (
+    <group position={centre}>
+      {Array.from({ length: n }, (_, i) => {
+        const t = (f * (0.004 + hash(i, 6) * 0.004) + hash(i, 1)) % 1;
+        return <mesh key={i} geometry={geo} material={mat} scale={0.22 * (1 - t) + 0.04} position={[(hash(i, 2) - 0.5) * 2 * r + Math.sin(f / 20 + i) * 1.5, t * h, (hash(i, 3) - 0.5) * 2 * r]} />;
+      })}
+    </group>
+  );
+};
+
+/** 3D flower petals drifting down around a point (divine scenes, blessings, weddings) */
+export const Petals3D: React.FC<{ f: number; centre?: V3; r?: number; h?: number; n?: number }> = ({ f, centre = [0, 0, 0], r = 18, h = 30, n = 70 }) => {
+  const geo = useMemo(() => new THREE.CircleGeometry(0.35, 6), []);
+  const mats = useMemo(() => ['#E8501E', '#FF9A1E', '#C81E3A', '#FFC020'].map((c) => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })), []);
+  return (
+    <group position={centre}>
+      {Array.from({ length: n }, (_, i) => {
+        const t = (f * (0.003 + hash(i, 7) * 0.003) + hash(i, 1)) % 1;
+        return <mesh key={i} geometry={geo} material={mats[i % 4]} scale={[1, 0.6, 1]}
+          position={[(hash(i, 2) - 0.5) * 2 * r + Math.sin(f / 25 + i) * 2, h * (1 - t), (hash(i, 3) - 0.5) * 2 * r]} rotation={[f / 15 + i, f / 20 + i * 2, 0]} />;
+      })}
+    </group>
+  );
+};
+```
+
+<!-- FILE: src/toon/lok.tsx -->
+```tsx
+// Bright divine realms + crowds (learned from the Puran Paper reference, built in our own 3D toon style):
+// SwargLok = central floating island with terraced gardens and a golden dome pavilion, smaller floating islands with
+// shrines and waterfalls, clouds below; Crowd = rows of devotees walking (temple / festival / ending scenes).
+import React, { useMemo } from 'react';
+import * as THREE from 'three';
+import { toon, Ink, V3, hash } from './kit3d';
+import { Clouds, SunGlow } from './sky';
+import { Tree } from './vidura';
+import { Pilgrim } from './kedar';
+
+const GOLD = '#E9A92E', GOLD_L = '#F7CB55';
+
+/** golden dome pavilion: pillars ring + dome + spire */
+export const Pavilion: React.FC<{ at: V3; s?: number; dome?: string }> = ({ at, s = 1, dome = GOLD_L }) => (
+  <group position={at} scale={s}>
+    <mesh position={[0, 0.6, 0]} material={toon('#F2ECE0')} castShadow receiveShadow><cylinderGeometry args={[7, 7.6, 1.2, 32]} /></mesh>
+    {Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2; return <mesh key={i} position={[Math.cos(a) * 5.8, 4.6, Math.sin(a) * 5.8]} material={toon('#FFF6E4')} castShadow><cylinderGeometry args={[0.38, 0.45, 7, 10]} /></mesh>; })}
+    <mesh position={[0, 8.4, 0]} material={toon(GOLD)}><cylinderGeometry args={[6.8, 6.8, 0.9, 32]} /></mesh>
+    <Ink geo={useMemo(() => new THREE.SphereGeometry(6.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), [])} mat={toon(dome, { emissive: '#6A3A00', ei: 0.15 })} position={[0, 8.8, 0]} w={0.02} />
+    <mesh position={[0, 15.6, 0]} material={toon(GOLD)}><coneGeometry args={[0.7, 3, 12]} /></mesh>
+    <mesh position={[0, 17.4, 0]} material={toon('#D3162A')}><sphereGeometry args={[0.45, 12, 10]} /></mesh>
+  </group>
+);
+
+/** spire shrine (green or white shikhara) */
+const Shrine: React.FC<{ at: V3; s?: number; c?: string }> = ({ at, s = 1, c = '#2E9A5A' }) => (
+  <group position={at} scale={s}>
+    <mesh position={[0, 2, 0]} material={toon('#F4EEE2')} castShadow><boxGeometry args={[5, 4, 5]} /></mesh>
+    {[0, 1, 2, 3].map((k) => <mesh key={k} position={[0, 4.6 + k * 1.8, 0]} material={toon(k % 2 ? GOLD : c, { flat: true })}><cylinderGeometry args={[2.8 - k * 0.6, 3.1 - k * 0.6, 1.8, 12]} /></mesh>)}
+    <mesh position={[0, 12.4, 0]} material={toon(GOLD_L)}><coneGeometry args={[0.6, 2.4, 10]} /></mesh>
+  </group>
+);
+
+/** one floating island: grass top + hanging rock + optional waterfall */
+const Island: React.FC<{ at: V3; r: number; seed: number; f: number; fall?: boolean; children?: React.ReactNode }> = ({ at, r, seed, f, fall, children }) => {
+  const rock = useMemo(() => { const g = new THREE.ConeGeometry(r, r * 1.6, 10, 3); g.rotateX(Math.PI); const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const k = 1 + (hash(seed, i, 2) - 0.5) * 0.25; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); return g; }, [r, seed]);
+  const bob = Math.sin(f / 45 + seed) * 0.6;
+  return (
+    <group position={[at[0], at[1] + bob, at[2]]}>
+      <Ink geo={rock} mat={toon('#9A7A5A', { flat: true })} position={[0, -r * 0.8, 0]} w={0.02} />
+      <mesh position={[0, 0.3, 0]} material={toon('#5EA844')} receiveShadow><cylinderGeometry args={[r * 1.02, r * 0.98, 0.8, 24]} /></mesh>
+      {fall && <mesh position={[r * 0.95, -r * 0.9, 0]} rotation={[0, Math.PI / 2, 0]}><planeGeometry args={[r * 0.25, r * 1.9]} /><meshBasicMaterial color="#EAF6FF" transparent opacity={0.75 + 0.1 * Math.sin(f / 4)} /></mesh>}
+      {children}
+    </group>
+  );
+};
+
+/** Swarg / Vaikunth: bright floating realm. Main island centre at (0,0,0), top surface y≈0.7 */
+export const SwargLok: React.FC<{ f: number }> = ({ f }) => (
+  <group>
+    <hemisphereLight args={['#DDEEFF', '#8A7A5A', 1.15]} />
+    <directionalLight position={[120, 200, -160]} intensity={2.3} color="#FFF4DE" castShadow shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-80} shadow-camera-right={80} shadow-camera-top={80} shadow-camera-bottom={-80} shadow-camera-far={900} />
+    <ambientLight intensity={0.35} />
+    <Clouds f={f} time="day" radius={500} height={60} n={18} />
+    <Clouds f={f} time="day" radius={160} height={-30} n={14} />
+    <SunGlow at={[-300, 260, 1200]} time="day" size={60} />
+    {/* main island with terraces */}
+    <Island at={[0, 0, 0]} r={46} seed={1} f={0}>
+      {[0, 1, 2, 3].map((k) => (
+        <group key={k} position={[0, 0.7 + k * 3, 6]}>
+          <mesh material={toon(k % 2 ? '#F2ECE0' : '#E8DCC6')} receiveShadow castShadow><cylinderGeometry args={[30 - k * 6.5, 30 - k * 6.5, 3, 40]} /></mesh>
+          <mesh position={[0, 1.6, 0]} material={toon('#6AB84E')} receiveShadow><cylinderGeometry args={[29.4 - k * 6.5, 29.4 - k * 6.5, 0.3, 40]} /></mesh>
+          {Array.from({ length: 26 - k * 5 }, (_, i) => { const a = (i / (26 - k * 5)) * Math.PI * 2; return <mesh key={i} position={[Math.cos(a) * (28 - k * 6.5), 2.6, Math.sin(a) * (28 - k * 6.5)]} material={toon(i % 2 ? '#3E8A34' : '#4E9A3C', { flat: true })}><icosahedronGeometry args={[1.3, 1]} /></mesh>; })}
+          {Array.from({ length: 30 - k * 5 }, (_, i) => { const a = (i / (30 - k * 5)) * Math.PI * 2; return <mesh key={'r' + i} position={[Math.cos(a) * (29.6 - k * 6.5), 2.2, Math.sin(a) * (29.6 - k * 6.5)]} material={toon(GOLD)}><cylinderGeometry args={[0.18, 0.18, 1.6, 6]} /></mesh>; })}
+        </group>
+      ))}
+      <Pavilion at={[0, 12.7, 6]} s={0.9} />
+      <mesh position={[0, 1, -22]} rotation={[-Math.PI / 2, 0, 0]} material={toon('#F4EEE2')}><planeGeometry args={[7, 30]} /></mesh>
+      {[-1, 1].map((sd) => [0, 1, 2].map((k) => <Tree key={sd + '' + k} at={[sd * (36 + k * 2), 0.7, -10 + k * 14]} s={0.8} seed={k + (sd > 0 ? 5 : 0)} />))}
+    </Island>
+    {/* satellite islands */}
+    <Island at={[-70, 26, 60]} r={14} seed={2} f={f} fall><Shrine at={[0, 0.7, 0]} s={0.9} /></Island>
+    <Island at={[78, 38, 80]} r={16} seed={3} f={f} fall><Pavilion at={[0, 0.7, 0]} s={0.6} /></Island>
+    <Island at={[40, 55, 160]} r={12} seed={4} f={f}><Shrine at={[0, 0.7, 0]} s={0.8} c="#F4EEE2" /></Island>
+    <Island at={[-50, 64, 170]} r={10} seed={5} f={f} fall><Tree at={[0, 0.7, 0]} s={0.9} seed={9} /></Island>
+    <Island at={[-110, 10, -20]} r={9} seed={6} f={f}><Tree at={[0, 0.7, 0]} s={0.7} seed={3} /></Island>
+    <Island at={[112, 6, -10]} r={8} seed={7} f={f} fall />
+    {/* birds */}
+    {Array.from({ length: 6 }, (_, i) => { const a = f / 80 + i; return <mesh key={i} position={[Math.cos(a) * 50, 40 + i * 3, 40 + Math.sin(a) * 50]} rotation={[0, -a, Math.sin(f / 4 + i) * 0.5]} material={toon('#FFFFFF')}><boxGeometry args={[2, 0.1, 0.5]} /></mesh>; })}
+  </group>
+);
+
+/** rows of devotees walking toward +z (away from a camera at -z) or toward -z (dir=-1) */
+export const Crowd: React.FC<{ f: number; at?: V3; rows?: number; cols?: number; gap?: number; dir?: 1 | -1; speed?: number }> = ({ f, at = [0, 0, 0], rows = 6, cols = 5, gap = 4.2, dir = 1, speed = 0.05 }) => {
+  const CL = ['#E07A1E', '#D4283A', '#F4E8D8', '#D84A8A', '#2E8050', '#F0A020', '#3A5AA8', '#7A3A9A', '#FFFFFF'];
+  return (
+    <group position={at}>
+      {Array.from({ length: rows * cols }, (_, i) => {
+        const r = Math.floor(i / cols), c = i % cols;
+        const z = r * gap * 1.3 + dir * f * speed * (0.8 + hash(i, 3) * 0.4) * 10;
+        const x = (c - (cols - 1) / 2) * gap + (hash(i, 1) - 0.5) * 1.6;
+        return <Pilgrim key={i} f={f} seed={i} at={[x, Math.abs(Math.sin(f / 5 + i)) * 0.25, z]} rotY={dir > 0 ? Math.PI : 0} cloth={CL[i % CL.length]} female={hash(i, 2) > 0.55} />;
+      })}
+    </group>
+  );
+};
+```
+
+<!-- FILE: src/scenes.fx-demo.tsx -->
+```tsx
+// DEMO of the Puran-Paper-inspired upgrades: cold-open Impact + shake, krodh sky + embers, SwargLok floating realm,
+// sun halo, NameTag pills, Petals3D, tears + shock, Crowd, FollowPill.
+import React from 'react';
+import { useCurrentFrame } from 'remotion';
+import { Scene3D, CamRig, shotPath, camSkyDive } from './toon/kit3d';
+import { Character, MANDAVYA, VIDURA, YUDHISHTHIRA, BRAHMA, GASP } from './toon/people';
+import { Ashram } from './toon/vidura';
+import { SwargLok, Crowd, Pavilion } from './toon/lok';
+import { Impact, shake, addV, NameTag, FollowPill, Embers, Petals3D } from './toon/fx';
+import { SKY, SKY_FOG, Clouds } from './toon/sky';
+
+type SP = { t0: number; dur: number };
+const DHYAN = [{ sx: 40, sz: 14, el: 70 }, { sx: 40, sz: 14, el: 70 }];
+/* A · cold open on the biggest moment: the curse hits */
+const A: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
+  const sh = shake(f, 4, 0.7);
+  const shot = shotPath(f, [[0, { pos: [-3, 10, -16], look: [0, 9, 0], fov: 42 }], [dur, { pos: [-2, 9.6, -11], look: [0, 9.2, 0], fov: 40 }]]);
+  return <Scene3D sky={SKY.krodh} fog={[SKY_FOG.krodh, 120, 600]} fadeIn={0} overlay={<Impact f={f} at={4} x={330} y={330} />}>
+    <CamRig shot={{ ...shot, pos: addV(shot.pos, sh) }} />
+    <Ashram f={f} /><Clouds f={f} time="krodh" n={14} radius={300} height={90} /><Embers f={f} r={25} />
+    <Character look={MANDAVYA} f={f} s={0.95} expr="fierce" talk={0.5} pose={{ arms: [{ sz: 10, el: 15 }, { sx: 88, sz: 8, el: 4 }] }} /></Scene3D>; };
+/* B · sky-dive into the bright floating Swarg, Brahma with sun halo + name tag + petals */
+const B: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
+  return <Scene3D sky={SKY.day} fog={[SKY_FOG.day, 300, 1400]} overlay={<NameTag f={f} text="ब्रह्मा · सृष्टि के रचयिता" x={150} y={250} px={270} py={330} at={dur - 45} />}>
+    <CamRig shot={camSkyDive(f, dur - 30, [0, 20, -2.5], { startH: 170, startR: 260, endR: 22, endH: 21, turns: 0.45, fov1: 44 })} />
+    <SwargLok f={f} /><Petals3D f={f} centre={[0, 10, -2]} r={16} h={26} />
+    <Character look={BRAHMA} f={f} at={[0, 11.6, -2.5]} s={0.95} expr="calm" pose={{ arms: [{ sx: 40, sz: 12, el: 40, item: 'book' }, { sx: 60, sz: 10, el: 30 }] }} /></Scene3D>; };
+/* C · calm → anger: flash, sky turns krodh red, embers rise */
+const C: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
+  const angry = f > dur * 0.4;
+  const shot = shotPath(f, [[0, { pos: [-14, 9, -26], look: [0, 6, 0], fov: 46 }], [dur, { pos: [-8, 8, -16], look: [0, 6.5, 0], fov: 42 }]]);
+  return <Scene3D sky={angry ? SKY.krodh : SKY.morning} fog={angry ? [SKY_FOG.krodh, 120, 600] : [SKY_FOG.morning, 220, 1300]} overlay={<Impact f={f} at={Math.round(dur * 0.4)} x={270} y={380} color="#FF7A3A" />}>
+    <CamRig shot={shot} /><Ashram f={f} /><Clouds f={f} time={angry ? 'krodh' : 'morning'} n={14} radius={300} height={100} />
+    {angry && <Embers f={f} r={22} />}
+    <Character look={MANDAVYA} f={f} s={0.9} expr={angry ? 'fierce' : 'calm'} blink={!angry} pose={angry ? { arms: [{ sx: 30, sz: 18, el: 50 }, { sx: 30, sz: 18, el: 50 }] } : { kneel: 1, arms: DHYAN }} /></Scene3D>; };
+/* D · emotions: tears (Vidura) and shock with hand to mouth (Yudhishthira), with name tags */
+const D: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
+  const shot = shotPath(f, [[0, { pos: [0, 9.6, -24], look: [0, 8.6, 0], fov: 40 }], [dur, { pos: [0, 9.6, -21], look: [0, 8.8, 0], fov: 38 }]]);
+  return <Scene3D sky={SKY.sunset} fog={[SKY_FOG.sunset, 200, 900]} overlay={<><NameTag f={f} text="विदुर" x={355} y={300} px={360} py={370} at={4} /><NameTag f={f} text="युधिष्ठिर" x={40} y={300} px={150} py={370} at={10} /></>}>
+    <CamRig shot={shot} /><Ashram f={f} time="sunset" />
+    <Character look={VIDURA} f={f} at={[-2.3, 0, 0]} rotY={-0.3} s={0.85} expr="sad" tears={Math.min(1, f / 30)} pose={{ headTilt: 6, arms: [{ sz: 8, el: 12 }, { sz: 8, el: 12 }] }} />
+    <Character look={YUDHISHTHIRA} f={f} at={[2.3, 0, 0]} rotY={0.3} s={0.85} expr="shock" pose={{ arms: [GASP, { sz: 8, el: 12 }] }} /></Scene3D>; };
+/* E · ending: crowd walking to the temple + follow pill */
+const E: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
+  const shot = shotPath(f, [[0, { pos: [0, 24, -34], look: [0, 8, 34], fov: 50 }], [dur, { pos: [0, 28, -30], look: [0, 8, 40], fov: 52 }]]);
+  return <Scene3D sky={SKY.morning} fog={[SKY_FOG.morning, 200, 1200]} fadeOut={20} dur={dur} overlay={<FollowPill f={f} at={10} />}>
+    <CamRig shot={shot} /><Ashram f={f} bare /><Pavilion at={[0, 0, 42]} s={1.5} />
+    <Crowd f={f} at={[0, 0, -6]} rows={7} cols={5} /><Petals3D f={f} centre={[0, 0, 10]} r={20} h={24} /></Scene3D>; };
+export const SCENES = [{ s: 0, e: 2.5, C: A }, { s: 2.5, e: 7, C: B }, { s: 7, e: 9.5, C: C }, { s: 9.5, e: 12, C: D }, { s: 12, e: 15, C: E }];
 ```
