@@ -1,6 +1,6 @@
 // 3D TOON CHARACTERS: one parametric humanoid rig (smooth capsules + spheres, cel-shaded, ink outlines) used for every deity / asura / sage.
 // Faces -z (toward the camera, which stays at negative z). Origin = between the feet. A deity is ~12 units tall at s=1.
-import React, { useMemo } from 'react';
+import React, { useMemo, useRef, useLayoutEffect } from 'react';
 import * as THREE from 'three';
 import { toon, Ink, V3, glowTex } from './kit3d';
 
@@ -25,6 +25,17 @@ const lathe = (pts: [number, number][], seg = 28) => new THREE.LatheGeometry(pts
 
 /* ---------- items held in a hand (hand origin, item hangs along -y of the forearm unless rotated) ---------- */
 export type Item = 'spear' | 'shankh' | 'chakra' | 'gada' | 'padma' | 'sword' | 'hammer' | 'chisel' | 'scale' | 'book' | 'none';
+/** keeps its children flat (horizontal) in WORLD space whatever the arm pose, e.g. Sudarshan chakra spinning on the fingertip */
+const Level: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const r = useRef<THREE.Group>(null);
+  useLayoutEffect(() => {
+    const g = r.current; if (!g || !g.parent) return;
+    g.parent.updateWorldMatrix(true, false);
+    const q = new THREE.Quaternion(); g.parent.getWorldQuaternion(q);
+    g.quaternion.copy(q.invert());
+  });
+  return <group ref={r}>{children}</group>;
+};
 export const HandItem: React.FC<{ item: Item; f: number }> = ({ item, f }) => {
   const g = geo();
   const blade = useMemo(() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(0.9, 1.2, 0, 3.2); s.quadraticCurveTo(-0.9, 1.2, 0, 0); return new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.04, bevelSegments: 1 }); }, []);
@@ -45,11 +56,18 @@ export const HandItem: React.FC<{ item: Item; f: number }> = ({ item, f }) => {
       </group>);
     case 'shankh': return <mesh geometry={conch} scale={0.9} position={[0, -0.9, -0.2]} rotation={[0, 0, 0.5]} material={toon('#F6F0E6')} />;
     case 'chakra': return (
-      <group position={[0, -1.6, -0.2]} rotation={[0, 0, f * 0.12]}>
-        <mesh geometry={g.tor} scale={1.1} material={toon(GOLD, { emissive: '#FFB020', ei: 0.35 })} />
-        {Array.from({ length: 8 }, (_, i) => <mesh key={i} geometry={g.box} scale={[0.06, 2.1, 0.06]} rotation={[0, 0, (i * Math.PI) / 8]} material={toon(GOLD_D)} />)}
-        <mesh geometry={g.sph} scale={0.25} material={toon('#C81E2A')} />
-        <sprite scale={[5, 5, 1]}><spriteMaterial map={glowTex()} color="#FFD060" transparent opacity={0.7} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>
+      // Sudarshan: spins FLAT (horizontal) just above the raised index finger
+      <group>
+        <mesh geometry={g.cyl} scale={[0.09, 0.9, 0.09]} position={[0, -0.75, 0]} material={toon('#3A6FC8')} />
+        <group position={[0, -1.45, 0]}><Level>
+          <group rotation={[-0.3, 0, 0]}><group rotation={[0, f * 0.15, 0]}><group rotation={[-Math.PI / 2, 0, 0]}>
+            <mesh geometry={g.tor} scale={1.1} material={toon(GOLD, { emissive: '#FFB020', ei: 0.35 })} />
+            {Array.from({ length: 8 }, (_, i) => <mesh key={i} geometry={g.box} scale={[0.06, 2.1, 0.06]} rotation={[0, 0, (i * Math.PI) / 8]} material={toon(GOLD_D)} />)}
+            {Array.from({ length: 12 }, (_, i) => <mesh key={'t' + i} geometry={g.box} scale={[0.22, 0.22, 0.08]} position={[Math.cos(i * 0.5236) * 1.3, Math.sin(i * 0.5236) * 1.3, 0]} rotation={[0, 0, i * 0.5236 + 0.785]} material={toon(GOLD_L)} />)}
+            <mesh geometry={g.sph} scale={0.25} material={toon('#C81E2A')} />
+          </group></group></group>
+          <sprite scale={[5, 5, 1]}><spriteMaterial map={glowTex()} color="#FFD060" transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>
+        </Level></group>
       </group>);
     case 'gada': return (
       <group rotation={[Math.PI, 0, 0]}>
