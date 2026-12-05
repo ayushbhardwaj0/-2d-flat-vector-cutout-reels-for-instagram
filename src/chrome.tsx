@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { AbsoluteFill, Sequence, delayRender, continueRender, interpolate, spring, staticFile, useCurrentFrame } from 'remotion';
 import { FPS, SPRING, T, clamp } from './theme';
 import { CAPS, TITLES, Cap } from './data';
+import * as DATA from './data';
+/** 'pill' (default) or 'karaoke' (big white words mid-screen, the spoken word turns gold: reference reel style). Set CAPTION_STYLE / TITLE_STYLE in data.ts. */
+const CAP_STYLE: string = (DATA as any).CAPTION_STYLE ?? 'pill';
+const TITLE_STYLE: string = (DATA as any).TITLE_STYLE ?? 'gold';
 import { PAGE_NAME } from './brand';
 
 export const GOLD = '#F5C451';
@@ -69,6 +73,43 @@ const Title: React.FC<{ label?: string; title: string }> = ({ label, title }) =>
   );
 };
 
+
+/** karaoke caption: all words shown, the word being spoken turns gold (timing split by word length) */
+const KaraokeCaption: React.FC<{ cap: Cap; len: number }> = ({ cap, len }) => {
+  const f = useCurrentFrame();
+  const words = cap.t.replace(/[{}]/g, '').replace(/\n/g, ' ').split(/\s+/).filter(Boolean);
+  const total = words.reduce((a, w) => a + w.length + 2, 0), span = (cap.e - cap.s) * FPS;
+  let acc = 0; const starts = words.map((w) => { const st = (acc / total) * span; acc += w.length + 2; return st; });
+  const active = starts.reduce((k, st, i) => (f >= st - 1 ? i : k), 0);
+  const pop = spring({ frame: f, fps: FPS, config: { damping: 12, stiffness: 220, mass: 0.6 } });
+  const out = interpolate(f, [len - 3, len], [1, 0], clamp);
+  return (
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 548, display: 'flex', justifyContent: 'center', opacity: Math.min(1, pop) * out, transform: `scale(${0.9 + 0.1 * Math.min(1, pop)})` }}>
+      <div style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: 33, lineHeight: 1.3, textAlign: 'center', whiteSpace: 'nowrap', textShadow: '0 0 3px #000, 0 2px 4px #000, 0 0 8px rgba(0,0,0,0.6)', WebkitTextStroke: '0.6px #1a1008' }}>
+        {words.map((w, i) => <span key={i} style={{ color: i === active ? '#FFC83A' : '#FFFFFF', display: 'inline-block', margin: '0 4px', transform: i === active ? 'scale(1.06)' : undefined }}>{w}</span>)}
+      </div>
+    </div>
+  );
+};
+/** tag title: each word in its own paper tag (beige / white boxes with dark border), last word on a second row, pops in */
+const TagTitle: React.FC<{ title: string; len: number }> = ({ title, len }) => {
+  const f = useCurrentFrame();
+  const words = title.split(/\s+/), rows = words.length > 1 ? [words.slice(0, -1), words.slice(-1)] : [words];
+  const out = interpolate(f, [len - 4, len], [1, 0], clamp);
+  let n = 0;
+  return (
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 30, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, opacity: out }}>
+      {rows.map((r, ri) => (
+        <div key={ri} style={{ display: 'flex', gap: 6 }}>
+          {r.map((w) => { const i = n++; const k = Math.min(1.2, spring({ frame: f - i * 3, fps: FPS, config: { damping: 9, stiffness: 200, mass: 0.6 } }));
+            const small = w.length <= 2;
+            return <div key={i} style={{ fontFamily: 'Rozha', fontSize: small ? 34 : 42, padding: '0 12px', lineHeight: 1.35, color: '#3A2410', background: small ? '#FFFFFF' : 'linear-gradient(#FBEBC6,#EFD49A)', border: '2.5px solid #4A2C12', borderRadius: 4, boxShadow: '0 3px 0 #2A1808, 0 6px 10px rgba(0,0,0,0.35)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
+        </div>
+      ))}
+    </div>
+  );
+};
+
 export const Overlay: React.FC = () => {
   const f = useCurrentFrame();
   return (
@@ -81,14 +122,14 @@ export const Overlay: React.FC = () => {
           )}
           {TITLES.map((x, i) => (
             <Sequence key={`t${i}`} from={T(x.s)} durationInFrames={T(x.e) - T(x.s)}>
-              <Title label={x.label} title={x.title} />
+              {TITLE_STYLE === 'tag' ? <TagTitle title={x.title} len={T(x.e) - T(x.s)} /> : <Title label={x.label} title={x.title} />}
             </Sequence>
           ))}
           {CAPS.map((c, i) => {
             const len = T(c.e + 0.15) - T(c.s);
             return (
               <Sequence key={i} from={T(c.s)} durationInFrames={len}>
-                <Caption cap={c} len={len} />
+                {CAP_STYLE === 'karaoke' ? <KaraokeCaption cap={c} len={len} /> : <Caption cap={c} len={len} />}
               </Sequence>
             );
           })}

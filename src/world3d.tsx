@@ -6,12 +6,12 @@ import React, { useMemo } from 'react';
 
 export type V3 = [number, number, number];
 export type Cam = { x: number; y: number; z: number; yaw?: number; pitch?: number; fov?: number };
-export type WTime = 'day' | 'sunset' | 'night' | 'dawn';
-export type Preset = 'himalaya' | 'kedarnath' | 'meadow' | 'snowpeak' | 'forest' | 'battlefield' | 'riverside' | 'desert';
-type Poly = { p: V3[]; c: string; obj?: boolean; n?: V3; glow?: boolean };
+export type WTime = 'day' | 'sunset' | 'night' | 'dawn' | 'dusk' | 'interior';
+export type Preset = 'void' | 'himalaya' | 'kedarnath' | 'meadow' | 'snowpeak' | 'forest' | 'battlefield' | 'riverside' | 'desert';
+export type Poly = { p: V3[]; c: string; obj?: boolean; n?: V3; glow?: boolean; bias?: number; flat?: boolean; g?: number; o?: number };
 
 const W = 540, H = 960;
-const hash = (a: number, b = 0, c = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
+export const hash = (a: number, b = 0, c = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
 const smooth = (t: number) => t * t * (3 - 2 * t);
 /** 2D value noise 0..1 */
 const noise = (x: number, z: number) => {
@@ -21,13 +21,13 @@ const noise = (x: number, z: number) => {
 };
 const fbm = (x: number, z: number) => noise(x, z) * 0.55 + noise(x * 2.1, z * 2.1) * 0.3 + noise(x * 4.3, z * 4.3) * 0.15;
 
-const hex = (h: string): V3 => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-const mix = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const rgb = (c: V3) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
-const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const norm = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const hex = (h: string): V3 => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+export const mix = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+export const rgb = (c: V3) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+export const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const norm = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+export const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /* ---------- palettes per time of day ---------- */
 type Pal = { sky: [string, string, string]; fog: string; light: V3; amb: number; dif: number; tint: string; orb?: { c: string; dir: V3; r: number } ; stars?: boolean };
@@ -35,6 +35,8 @@ const PAL: Record<WTime, Pal> = {
   day: { sky: ['#3F7FD6', '#8DBCEB', '#DCEBF6'], fog: '#C9DDF0', light: norm([-0.5, 0.85, -0.35]), amb: 0.58, dif: 0.55, tint: '#FFFFFF', orb: { c: '#FFF8DC', dir: norm([-0.6, 0.55, 1]), r: 22 } },
   dawn: { sky: ['#5A6AB0', '#E8A0A0', '#FFE0B0'], fog: '#F2CDB8', light: norm([0.7, 0.45, 0.4]), amb: 0.55, dif: 0.55, tint: '#FFE6D0', orb: { c: '#FFE8B0', dir: norm([0.5, 0.12, 1]), r: 30 } },
   sunset: { sky: ['#3A2A6A', '#D8705A', '#FFC27A'], fog: '#E8A882', light: norm([0.75, 0.35, 0.5]), amb: 0.5, dif: 0.6, tint: '#FFD0A8', orb: { c: '#FFD890', dir: norm([0.35, 0.08, 1]), r: 34 } },
+  dusk: { sky: ['#2A2C6E', '#6A5AA8', '#E6A8B8'], fog: '#B8A0C8', light: norm([0.55, 0.6, -0.55]), amb: 0.56, dif: 0.52, tint: '#F4E6F0', orb: undefined },
+  interior: { sky: ['#1A0E08', '#2A160C', '#3A2010'], fog: '#2A1408', light: norm([0.2, 0.7, -0.7]), amb: 0.5, dif: 0.6, tint: '#FFD8A8', orb: undefined },
   night: { sky: ['#070B22', '#16224E', '#2E3A6A'], fog: '#2A3460', light: norm([-0.4, 0.8, 0.4]), amb: 0.42, dif: 0.45, tint: '#A8BCEC', orb: { c: '#F4ECD8', dir: norm([0.45, 0.45, 1]), r: 18 }, stars: true },
 };
 
@@ -95,10 +97,10 @@ export const camLookAt = (from: V3, to: V3, fov = 60): Cam => {
 };
 
 /* ---------- geometry builders ---------- */
-const ring = (cx: number, y: number, cz: number, r: number, n: number, rot = 0, jit = 0, seed = 0): V3[] =>
+export const ring = (cx: number, y: number, cz: number, r: number, n: number, rot = 0, jit = 0, seed = 0): V3[] =>
   Array.from({ length: n }, (_, i) => { const a = rot + (i / n) * Math.PI * 2, rr = r * (1 + (hash(seed, i) - 0.5) * jit); return [cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr]; });
 /** solid between rings (each ring same n); last ring may be a single apex point */
-const loft = (out: Poly[], rings: V3[][], cols: string[], center: V3) => {
+export const loft = (out: Poly[], rings: V3[][], cols: string[], center: V3) => {
   for (let k = 0; k < rings.length - 1; k++) {
     const A = rings[k], B = rings[k + 1], n = A.length;
     for (let i = 0; i < n; i++) {
@@ -109,13 +111,13 @@ const loft = (out: Poly[], rings: V3[][], cols: string[], center: V3) => {
   }
 };
 /** orient the face normal outward from `center` (lighting is then independent of winding) */
-const fix = (q: Poly, center: V3): Poly => {
+export const fix = (q: Poly, center: V3): Poly => {
   let n = norm(cross(sub(q.p[1], q.p[0]), sub(q.p[2], q.p[0])));
   const m = q.p.reduce((s, v) => [s[0] + v[0] / q.p.length, s[1] + v[1] / q.p.length, s[2] + v[2] / q.p.length] as V3, [0, 0, 0] as V3);
   if (dot(n, sub(m, center)) < 0) n = [-n[0], -n[1], -n[2]];
   q.n = n; return q;
 };
-const box = (out: Poly[], x: number, y: number, z: number, w: number, h: number, d: number, c: string, top = c) => {
+export const box = (out: Poly[], x: number, y: number, z: number, w: number, h: number, d: number, c: string, top = c) => {
   const x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2, y1 = y + h, ctr: V3 = [x, y + h / 2, z];
   const f = (p: V3[], col: string) => out.push(fix({ p, c: col, obj: true }, ctr));
   f([[x0, y, z0], [x1, y, z0], [x1, y1, z0], [x0, y1, z0]], c);
@@ -179,6 +181,7 @@ type World = { polys: Poly[]; h: (x: number, z: number) => number };
 const GRID = { x0: -380, x1: 380, z0: -380, z1: 760, step: 22 };
 const buildWorld = (preset: Preset, seed: number): World => {
   const polys: Poly[] = [];
+  if (preset === 'void') return { polys, h: () => 0 };
   const S = seed * 13.7;
   const river = (x: number, z: number) => Math.abs(x - (Math.sin(z / 90 + S) * 40 + 70));
   const cfg = {
@@ -236,7 +239,7 @@ const buildWorld = (preset: Preset, seed: number): World => {
     if (!free(x, z)) continue;
     rock(polys, x, h(x, z), z, 2 + hash(i, 23) * 5, i, preset === 'desert' ? '#B8905A' : preset === 'snowpeak' ? '#8A93A6' : '#7C7F88');
   }
-  if (preset === 'kedarnath') {
+  if (preset === 'kedarnath' && seed !== 99) {
     temple(polys, 0, 8, 270, 1.4);
     for (let i = 0; i < 6; i++) hut(polys, (i % 2 ? 1 : -1) * (48 + i * 10), 8, 230 + i * 14, 0.9, '#B8B0A0', '#6A5A4A');
   }
@@ -246,22 +249,22 @@ const buildWorld = (preset: Preset, seed: number): World => {
 
 /* ---------- the renderer ---------- */
 export type Actor = { at: V3; render: (sx: number, sy: number, k: number) => React.ReactNode; bias?: number };
-export type WorldProps = { f: number; cam: Cam; preset?: Preset; time?: WTime; seed?: number; actors?: Actor[]; clouds?: boolean; extra?: (out: Poly[], h: (x: number, z: number) => number) => void };
+export type WorldProps = { f: number; cam: Cam; preset?: Preset; time?: WTime; seed?: number; actors?: Actor[]; clouds?: boolean; extra?: (out: Poly[], h: (x: number, z: number) => number) => void; dyn?: Poly[]; fog?: [number, number, number]; overSky?: React.ReactNode; noGroundFill?: boolean };
 
-export const World3D: React.FC<WorldProps> = ({ f, cam, preset = 'himalaya', time = 'day', seed = 1, actors = [], clouds = true, extra }) => {
+export const World3D: React.FC<WorldProps> = ({ f, cam, preset = 'himalaya', time = 'day', seed = 1, actors = [], clouds = true, extra, dyn = [], fog: fogP = [120, 900, 0.85], overSky, noGroundFill }) => {
   const world = useMemo(() => buildWorld(preset, seed), [preset, seed]);
   const extraPolys = useMemo(() => { const o: Poly[] = []; extra?.(o, world.h); return o; }, [extra, world]);
   const P = PAL[time];
   const b = camBasis(cam);
   const fogC = hex(P.fog), tint = hex(P.tint);
-  const items: { z: number; el: React.ReactNode }[] = [];
+  const items: { z: number; el: React.ReactNode; g?: number; o?: number }[] = [];
   // drifting low-poly clouds
   const cl: Poly[] = [];
-  if (clouds && time !== 'night') for (let i = 0; i < 7; i++) {
+  if (clouds && time !== 'night' && time !== 'interior') for (let i = 0; i < 7; i++) {
     const x = ((hash(i, 31, seed) * 900 + f * 0.25) % 900) - 450, z = 300 + hash(i, 32) * 500, y = 110 + hash(i, 33) * 60, r = 26 + hash(i, 34) * 22;
     loft(cl, [[[x, y - r * 0.25, z]], ring(x, y, z, r, 7, i, 0.3, i), ring(x, y + r * 0.3, z, r * 0.6, 7, i + 1, 0.3, i + 2), [[x, y + r * 0.5, z]]], ['#FFFFFF', '#F4F6FA', '#FFFFFF'], [x, y, z]);
   }
-  const all = world.polys.concat(extraPolys, cl);
+  const all = world.polys.concat(extraPolys, cl, dyn);
   for (let i = 0; i < all.length; i++) {
     const q = all[i];
     const cp = q.p.map((v) => toCam(cam, b, v));
@@ -274,20 +277,24 @@ export const World3D: React.FC<WorldProps> = ({ f, cam, preset = 'himalaya', tim
     if (maxx < -20 || minx > W + 20 || maxy < -20 || miny > H + 20) continue;
     const zAvg = cc.reduce((s, v) => s + v[2], 0) / cc.length;
     const dist = Math.hypot(q.p[0][0] - cam.x, q.p[0][1] - cam.y, q.p[0][2] - cam.z);
-    const lit = P.amb + P.dif * Math.max(0, dot(q.n ?? [0, 1, 0], P.light));
+    const lit = q.flat ? 1 : P.amb + P.dif * Math.max(0, dot(q.n ?? [0, 1, 0], P.light));
     const jit = 0.95 + hash(i, 77) * 0.1;
     let col = hex(q.c).map((v) => v * lit * jit) as V3;
     col = [col[0] * tint[0] / 255, col[1] * tint[1] / 255, col[2] * tint[2] / 255];
-    const fog = Math.min(0.85, Math.max(0, (dist - 120) / 900)) ;
+    const fog = Math.min(fogP[2], Math.max(0, (dist - fogP[0]) / fogP[1]));
     col = mix(col, fogC, fog);
     const fill = rgb(col);
-    items.push({ z: zAvg - (q.obj ? 2.5 : 0), el: <path key={i} d={'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + 'Z'} fill={fill} stroke={fill} strokeWidth={0.7} strokeLinejoin="round" /> });
+    items.push({ g: q.g, o: q.o, z: zAvg - (q.bias ?? (q.obj ? 2.5 : 0)), el: <path key={i} d={'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + 'Z'} fill={fill} stroke={fill} strokeWidth={0.7} strokeLinejoin="round" /> });
   }
   actors.forEach((a, i) => {
     const p = project(cam, a.at);
     if (p) items.push({ z: p.z - (a.bias ?? 6), el: <g key={`a${i}`}>{a.render(p.x, p.y, p.k)}</g> });
   });
-  items.sort((u, v) => v.z - u.z);
+  // grouped polys (a wall + its bricks) share one depth and keep their build order inside the group
+  const gz: Record<number, [number, number]> = {};
+  for (const it of items) if (it.g !== undefined) { const a = gz[it.g] ?? (gz[it.g] = [0, 0]); a[0] += it.z; a[1]++; }
+  for (const it of items) if (it.g !== undefined) it.z = gz[it.g][0] / gz[it.g][1];
+  items.sort((u, v) => (v.z - u.z) || ((u.o ?? 0) - (v.o ?? 0)));
   // sky
   const sid = `wsky${preset}${time}`;
   const horizonY = H / 2 + Math.tan(((cam.pitch ?? -8) * Math.PI) / 180) * b.focal;
@@ -304,7 +311,8 @@ export const World3D: React.FC<WorldProps> = ({ f, cam, preset = 'himalaya', tim
       <rect width={W} height={H} fill={`url(#${sid})`} />
       {P.stars && Array.from({ length: 70 }, (_, i) => <circle key={i} cx={hash(i, 1) * W} cy={hash(i, 2) * Math.max(80, horizonY)} r={0.6 + hash(i, 3) * 1.2} fill="#fff" opacity={0.3 + 0.6 * Math.abs(Math.sin(f / 25 + i))} />)}
       {orb}
-      <rect y={Math.max(0, horizonY)} width={W} height={H} fill={rgb(mix(hex(cfgGround(preset)), fogC, 0.35))} />
+      {overSky}
+      {!noGroundFill && <rect y={Math.max(0, horizonY)} width={W} height={H} fill={rgb(mix(hex(cfgGround(preset)), fogC, 0.35))} />}
       {items.map((it) => it.el)}
     </g>
   );

@@ -37,6 +37,7 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 
 15. **Sound only where it matters (user preference).** No background music bed and no whoosh on every cut (`BG_PAD` / `CUT_WHOOSH` in `Video.tsx` stay `false`). Put an SFX only on the few big story moments the voice or picture calls for: a deity appears, a key reveal/twist, a curse or anger, a strike, lightning, a roar. Roughly one sound every 8-10 s at most; never a ting on every caption or scene. When in doubt, leave it silent.
 16. **Pleading / pranam = hands joined.** When the SRT says someone begs, pleads, prays or bows (गुहार, विनती, प्रार्थना, प्रणाम, हाथ जोड़े), show both hands joined in front of the chest: `RoyalKing namaste` (both arms visible, palms together). Never hide an arm behind the body in such a pose.
+18. **Reference 3D toon style (user's favourite, Dec 2026).** When the user asks for the "reference" / Kedarnath-style 3D look, build the scene in REAL 3D with `src/toon/` (three.js, cel-shaded, textured, shadows) instead of SVG: see "Real 3D toon". Use karaoke captions (`CAPTION_STYLE = 'karaoke'`) and tag titles (`TITLE_STYLE = 'tag'`) in data.ts for that look. Always show an asset sheet first and wait for approval.
 17. **3D world when the place is a real landscape (user's chosen look).** For mountains, Himalaya, Kedarnath/pilgrimage places, valleys, meadows, rivers, snow peaks, forests and open battlefields, use a low-poly 3D world (`World3D`, see "3D worlds") with a moving camera (fly-through, drone follow, orbit, crane), and put the 2D puppets inside it with `actors`. Keep the flat 2D backgrounds for palaces, courts, temples' interiors, Lanka, Swarg, Patal, cosmos and close emotional shots. Never leave a 3D camera still: every 3D scene has a camera move.
 
 ## Procedure
@@ -80,6 +81,15 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 - **Titles (`TITLES`):** one per scene `{s, e, label, title}`: `label` = who/where (2-3 words, small), `title` = what happens (2-4 words, big gold). Use only words that fit the SRT's meaning.
 - **SFX (rule 15):** only at the big moments: `bell` for a deity's entry, `shimmer` for a boon/divine light, `boom` for a reveal/curse/strike, `thunder` with lightning, `roar` for rage. No music bed and no whoosh on cuts (both are off in `Video.tsx`).
 - **Ending:** hold the last scene ~1.5 s after the voice. If the SRT ends with a question or next-part teaser, show it as the last title.
+
+## Real 3D toon (`src/toon/`, reference style, three.js)
+Real 3D with cel/toon shading, painted brick/stone textures, soft shadows, outlines on round objects, flickering flame sprites and smooth eased camera moves, as in the user's reference reel ("Kedarnath ka rahasya").
+- **Render with `--gl=swiftshader`** (headless WebGL works here): `npx remotion still|render ... --gl=swiftshader`. About 0.6 s per frame at 1080x1920 on 2 cores.
+- **`src/toon/kit3d.tsx`:** `<Scene3D sky under overlay fog fadeIn dur>` (CSS sky gradient + 3D canvas + 2D svg overlay in the 540x960 space for birds, petals, snow), `<CamRig shot={shotPath(f, [[frame, {pos, look, fov}], ...])} />` (eased keyframed camera: fly-in, dolly, crane), `toon(color, {map, vc, flat})` cached toon materials, `<Ink geo mat w>` mesh with cartoon outline, `brickTex` / `tileTex` painted textures, `worldBox` (texture repeats in world units), `<Flame at f s>`.
+- **`src/toon/kedar.tsx` (Kedarnath set):** `KedarExterior` (grey-stone temple with gabled front, gold door frame, bells, trishul emblem, stepped shikhara with kalash + waving flag + prayer flags, seated black-stone Nandi with red cloth and marigold garland, pilgrims, gold deepstambh lamps, courtyard, green valley, giant snow peaks) and `KedarInterior` (warm brick garbhagriha, triangular rough shivling on a brass base with marigold garlands and sandal marks, lamps, swinging bells, diya). Units: person ~10 tall; facade at z=0 facing -z, camera at negative z.
+- **Pieces to reuse for new places:** `Temple`, `Nandi`, `Pilgrim`, `LampStand`, `Bell`, `Flag`, `Bunting`, `Diya`, `Shivling`, `Valley`, `Peaks`. Build new sets the same way (toon materials, textures, Lathe for round metal objects, outlines on characters).
+- 2D overlays from `src/kedar3d.tsx`: `Birds`, `Petals`, `SkyRays`.
+- Demo: `src/scenes.kedar-clip.tsx` (11.6 s: fly-in over Nandi through the temple door with a warm flash cut, sanctum push-in, close side shot of the shivling) and `src/scenes.toon-sheet.tsx` (asset sheet). Characters for stories (Pandavas, Bhima, Shiv) still need to be built in 3D before a full reel.
 
 ## 3D worlds (`src/world3d.tsx`, low-poly, camera fly-through)
 A tiny software 3D renderer that draws flat-shaded low-poly worlds as SVG (no WebGL, renders anywhere, ~0.2 s/frame). Use it as the scene background; puppets go on top or inside it.
@@ -192,11 +202,17 @@ Do not edit these here; step 1 writes them to disk.
   "version": "1.0.0",
   "private": true,
   "dependencies": {
+    "@fontsource/hind": "^5.3.0",
+    "@fontsource/rozha-one": "^5.3.0",
+    "@react-three/fiber": "^9.8.2",
     "@remotion/cli": "^4.0.539",
+    "@remotion/three": "^4.0.547",
     "@types/react": "^19.3.0",
+    "@types/three": "^0.187.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remotion": "^4.0.539",
+    "three": "^0.187.0",
     "typescript": "^7.0.2"
   }
 }
@@ -417,6 +433,10 @@ import React, { useEffect, useState } from 'react';
 import { AbsoluteFill, Sequence, delayRender, continueRender, interpolate, spring, staticFile, useCurrentFrame } from 'remotion';
 import { FPS, SPRING, T, clamp } from './theme';
 import { CAPS, TITLES, Cap } from './data';
+import * as DATA from './data';
+/** 'pill' (default) or 'karaoke' (big white words mid-screen, the spoken word turns gold: reference reel style). Set CAPTION_STYLE / TITLE_STYLE in data.ts. */
+const CAP_STYLE: string = (DATA as any).CAPTION_STYLE ?? 'pill';
+const TITLE_STYLE: string = (DATA as any).TITLE_STYLE ?? 'gold';
 import { PAGE_NAME } from './brand';
 
 export const GOLD = '#F5C451';
@@ -484,6 +504,43 @@ const Title: React.FC<{ label?: string; title: string }> = ({ label, title }) =>
   );
 };
 
+
+/** karaoke caption: all words shown, the word being spoken turns gold (timing split by word length) */
+const KaraokeCaption: React.FC<{ cap: Cap; len: number }> = ({ cap, len }) => {
+  const f = useCurrentFrame();
+  const words = cap.t.replace(/[{}]/g, '').replace(/\n/g, ' ').split(/\s+/).filter(Boolean);
+  const total = words.reduce((a, w) => a + w.length + 2, 0), span = (cap.e - cap.s) * FPS;
+  let acc = 0; const starts = words.map((w) => { const st = (acc / total) * span; acc += w.length + 2; return st; });
+  const active = starts.reduce((k, st, i) => (f >= st - 1 ? i : k), 0);
+  const pop = spring({ frame: f, fps: FPS, config: { damping: 12, stiffness: 220, mass: 0.6 } });
+  const out = interpolate(f, [len - 3, len], [1, 0], clamp);
+  return (
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 548, display: 'flex', justifyContent: 'center', opacity: Math.min(1, pop) * out, transform: `scale(${0.9 + 0.1 * Math.min(1, pop)})` }}>
+      <div style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: 33, lineHeight: 1.3, textAlign: 'center', whiteSpace: 'nowrap', textShadow: '0 0 3px #000, 0 2px 4px #000, 0 0 8px rgba(0,0,0,0.6)', WebkitTextStroke: '0.6px #1a1008' }}>
+        {words.map((w, i) => <span key={i} style={{ color: i === active ? '#FFC83A' : '#FFFFFF', display: 'inline-block', margin: '0 4px', transform: i === active ? 'scale(1.06)' : undefined }}>{w}</span>)}
+      </div>
+    </div>
+  );
+};
+/** tag title: each word in its own paper tag (beige / white boxes with dark border), last word on a second row, pops in */
+const TagTitle: React.FC<{ title: string; len: number }> = ({ title, len }) => {
+  const f = useCurrentFrame();
+  const words = title.split(/\s+/), rows = words.length > 1 ? [words.slice(0, -1), words.slice(-1)] : [words];
+  const out = interpolate(f, [len - 4, len], [1, 0], clamp);
+  let n = 0;
+  return (
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 30, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, opacity: out }}>
+      {rows.map((r, ri) => (
+        <div key={ri} style={{ display: 'flex', gap: 6 }}>
+          {r.map((w) => { const i = n++; const k = Math.min(1.2, spring({ frame: f - i * 3, fps: FPS, config: { damping: 9, stiffness: 200, mass: 0.6 } }));
+            const small = w.length <= 2;
+            return <div key={i} style={{ fontFamily: 'Rozha', fontSize: small ? 34 : 42, padding: '0 12px', lineHeight: 1.35, color: '#3A2410', background: small ? '#FFFFFF' : 'linear-gradient(#FBEBC6,#EFD49A)', border: '2.5px solid #4A2C12', borderRadius: 4, boxShadow: '0 3px 0 #2A1808, 0 6px 10px rgba(0,0,0,0.35)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
+        </div>
+      ))}
+    </div>
+  );
+};
+
 export const Overlay: React.FC = () => {
   const f = useCurrentFrame();
   return (
@@ -496,14 +553,14 @@ export const Overlay: React.FC = () => {
           )}
           {TITLES.map((x, i) => (
             <Sequence key={`t${i}`} from={T(x.s)} durationInFrames={T(x.e) - T(x.s)}>
-              <Title label={x.label} title={x.title} />
+              {TITLE_STYLE === 'tag' ? <TagTitle title={x.title} len={T(x.e) - T(x.s)} /> : <Title label={x.label} title={x.title} />}
             </Sequence>
           ))}
           {CAPS.map((c, i) => {
             const len = T(c.e + 0.15) - T(c.s);
             return (
               <Sequence key={i} from={T(c.s)} durationInFrames={len}>
-                <Caption cap={c} len={len} />
+                {CAP_STYLE === 'karaoke' ? <KaraokeCaption cap={c} len={len} /> : <Caption cap={c} len={len} />}
               </Sequence>
             );
           })}
@@ -3452,12 +3509,12 @@ import React, { useMemo } from 'react';
 
 export type V3 = [number, number, number];
 export type Cam = { x: number; y: number; z: number; yaw?: number; pitch?: number; fov?: number };
-export type WTime = 'day' | 'sunset' | 'night' | 'dawn';
-export type Preset = 'himalaya' | 'kedarnath' | 'meadow' | 'snowpeak' | 'forest' | 'battlefield' | 'riverside' | 'desert';
-type Poly = { p: V3[]; c: string; obj?: boolean; n?: V3; glow?: boolean };
+export type WTime = 'day' | 'sunset' | 'night' | 'dawn' | 'dusk' | 'interior';
+export type Preset = 'void' | 'himalaya' | 'kedarnath' | 'meadow' | 'snowpeak' | 'forest' | 'battlefield' | 'riverside' | 'desert';
+export type Poly = { p: V3[]; c: string; obj?: boolean; n?: V3; glow?: boolean; bias?: number; flat?: boolean; g?: number; o?: number };
 
 const W = 540, H = 960;
-const hash = (a: number, b = 0, c = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
+export const hash = (a: number, b = 0, c = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
 const smooth = (t: number) => t * t * (3 - 2 * t);
 /** 2D value noise 0..1 */
 const noise = (x: number, z: number) => {
@@ -3467,13 +3524,13 @@ const noise = (x: number, z: number) => {
 };
 const fbm = (x: number, z: number) => noise(x, z) * 0.55 + noise(x * 2.1, z * 2.1) * 0.3 + noise(x * 4.3, z * 4.3) * 0.15;
 
-const hex = (h: string): V3 => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-const mix = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const rgb = (c: V3) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
-const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const norm = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const hex = (h: string): V3 => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+export const mix = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+export const rgb = (c: V3) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+export const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const cross = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const norm = (a: V3): V3 => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+export const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 /* ---------- palettes per time of day ---------- */
 type Pal = { sky: [string, string, string]; fog: string; light: V3; amb: number; dif: number; tint: string; orb?: { c: string; dir: V3; r: number } ; stars?: boolean };
@@ -3481,6 +3538,8 @@ const PAL: Record<WTime, Pal> = {
   day: { sky: ['#3F7FD6', '#8DBCEB', '#DCEBF6'], fog: '#C9DDF0', light: norm([-0.5, 0.85, -0.35]), amb: 0.58, dif: 0.55, tint: '#FFFFFF', orb: { c: '#FFF8DC', dir: norm([-0.6, 0.55, 1]), r: 22 } },
   dawn: { sky: ['#5A6AB0', '#E8A0A0', '#FFE0B0'], fog: '#F2CDB8', light: norm([0.7, 0.45, 0.4]), amb: 0.55, dif: 0.55, tint: '#FFE6D0', orb: { c: '#FFE8B0', dir: norm([0.5, 0.12, 1]), r: 30 } },
   sunset: { sky: ['#3A2A6A', '#D8705A', '#FFC27A'], fog: '#E8A882', light: norm([0.75, 0.35, 0.5]), amb: 0.5, dif: 0.6, tint: '#FFD0A8', orb: { c: '#FFD890', dir: norm([0.35, 0.08, 1]), r: 34 } },
+  dusk: { sky: ['#2A2C6E', '#6A5AA8', '#E6A8B8'], fog: '#B8A0C8', light: norm([0.55, 0.6, -0.55]), amb: 0.56, dif: 0.52, tint: '#F4E6F0', orb: undefined },
+  interior: { sky: ['#1A0E08', '#2A160C', '#3A2010'], fog: '#2A1408', light: norm([0.2, 0.7, -0.7]), amb: 0.5, dif: 0.6, tint: '#FFD8A8', orb: undefined },
   night: { sky: ['#070B22', '#16224E', '#2E3A6A'], fog: '#2A3460', light: norm([-0.4, 0.8, 0.4]), amb: 0.42, dif: 0.45, tint: '#A8BCEC', orb: { c: '#F4ECD8', dir: norm([0.45, 0.45, 1]), r: 18 }, stars: true },
 };
 
@@ -3541,10 +3600,10 @@ export const camLookAt = (from: V3, to: V3, fov = 60): Cam => {
 };
 
 /* ---------- geometry builders ---------- */
-const ring = (cx: number, y: number, cz: number, r: number, n: number, rot = 0, jit = 0, seed = 0): V3[] =>
+export const ring = (cx: number, y: number, cz: number, r: number, n: number, rot = 0, jit = 0, seed = 0): V3[] =>
   Array.from({ length: n }, (_, i) => { const a = rot + (i / n) * Math.PI * 2, rr = r * (1 + (hash(seed, i) - 0.5) * jit); return [cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr]; });
 /** solid between rings (each ring same n); last ring may be a single apex point */
-const loft = (out: Poly[], rings: V3[][], cols: string[], center: V3) => {
+export const loft = (out: Poly[], rings: V3[][], cols: string[], center: V3) => {
   for (let k = 0; k < rings.length - 1; k++) {
     const A = rings[k], B = rings[k + 1], n = A.length;
     for (let i = 0; i < n; i++) {
@@ -3555,13 +3614,13 @@ const loft = (out: Poly[], rings: V3[][], cols: string[], center: V3) => {
   }
 };
 /** orient the face normal outward from `center` (lighting is then independent of winding) */
-const fix = (q: Poly, center: V3): Poly => {
+export const fix = (q: Poly, center: V3): Poly => {
   let n = norm(cross(sub(q.p[1], q.p[0]), sub(q.p[2], q.p[0])));
   const m = q.p.reduce((s, v) => [s[0] + v[0] / q.p.length, s[1] + v[1] / q.p.length, s[2] + v[2] / q.p.length] as V3, [0, 0, 0] as V3);
   if (dot(n, sub(m, center)) < 0) n = [-n[0], -n[1], -n[2]];
   q.n = n; return q;
 };
-const box = (out: Poly[], x: number, y: number, z: number, w: number, h: number, d: number, c: string, top = c) => {
+export const box = (out: Poly[], x: number, y: number, z: number, w: number, h: number, d: number, c: string, top = c) => {
   const x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2, y1 = y + h, ctr: V3 = [x, y + h / 2, z];
   const f = (p: V3[], col: string) => out.push(fix({ p, c: col, obj: true }, ctr));
   f([[x0, y, z0], [x1, y, z0], [x1, y1, z0], [x0, y1, z0]], c);
@@ -3625,6 +3684,7 @@ type World = { polys: Poly[]; h: (x: number, z: number) => number };
 const GRID = { x0: -380, x1: 380, z0: -380, z1: 760, step: 22 };
 const buildWorld = (preset: Preset, seed: number): World => {
   const polys: Poly[] = [];
+  if (preset === 'void') return { polys, h: () => 0 };
   const S = seed * 13.7;
   const river = (x: number, z: number) => Math.abs(x - (Math.sin(z / 90 + S) * 40 + 70));
   const cfg = {
@@ -3682,7 +3742,7 @@ const buildWorld = (preset: Preset, seed: number): World => {
     if (!free(x, z)) continue;
     rock(polys, x, h(x, z), z, 2 + hash(i, 23) * 5, i, preset === 'desert' ? '#B8905A' : preset === 'snowpeak' ? '#8A93A6' : '#7C7F88');
   }
-  if (preset === 'kedarnath') {
+  if (preset === 'kedarnath' && seed !== 99) {
     temple(polys, 0, 8, 270, 1.4);
     for (let i = 0; i < 6; i++) hut(polys, (i % 2 ? 1 : -1) * (48 + i * 10), 8, 230 + i * 14, 0.9, '#B8B0A0', '#6A5A4A');
   }
@@ -3692,22 +3752,22 @@ const buildWorld = (preset: Preset, seed: number): World => {
 
 /* ---------- the renderer ---------- */
 export type Actor = { at: V3; render: (sx: number, sy: number, k: number) => React.ReactNode; bias?: number };
-export type WorldProps = { f: number; cam: Cam; preset?: Preset; time?: WTime; seed?: number; actors?: Actor[]; clouds?: boolean; extra?: (out: Poly[], h: (x: number, z: number) => number) => void };
+export type WorldProps = { f: number; cam: Cam; preset?: Preset; time?: WTime; seed?: number; actors?: Actor[]; clouds?: boolean; extra?: (out: Poly[], h: (x: number, z: number) => number) => void; dyn?: Poly[]; fog?: [number, number, number]; overSky?: React.ReactNode; noGroundFill?: boolean };
 
-export const World3D: React.FC<WorldProps> = ({ f, cam, preset = 'himalaya', time = 'day', seed = 1, actors = [], clouds = true, extra }) => {
+export const World3D: React.FC<WorldProps> = ({ f, cam, preset = 'himalaya', time = 'day', seed = 1, actors = [], clouds = true, extra, dyn = [], fog: fogP = [120, 900, 0.85], overSky, noGroundFill }) => {
   const world = useMemo(() => buildWorld(preset, seed), [preset, seed]);
   const extraPolys = useMemo(() => { const o: Poly[] = []; extra?.(o, world.h); return o; }, [extra, world]);
   const P = PAL[time];
   const b = camBasis(cam);
   const fogC = hex(P.fog), tint = hex(P.tint);
-  const items: { z: number; el: React.ReactNode }[] = [];
+  const items: { z: number; el: React.ReactNode; g?: number; o?: number }[] = [];
   // drifting low-poly clouds
   const cl: Poly[] = [];
-  if (clouds && time !== 'night') for (let i = 0; i < 7; i++) {
+  if (clouds && time !== 'night' && time !== 'interior') for (let i = 0; i < 7; i++) {
     const x = ((hash(i, 31, seed) * 900 + f * 0.25) % 900) - 450, z = 300 + hash(i, 32) * 500, y = 110 + hash(i, 33) * 60, r = 26 + hash(i, 34) * 22;
     loft(cl, [[[x, y - r * 0.25, z]], ring(x, y, z, r, 7, i, 0.3, i), ring(x, y + r * 0.3, z, r * 0.6, 7, i + 1, 0.3, i + 2), [[x, y + r * 0.5, z]]], ['#FFFFFF', '#F4F6FA', '#FFFFFF'], [x, y, z]);
   }
-  const all = world.polys.concat(extraPolys, cl);
+  const all = world.polys.concat(extraPolys, cl, dyn);
   for (let i = 0; i < all.length; i++) {
     const q = all[i];
     const cp = q.p.map((v) => toCam(cam, b, v));
@@ -3720,20 +3780,24 @@ export const World3D: React.FC<WorldProps> = ({ f, cam, preset = 'himalaya', tim
     if (maxx < -20 || minx > W + 20 || maxy < -20 || miny > H + 20) continue;
     const zAvg = cc.reduce((s, v) => s + v[2], 0) / cc.length;
     const dist = Math.hypot(q.p[0][0] - cam.x, q.p[0][1] - cam.y, q.p[0][2] - cam.z);
-    const lit = P.amb + P.dif * Math.max(0, dot(q.n ?? [0, 1, 0], P.light));
+    const lit = q.flat ? 1 : P.amb + P.dif * Math.max(0, dot(q.n ?? [0, 1, 0], P.light));
     const jit = 0.95 + hash(i, 77) * 0.1;
     let col = hex(q.c).map((v) => v * lit * jit) as V3;
     col = [col[0] * tint[0] / 255, col[1] * tint[1] / 255, col[2] * tint[2] / 255];
-    const fog = Math.min(0.85, Math.max(0, (dist - 120) / 900)) ;
+    const fog = Math.min(fogP[2], Math.max(0, (dist - fogP[0]) / fogP[1]));
     col = mix(col, fogC, fog);
     const fill = rgb(col);
-    items.push({ z: zAvg - (q.obj ? 2.5 : 0), el: <path key={i} d={'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + 'Z'} fill={fill} stroke={fill} strokeWidth={0.7} strokeLinejoin="round" /> });
+    items.push({ g: q.g, o: q.o, z: zAvg - (q.bias ?? (q.obj ? 2.5 : 0)), el: <path key={i} d={'M' + pts.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L') + 'Z'} fill={fill} stroke={fill} strokeWidth={0.7} strokeLinejoin="round" /> });
   }
   actors.forEach((a, i) => {
     const p = project(cam, a.at);
     if (p) items.push({ z: p.z - (a.bias ?? 6), el: <g key={`a${i}`}>{a.render(p.x, p.y, p.k)}</g> });
   });
-  items.sort((u, v) => v.z - u.z);
+  // grouped polys (a wall + its bricks) share one depth and keep their build order inside the group
+  const gz: Record<number, [number, number]> = {};
+  for (const it of items) if (it.g !== undefined) { const a = gz[it.g] ?? (gz[it.g] = [0, 0]); a[0] += it.z; a[1]++; }
+  for (const it of items) if (it.g !== undefined) it.z = gz[it.g][0] / gz[it.g][1];
+  items.sort((u, v) => (v.z - u.z) || ((u.o ?? 0) - (v.o ?? 0)));
   // sky
   const sid = `wsky${preset}${time}`;
   const horizonY = H / 2 + Math.tan(((cam.pitch ?? -8) * Math.PI) / 180) * b.focal;
@@ -3750,7 +3814,8 @@ export const World3D: React.FC<WorldProps> = ({ f, cam, preset = 'himalaya', tim
       <rect width={W} height={H} fill={`url(#${sid})`} />
       {P.stars && Array.from({ length: 70 }, (_, i) => <circle key={i} cx={hash(i, 1) * W} cy={hash(i, 2) * Math.max(80, horizonY)} r={0.6 + hash(i, 3) * 1.2} fill="#fff" opacity={0.3 + 0.6 * Math.abs(Math.sin(f / 25 + i))} />)}
       {orb}
-      <rect y={Math.max(0, horizonY)} width={W} height={H} fill={rgb(mix(hex(cfgGround(preset)), fogC, 0.35))} />
+      {overSky}
+      {!noGroundFill && <rect y={Math.max(0, horizonY)} width={W} height={H} fill={rgb(mix(hex(cfgGround(preset)), fogC, 0.35))} />}
       {items.map((it) => it.el)}
     </g>
   );
@@ -3830,4 +3895,961 @@ const S4: React.FC<SP> = ({ t0, dur }) => {
 export const SCENES: { s: number; e: number; C: React.FC<SP> }[] = [
   { s: 0, e: 4, C: S1 }, { s: 4, e: 8, C: S2 }, { s: 8, e: 12, C: S3 }, { s: 12, e: 16, C: S4 },
 ];
+```
+
+<!-- FILE: src/toon/kit3d.tsx -->
+```tsx
+// REAL 3D (three.js via @remotion/three), toon / cel-shaded look like the reference reels.
+// Render with --gl=swiftshader (works headless). Scenes: <Scene3D> = sky gradient + ThreeCanvas + 2D overlay (svg 540x960).
+import React, { useLayoutEffect, useMemo } from 'react';
+import * as THREE from 'three';
+import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import { ThreeCanvas } from '@remotion/three';
+import { useThree } from '@react-three/fiber';
+
+export type V3 = [number, number, number];
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const ease = (t: number) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+export const hash = (a: number, b = 0, c = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
+const sm = (t: number) => t * t * (3 - 2 * t);
+export const noise2 = (x: number, z: number) => {
+  const xi = Math.floor(x), zi = Math.floor(z), xf = sm(x - xi), zf = sm(z - zi);
+  const a = hash(xi, zi), b = hash(xi + 1, zi), c = hash(xi, zi + 1), d = hash(xi + 1, zi + 1);
+  return a + (b - a) * xf + (c - a) * zf + (a - b - c + d) * xf * zf;
+};
+export const fbm = (x: number, z: number) => noise2(x, z) * 0.55 + noise2(x * 2.07, z * 2.07) * 0.28 + noise2(x * 4.3, z * 4.3) * 0.17;
+
+/* ---------- camera ---------- */
+export type Shot = { pos: V3; look: V3; fov?: number };
+/** eased camera between keyframes [[frame, shot], ...] */
+export const shotPath = (f: number, keys: [number, Shot][]): Shot => {
+  if (f <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [f0, a] = keys[i - 1], [f1, b] = keys[i];
+    if (f <= f1) {
+      const t = ease((f - f0) / (f1 - f0));
+      return { pos: a.pos.map((v, k) => lerp(v, b.pos[k], t)) as V3, look: a.look.map((v, k) => lerp(v, b.look[k], t)) as V3, fov: lerp(a.fov ?? 50, b.fov ?? 50, t) };
+    }
+  }
+  return keys[keys.length - 1][1];
+};
+export const CamRig: React.FC<{ shot: Shot }> = ({ shot }) => {
+  const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  useLayoutEffect(() => {
+    cam.position.set(...shot.pos); cam.fov = shot.fov ?? 50; cam.near = 0.3; cam.far = 6000;
+    cam.updateProjectionMatrix(); cam.lookAt(...shot.look);
+  });
+  return null;
+};
+
+/* ---------- toon materials ---------- */
+let gradCache: THREE.DataTexture | null = null;
+export const toonGrad = () => {
+  if (gradCache) return gradCache;
+  const t = new THREE.DataTexture(new Uint8Array([70, 70, 70, 255, 140, 140, 140, 255, 205, 205, 205, 255, 255, 255, 255, 255]), 4, 1, THREE.RGBAFormat);
+  t.minFilter = THREE.NearestFilter; t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
+  return (gradCache = t);
+};
+const matCache: Record<string, THREE.Material> = {};
+/** cached toon material by colour (+ optional map / emissive) */
+export const toon = (color: string, o: { map?: THREE.Texture; emissive?: string; ei?: number; vc?: boolean; flat?: boolean; side?: THREE.Side; key?: string } = {}) => {
+  const k = o.key ?? `${color}|${o.map?.uuid ?? ''}|${o.emissive ?? ''}|${o.ei ?? ''}|${o.vc ? 1 : 0}|${o.flat ? 1 : 0}|${o.side ?? 0}`;
+  if (!matCache[k]) matCache[k] = new THREE.MeshToonMaterial({ color, map: o.map ?? null, gradientMap: toonGrad(), emissive: o.emissive ?? '#000000', emissiveIntensity: o.ei ?? 1, vertexColors: !!o.vc, side: o.side ?? THREE.FrontSide });
+  if (o.flat) (matCache[k] as any).flatShading = true;
+  return matCache[k];
+};
+export const outlineMat = new THREE.MeshBasicMaterial({ color: '#1A1214', side: THREE.BackSide });
+/** mesh + inverted-hull outline (cartoon edge) */
+export const Ink: React.FC<{ geo: THREE.BufferGeometry; mat: THREE.Material; w?: number; position?: V3; rotation?: V3; scale?: V3 | number; cast?: boolean }> = ({ geo, mat, w = 0.06, position, rotation, scale, cast = true }) => (
+  <group position={position} rotation={rotation} scale={scale as any}>
+    <mesh geometry={geo} material={mat} castShadow={cast} receiveShadow />
+    {w > 0 && <mesh geometry={geo} material={outlineMat} scale={1 + w} />}
+  </group>
+);
+
+/* ---------- canvas textures ---------- */
+const texCache: Record<string, THREE.CanvasTexture> = {};
+const canvasTex = (key: string, size: number, draw: (g: CanvasRenderingContext2D, s: number) => void) => {
+  if (texCache[key]) return texCache[key];
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  draw(c.getContext('2d')!, size);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return (texCache[key] = t);
+};
+/** painted stone / brick blocks with dark mortar + top highlight (tile = 1 texture repeat) */
+export const brickTex = (key: string, o: { rows?: number; cols?: number; base: string[]; mortar: string; hi?: string; lo?: string }) => canvasTex('brick' + key, 512, (g, s) => {
+  const { rows = 6, cols = 3, base, mortar, hi = 'rgba(255,255,255,0.18)', lo = 'rgba(0,0,0,0.22)' } = o;
+  g.fillStyle = mortar; g.fillRect(0, 0, s, s);
+  const bh = s / rows, bw = s / cols, gap = s * 0.012;
+  for (let r = 0; r < rows; r++) for (let c = -1; c <= cols; c++) {
+    const x = c * bw + (r % 2 ? bw / 2 : 0) + gap, y = r * bh + gap, w = bw - gap * 2, h = bh - gap * 2;
+    g.fillStyle = base[Math.floor(hash(r, c, 3) * base.length)]; g.fillRect(x, y, w, h);
+    g.fillStyle = hi; g.fillRect(x, y, w, h * 0.14);
+    g.fillStyle = lo; g.fillRect(x, y + h * 0.82, w, h * 0.18);
+    g.strokeStyle = 'rgba(0,0,0,0.12)'; g.lineWidth = 2;
+    if (hash(r, c, 9) > 0.6) { g.beginPath(); const cx = x + w * hash(r, c, 4); g.moveTo(cx, y + 3); g.lineTo(cx + w * 0.1, y + h * 0.6); g.stroke(); }
+  }
+});
+export const tileTex = (key: string, base: string[], line: string, n = 4) => canvasTex('tile' + key, 512, (g, s) => {
+  g.fillStyle = line; g.fillRect(0, 0, s, s); const t = s / n;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = base[Math.floor(hash(i, j, 5) * base.length)]; g.fillRect(i * t + 3, j * t + 3, t - 6, t - 6); g.fillStyle = 'rgba(255,255,255,0.06)'; g.fillRect(i * t + 3, j * t + 3, t - 6, 8); }
+});
+export const flameTex = () => canvasTex('flame', 128, (g, s) => {
+  const r = g.createRadialGradient(s / 2, s * 0.62, 2, s / 2, s * 0.62, s * 0.5);
+  r.addColorStop(0, 'rgba(255,250,210,1)'); r.addColorStop(0.25, 'rgba(255,200,80,0.95)'); r.addColorStop(0.55, 'rgba(255,120,30,0.5)'); r.addColorStop(1, 'rgba(255,90,20,0)');
+  g.fillStyle = r; g.beginPath(); g.moveTo(s / 2, s * 0.05); g.quadraticCurveTo(s * 0.86, s * 0.6, s / 2, s * 0.95); g.quadraticCurveTo(s * 0.14, s * 0.6, s / 2, s * 0.05); g.fill();
+});
+export const glowTex = () => canvasTex('glow', 128, (g, s) => {
+  const r = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  r.addColorStop(0, 'rgba(255,200,110,0.9)'); r.addColorStop(0.4, 'rgba(255,170,70,0.35)'); r.addColorStop(1, 'rgba(255,150,60,0)');
+  g.fillStyle = r; g.fillRect(0, 0, s, s);
+});
+/** box with UVs in world units (texture repeats every `tile` units on every face) */
+export const worldBox = (w: number, h: number, d: number, tile: number) => {
+  const geo = new THREE.BoxGeometry(w, h, d); const uv = geo.attributes.uv as THREE.BufferAttribute;
+  const dims: [number, number][] = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) { const i = f * 4 + k; uv.setXY(i, uv.getX(i) * dims[f][0] / tile, uv.getY(i) * dims[f][1] / tile); }
+  uv.needsUpdate = true; return geo;
+};
+export const scaleUV = (geo: THREE.BufferGeometry, k: number) => { const uv = geo.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, uv.getY(i) * k); uv.needsUpdate = true; return geo; };
+
+/* ---------- flames ---------- */
+/** flickering flame sprite + soft glow at a point */
+export const Flame: React.FC<{ at: V3; f: number; s?: number; seed?: number; glow?: number }> = ({ at, f, s = 1, seed = 0, glow = 1 }) => {
+  const fl = 1 + Math.sin(f / 2.1 + seed * 1.7) * 0.1 + Math.sin(f / 1.3 + seed) * 0.05;
+  return (
+    <group position={at}>
+      <sprite scale={[0.9 * s, 1.7 * s * fl, 1]} position={[Math.sin(f / 3 + seed) * 0.05 * s, 0.7 * s, 0]}>
+        <spriteMaterial map={flameTex()} transparent depthWrite={false} blending={THREE.AdditiveBlending} />
+      </sprite>
+      {glow > 0 && <sprite scale={[5 * s * glow, 5 * s * glow, 1]} position={[0, 0.7 * s, 0]}><spriteMaterial map={glowTex()} transparent depthWrite={false} opacity={0.55} blending={THREE.AdditiveBlending} /></sprite>}
+    </group>
+  );
+};
+
+/* ---------- scene wrapper ---------- */
+/** sky gradient (css) + 3D canvas + optional 2D overlay in the 540x960 design space; fades in over 5 frames */
+export const Scene3D: React.FC<{ sky?: string; children: React.ReactNode; overlay?: React.ReactNode; under?: React.ReactNode; fog?: [string, number, number]; fadeIn?: number; fadeOut?: number; dur?: number }> = ({ sky = 'linear-gradient(#2A3480,#6A66B8 45%,#E2A8C4 80%,#F4D0C8)', children, overlay, under, fog, fadeIn = 5, fadeOut = 0, dur = 999 }) => {
+  const f = useCurrentFrame();
+  const op = Math.min(fadeIn > 0 ? interpolate(f, [0, fadeIn], [0, 1], { extrapolateRight: 'clamp' }) : 1, fadeOut ? interpolate(f, [dur - fadeOut, dur], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 1);
+  return (
+    <AbsoluteFill style={{ background: '#000' }}>
+      <AbsoluteFill style={{ opacity: op }}>
+        <AbsoluteFill style={{ background: sky }} />
+        {under && <svg width={1080} height={1920} viewBox="0 0 540 960" style={{ position: 'absolute', inset: 0 }}>{under}</svg>}
+        <ThreeCanvas width={1080} height={1920} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} shadows flat style={{ position: 'absolute', inset: 0 }}>
+          {fog && <fog attach="fog" args={[fog[0], fog[1], fog[2]]} />}
+          {children}
+        </ThreeCanvas>
+        {overlay && <svg width={1080} height={1920} viewBox="0 0 540 960" style={{ position: 'absolute', inset: 0 }}>{overlay}</svg>}
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+export const useGeo = <T,>(fn: () => T, deps: any[] = []) => useMemo(fn, deps); // eslint-disable-line
+```
+
+<!-- FILE: src/toon/kedar.tsx -->
+```tsx
+// Kedarnath sets in real 3D toon style: temple exterior (with Nandi, pilgrims, lamps, prayer flags, snow peaks) and garbhagriha interior.
+// Units: a person is ~10 tall. Exterior: courtyard y=0, plinth top y=4, temple facade at z=0 facing -z (camera stays at negative z).
+import React, { useMemo } from 'react';
+import * as THREE from 'three';
+import { toon, Ink, brickTex, tileTex, worldBox, scaleUV, Flame, V3, hash, fbm, toonGrad, glowTex } from './kit3d';
+
+const GOLD = '#E9A92E', GOLD_L = '#F7CB55';
+const stoneTex = () => brickTex('kstone', { rows: 6, cols: 3, base: ['#A4A3A6', '#9A999D', '#B0AFB2', '#8F8E93', '#A9A6A4'], mortar: '#55535A' });
+const TILE = 12; // world units per texture repeat (6 courses of ~2 units)
+
+/* ---------------- lights ---------------- */
+export const ExteriorLights: React.FC = () => (
+  <>
+    <hemisphereLight args={['#D8DEFF', '#6A5A50', 1.4]} />
+    <directionalLight position={[-120, 200, -160]} intensity={2.4} color="#FFF1E2" castShadow
+      shadow-mapSize-width={2048} shadow-mapSize-height={2048} shadow-camera-left={-120} shadow-camera-right={120} shadow-camera-top={140} shadow-camera-bottom={-60} shadow-camera-near={10} shadow-camera-far={700} shadow-bias={-0.0006} />
+    <ambientLight intensity={0.35} color="#B8B0E0" />
+  </>
+);
+
+/* ---------------- terrain + mountains ---------------- */
+export const Valley: React.FC = () => {
+  const geo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(3000, 3000, 160, 160); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position as THREE.BufferAttribute; const col: number[] = [];
+    const grass = new THREE.Color('#5E9E4A'), grass2 = new THREE.Color('#78B455'), rock = new THREE.Color('#8A8C9A'), snow = new THREE.Color('#EEF1F8');
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), r = Math.hypot(x, z - 20);
+      const rise = Math.max(0, r - 110) / 1300;
+      const y = r < 110 ? -0.3 : (fbm(x / 90, z / 90) - 0.35) * 40 * Math.min(1, (r - 110) / 120) + rise * rise * 900;
+      p.setY(i, y);
+      const c = y > 150 + fbm(x / 40, z / 40) * 60 ? snow : y > 90 ? rock : hash(Math.round(x / 19), Math.round(z / 19)) > 0.5 ? grass : grass2;
+      col.push(c.r, c.g, c.b);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+  }, []);
+  return <mesh geometry={geo} material={toon('#ffffff', { vc: true, flat: true })} receiveShadow />;
+};
+const peakGeo = (r: number, h: number, seed: number, snowLine: number) => {
+  const g = new THREE.ConeGeometry(r, h, 40, 22, true); const p = g.attributes.position as THREE.BufferAttribute; const col: number[] = [];
+  const rock = new THREE.Color('#77799A'), rockD = new THREE.Color('#5E6084'), snow = new THREE.Color('#F4F5FB');
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), t = (y + h / 2) / h, a = Math.atan2(z, x);
+    const n = fbm(a * 2.2 + seed, t * 6 + seed) - 0.5, k = 1 + n * 0.55 * (1 - t * 0.6);
+    p.setX(i, x * k); p.setZ(i, z * k); p.setY(i, y + n * h * 0.08);
+    const snowy = t > snowLine + n * 0.35 || (t > snowLine - 0.25 && fbm(a * 9 + seed, t * 14) > 0.62);
+    const c = snowy ? snow : fbm(a * 5, t * 9 + seed) > 0.5 ? rock : rockD; col.push(c.r, c.g, c.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+};
+export const Peaks: React.FC = () => {
+  const list = useMemo(() => [
+    { p: [10, 0, 620] as V3, r: 330, h: 620, s: 1, sl: 0.38 }, { p: [-330, 0, 700] as V3, r: 260, h: 470, s: 2, sl: 0.42 },
+    { p: [360, 0, 720] as V3, r: 280, h: 520, s: 3, sl: 0.4 }, { p: [-620, 0, 900] as V3, r: 300, h: 420, s: 4, sl: 0.45 }, { p: [650, 0, 940] as V3, r: 300, h: 450, s: 5, sl: 0.45 },
+  ].map((q) => ({ ...q, g: peakGeo(q.r, q.h, q.s, q.sl) })), []);
+  return <>{list.map((q, i) => <mesh key={i} geometry={q.g} material={toon('#ffffff', { vc: true, flat: true })} position={[q.p[0], q.h / 2 - 20, q.p[2]]} />)}</>;
+};
+
+/* ---------------- temple ---------------- */
+export const KT = { w: 42, d: 34, h: 28, gh: 16, base: 4 };
+const Lathe: React.FC<{ pts: [number, number][]; color: string; position?: V3; seg?: number; ink?: number }> = ({ pts, color, position, seg = 32, ink = 0 }) => {
+  const geo = useMemo(() => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg), [JSON.stringify(pts), seg]); // eslint-disable-line
+  return <Ink geo={geo} mat={toon(color)} position={position} w={ink} />;
+};
+export const Bell: React.FC<{ top: V3; s?: number; swing?: number; chain?: number }> = ({ top, s = 1, swing = 0, chain = 4 }) => (
+  <group position={top} rotation={[(swing * Math.PI) / 180, 0, 0]}>
+    <mesh position={[0, -chain / 2, 0]} material={toon('#8A6A2A')}><cylinderGeometry args={[0.12, 0.12, chain, 6]} /></mesh>
+    <group position={[0, -chain, 0]} scale={s}>
+      <Lathe pts={[[0.01, 0.2], [0.5, 0.05], [0.8, -0.6], [0.95, -1.6], [1.35, -2.6], [1.5, -2.85], [1.2, -2.8]]} color={GOLD} />
+      <mesh position={[0, -2.9, 0]} material={toon('#8A5A1A')}><sphereGeometry args={[0.28, 12, 10]} /></mesh>
+    </group>
+  </group>
+);
+export const LampStand: React.FC<{ at: V3; h?: number; f: number; seed?: number; flames?: boolean }> = ({ at, h = 11, f, seed = 0, flames = true }) => {
+  const tiers: [number, number][] = [[0.55, 2.2], [0.78, 1.6], [1, 1.1]];
+  return (
+    <group position={at}>
+      <Lathe pts={[[0.01, 0], [2, 0], [2, 0.5], [1.2, 0.9], [0.5, 1.4], [0.45, h], [0.01, h]]} color={GOLD} seg={24} />
+      {tiers.map(([k, r], i) => <Lathe key={i} pts={[[0.01, h * k - 0.5], [0.5, h * k - 0.5], [r, h * k], [r * 1.05, h * k + 0.3], [0.01, h * k + 0.3]]} color={GOLD_L} seg={24} />)}
+      {flames && tiers.map(([k, r], i) => Array.from({ length: i === 2 ? 1 : 4 }, (_, j) => {
+        const a = (j / 4) * Math.PI * 2 + 0.4, rr = i === 2 ? 0 : r * 0.8;
+        return <Flame key={`${i}${j}`} at={[Math.cos(a) * rr, h * k + 0.35, Math.sin(a) * rr]} f={f} s={0.55} seed={seed + i * 5 + j} glow={0.7} />;
+      }))}
+    </group>
+  );
+};
+const emblemTex = () => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d')!;
+  g.fillStyle = '#7A787E'; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill(); g.fillStyle = '#A8A6AB'; g.beginPath(); g.arc(128, 128, 104, 0, 7); g.fill();
+  g.strokeStyle = '#D9A02A'; g.lineWidth = 14; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(128, 205); g.lineTo(128, 52); g.moveTo(84, 92); g.quadraticCurveTo(84, 150, 128, 150); g.quadraticCurveTo(172, 150, 172, 92); g.moveTo(84, 92); g.lineTo(84, 70); g.moveTo(172, 92); g.lineTo(172, 70); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+};
+export const Temple: React.FC<{ f: number }> = ({ f }) => {
+  const { w, d, h, gh, base } = KT, hw = w / 2;
+  const geos = useMemo(() => {
+    const shape = new THREE.Shape([new THREE.Vector2(-hw, 0), new THREE.Vector2(hw, 0), new THREE.Vector2(hw, h), new THREE.Vector2(0, h + gh), new THREE.Vector2(-hw, h)]);
+    const hole = new THREE.Path([new THREE.Vector2(-6, 0.01), new THREE.Vector2(-6, 17), new THREE.Vector2(6, 17), new THREE.Vector2(6, 0.01)]); shape.holes.push(hole);
+    const facade = scaleUV(new THREE.ExtrudeGeometry(shape, { depth: 2.5, bevelEnabled: false }), 1 / TILE);
+    const slope = Math.atan2(gh, hw), len = Math.hypot(hw + 2, gh + 1.5);
+    return { facade, slope, len, side: worldBox(2.5, h, d, TILE), back: worldBox(w, h, 2.5, TILE), shBase: worldBox(32, 36, 32, TILE), plinth: worldBox(70, base, 84, TILE), emblem: emblemTex() };
+  }, []); // eslint-disable-line
+  const st = toon('#ffffff', { map: stoneTex() });
+  const roofTex = useMemo(() => brickTex('roof', { rows: 4, cols: 6, base: ['#7E7C84', '#706E76', '#8A8890'], mortar: '#4A4850' }), []);
+  // shikhara tiers
+  const tiers = Array.from({ length: 9 }, (_, i) => ({ y: base + 36 + i * 5, r0: (31 - i * 2.4) / Math.SQRT2 * 1.06, r1: (31 - (i + 1) * 2.4) / Math.SQRT2 * 1.06 }));
+  const topY = base + 36 + 9 * 5;
+  const wave = (i: number) => Math.sin(f / 4 + i * 1.3) * 0.6;
+  return (
+    <group>
+      <mesh geometry={geos.plinth} material={st} position={[0, base / 2, 22]} receiveShadow castShadow />
+      {[0, 1, 2].map((i) => <mesh key={i} geometry={worldBox(30, base - i * 1.33, 2.6, TILE)} material={st} position={[0, (base - i * 1.33) / 2, -21.3 - i * 2.6]} receiveShadow />)}
+      <group position={[0, base, -2.5]}>
+        <mesh geometry={geos.facade} material={st} castShadow receiveShadow />
+      </group>
+      {/* pilasters + gable cornice */}
+      {[-1, 1].map((sg) => <mesh key={sg} geometry={worldBox(3.4, h, 3.4, TILE)} material={toon('#B4B2B8', { map: stoneTex() })} position={[sg * (hw + 0.4), base + h / 2, -1.4]} castShadow />)}
+      <mesh position={[0, base + h - 0.6, -2.9]} material={toon('#C2C0C6')} castShadow><boxGeometry args={[w + 3, 1.6, 1.4]} /></mesh>
+      {[-1, 1].map((sg) => <mesh key={sg} position={[sg * hw / 2, base + h + gh / 2 + 0.6, -2.9]} rotation={[0, 0, sg * -geos.slope]} material={toon('#C2C0C6')} castShadow><boxGeometry args={[geos.len, 1.8, 1.6]} /></mesh>)}
+      {/* emblem */}
+      <mesh position={[0, base + h + gh * 0.4, -2.75]} rotation={[0, Math.PI, 0]}><circleGeometry args={[4.4, 40]} /><meshToonMaterial map={geos.emblem} gradientMap={toonGrad()} /></mesh>
+      {/* side + back walls, roof */}
+      {[-1, 1].map((sg) => <mesh key={sg} geometry={geos.side} material={st} position={[sg * (hw - 1.25), base + h / 2, d / 2]} castShadow receiveShadow />)}
+      <mesh geometry={geos.back} material={st} position={[0, base + h / 2, d]} castShadow />
+      {[-1, 1].map((sg) => <mesh key={sg} position={[sg * hw / 2, base + h + gh / 2 + 0.2, d / 2 - 1]} rotation={[0, 0, sg * -geos.slope]} castShadow receiveShadow>
+        <boxGeometry args={[geos.len + 1, 1.2, d + 4]} /><meshToonMaterial color="#9C9AA2" map={roofTex} gradientMap={toonGrad()} />
+      </mesh>)}
+      {/* doorway: dark inner, warm sanctum glow, gold frame */}
+      <mesh position={[0, base + 8.5, 6]} material={toon('#2A170E')}><boxGeometry args={[12, 17, 0.5]} /></mesh>
+      <sprite position={[0, base + 6, 5.4]} scale={[16, 16, 1]}><spriteMaterial map={glowTex()} transparent depthWrite={false} opacity={0.9} /></sprite>
+      <mesh position={[0, base + 0.9, 5.2]} scale={[3.2, 2.4, 1.2]} material={toon('#2E2826')}><sphereGeometry args={[1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
+      <mesh position={[0, base + 0.5, 5.2]} rotation={[-Math.PI / 2, 0, 0]} material={toon(GOLD)}><ringGeometry args={[3.2, 4, 32]} /></mesh>
+      <Flame at={[-4, base + 3.2, 5]} f={f} s={0.6} seed={3} /><Flame at={[4, base + 3.2, 5]} f={f} s={0.6} seed={8} />
+      <mesh position={[0, 4 + 0.1, 2.5]} rotation={[-Math.PI / 2, 0, 0]} material={toon('#3A2618')}><planeGeometry args={[12, 8]} /></mesh>
+      {[-6.6, 6.6].map((x) => <mesh key={x} position={[x, base + 9, -2.9]} material={toon(GOLD)} castShadow><boxGeometry args={[1.4, 18, 1]} /></mesh>)}
+      <mesh position={[0, base + 17.6, -2.9]} material={toon(GOLD)} castShadow><boxGeometry args={[14.6, 1.4, 1]} /></mesh>
+      <Bell top={[-4, base + 16.8, -3.4]} s={0.8} swing={Math.sin(f / 9) * 8} chain={1.4} />
+      <Bell top={[4, base + 16.8, -3.4]} s={0.8} swing={Math.sin(f / 10 + 1) * 8} chain={1.4} />
+      {/* shikhara */}
+      <mesh geometry={geos.shBase} material={st} position={[0, base + 18, d + 16]} castShadow receiveShadow />
+      {tiers.map((t, i) => (
+        <group key={i} position={[0, t.y, d + 16]}>
+          <mesh position={[0, 0.5, 0]} rotation={[0, Math.PI / 4, 0]} material={toon('#B0AEB4')} castShadow><cylinderGeometry args={[t.r0 * 1.04, t.r0 * 1.04, 1, 4]} /></mesh>
+          <mesh position={[0, 3, 0]} rotation={[0, Math.PI / 4, 0]} material={toon(i % 2 ? '#9C9AA0' : '#A8A6AC', { flat: true })} castShadow><cylinderGeometry args={[t.r1, t.r0, 4, 4]} /></mesh>
+        </group>
+      ))}
+      <mesh position={[0, topY + 1.4, d + 16]} scale={[1, 0.38, 1]} material={toon('#A8A6AC')} castShadow><sphereGeometry args={[6, 24, 14]} /></mesh>
+      <Lathe pts={[[0.01, 0], [1.6, 0.2], [2.4, 1.6], [1.4, 3], [0.6, 3.6], [0.9, 4.2], [0.01, 6.5]]} color={GOLD} position={[0, topY + 2.6, d + 16]} />
+      <mesh position={[2.4, topY + 9, d + 16]} material={toon('#6A4A2A')}><cylinderGeometry args={[0.2, 0.2, 16, 6]} /></mesh>
+      <Flag at={[2.4, topY + 16.5, d + 16]} f={f} />
+      {/* prayer flags from the top to the facade corners */}
+      {[-1, 1].map((sg) => <Bunting key={sg} a={[0, topY + 8, d + 16]} b={[sg * (hw + 1), base + h + 1, -2]} f={f} n={22} seed={sg} />)}
+      {wave(0) > 99 && null}
+    </group>
+  );
+};
+export const Flag: React.FC<{ at: V3; f: number; w?: number; h?: number; c?: string }> = ({ at, f, w = 9, h = 5, c = '#F2731C' }) => {
+  const geo = useMemo(() => new THREE.PlaneGeometry(w, h, 12, 2), [w, h]);
+  const p = geo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) + w / 2; p.setZ(i, Math.sin(f / 4 - x * 0.6) * 0.5 * (x / w)); p.setY(i, (p.getY(i)) * (1 - (x / w) * 0.85)); }
+  p.needsUpdate = true; geo.computeVertexNormals();
+  return <mesh geometry={geo} position={[at[0] + w / 2, at[1], at[2]]}><meshToonMaterial color={c} side={THREE.DoubleSide} gradientMap={toonGrad()} /></mesh>;
+};
+const BCOL = ['#E8402A', '#F2A41E', '#2A78D8', '#F4EEE2', '#3AA04A'];
+export const Bunting: React.FC<{ a: V3; b: V3; f: number; n?: number; seed?: number }> = ({ a, b, f, n = 20, seed = 0 }) => (
+  <group>
+    {Array.from({ length: n }, (_, i) => {
+      const t = (i + 0.5) / n, sag = Math.sin(t * Math.PI) * 7;
+      const p: V3 = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag, a[2] + (b[2] - a[2]) * t];
+      return <mesh key={i} position={p} rotation={[Math.sin(f / 5 + i + seed) * 0.4, Math.atan2(b[0] - a[0], b[2] - a[2]) + Math.PI / 2, 0]}>
+        <coneGeometry args={[1, 2.4, 3]} /><meshToonMaterial color={BCOL[i % 5]} side={THREE.DoubleSide} gradientMap={toonGrad()} />
+      </mesh>;
+    })}
+  </group>
+);
+
+/* ---------------- Nandi (dark stone bull, seated, facing +z) ---------------- */
+export const Nandi: React.FC<{ at: V3; s?: number; rotY?: number }> = ({ at, s = 1, rotY = 0 }) => {
+  const sph = useMemo(() => new THREE.SphereGeometry(1, 40, 28), []);
+  const cap = useMemo(() => new THREE.CapsuleGeometry(1, 2, 10, 24), []);
+  const horn = useMemo(() => new THREE.ConeGeometry(0.5, 2.6, 20), []);
+  const m = toon('#3E3C46'), mL = toon('#55525E'), red = toon('#C81E2A'), gold = toon(GOLD);
+  return (
+    <group position={at} rotation={[0, rotY, 0]} scale={s}>
+      <mesh position={[0, 1.5, 0]} material={toon('#8E8C92', { map: stoneTex() })} castShadow receiveShadow><boxGeometry args={[12, 3, 19]} /></mesh>
+      <mesh position={[0, 3.1, 0]} material={red}><boxGeometry args={[11.4, 0.4, 18.4]} /></mesh>
+      <group position={[0, 3.3, 0]}>
+        <Ink geo={sph} mat={m} scale={[4.6, 4, 7.4]} position={[0, 4.2, -0.6]} w={0.025} />
+        <Ink geo={sph} mat={mL} scale={[3, 2.6, 3.2]} position={[0, 7.2, 3.2]} w={0.03} />
+        <Ink geo={sph} mat={m} scale={[2.2, 2.6, 3]} position={[0, 8.4, 7.8]} w={0.04} />
+        <Ink geo={sph} mat={mL} scale={[1.6, 1.4, 1.4]} position={[0, 7, 10.4]} w={0.05} />
+        {[-1, 1].map((sg) => (
+          <group key={sg}>
+            <Ink geo={horn} mat={toon('#6A6672')} position={[sg * 1.9, 11.3, 7.6]} rotation={[0, 0, sg * -0.55]} w={0.05} />
+            <Ink geo={sph} mat={m} scale={[1, 0.42, 0.7]} position={[sg * 2.4, 9.4, 7]} w={0.06} />
+            <Ink geo={cap} mat={mL} scale={[1.25, 1.2, 1.25]} position={[sg * 3.9, 1.3, 3.6]} rotation={[Math.PI / 2, 0, 0]} w={0.04} />
+            <Ink geo={sph} mat={mL} scale={[1.8, 2.2, 3.1]} position={[sg * 4, 2.2, -4.4]} w={0.03} />
+          </group>
+        ))}
+        {/* red cloth with gold border over the back */}
+        <mesh position={[0, 4.6, -0.8]} scale={[4.75, 4.15, 3.4]} material={red} castShadow><sphereGeometry args={[1, 40, 20, 0, Math.PI * 2, 0, Math.PI * 0.42]} /></mesh>
+        <mesh position={[0, 4.6 + 4.15 * Math.cos(Math.PI * 0.42), -0.8]} rotation={[Math.PI / 2, 0, 0]} scale={[4.75 * Math.sin(Math.PI * 0.42), 3.4 * Math.sin(Math.PI * 0.42), 1]} material={gold}><torusGeometry args={[1, 0.06, 8, 48]} /></mesh>
+        {/* marigold garland on the neck */}
+        {Array.from({ length: 16 }, (_, i) => { const a = (i / 15) * Math.PI; return <mesh key={i} position={[Math.cos(a) * 2.6, 6.2 - Math.sin(a) * 1.6, 6.2 + Math.sin(a) * 0.8]} material={toon(i % 2 ? '#FF8A1E' : '#FFB020')}><sphereGeometry args={[0.5, 10, 8]} /></mesh>; })}
+      </group>
+    </group>
+  );
+};
+
+/* ---------------- pilgrim ---------------- */
+export const Pilgrim: React.FC<{ at: V3; cloth: string; female?: boolean; rotY?: number; f: number; seed?: number; hair?: string }> = ({ at, cloth, female, rotY = 0, f, seed = 0, hair }) => {
+  const sway = Math.sin(f / 18 + seed) * 0.04;
+  const skin = toon('#C98A5C');
+  return (
+    <group position={at} rotation={[0, rotY, sway]}>
+      <Ink geo={useMemo(() => new THREE.CylinderGeometry(1.2, female ? 2 : 1.55, 6.2, 20), [female])} mat={toon(cloth)} position={[0, 3.1, 0]} w={0.04} />
+      <Ink geo={useMemo(() => new THREE.CapsuleGeometry(1.25, 1.4, 6, 16), [])} mat={toon(cloth)} position={[0, 6.8, 0]} w={0.04} />
+      {[-1, 1].map((sg) => <Ink key={sg} geo={useMemo(() => new THREE.CapsuleGeometry(0.38, 2.8, 4, 10), [])} mat={toon(female ? cloth : '#C98A5C')} position={[sg * 1.45, 6.3, 0.2]} rotation={[0.15, 0, sg * 0.12]} w={0.06} />)}
+      <Ink geo={useMemo(() => new THREE.SphereGeometry(1, 24, 18), [])} mat={skin} position={[0, 9.4, 0]} scale={[0.95, 1.08, 0.95]} w={0.05} />
+      <mesh position={[0, 9.75, 0.05]} scale={[1.02, 0.9, 1.02]} material={toon(hair ?? (female ? cloth : hash(seed, 3) > 0.5 ? '#F2EADA' : '#2A1A14'))}><sphereGeometry args={[1, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.55]} /></mesh>
+    </group>
+  );
+};
+
+/* ---------------- full exterior set ---------------- */
+const PIL: [number, number, string, boolean, number][] = [
+  [-9, -6, '#E07A1E', false, 0.2], [-4.5, -8, '#D4283A', true, -0.1], [6.5, -6.5, '#EDE2CC', false, 0], [10.5, -8, '#D84A8A', true, 0.4], [-14, -3, '#2E8050', true, 0.6],
+  [15, -3, '#F0A020', false, -0.5], [-4, -34, '#3A5AA8', false, 0.3], [-12, -46, '#E07A1E', true, -0.2], [-22, -38, '#C8202A', false, 0.7], [24, -52, '#F4E8D8', false, -0.6], [18, -30, '#7A3A9A', true, 0.2],
+];
+export const KedarExterior: React.FC<{ f: number }> = ({ f }) => {
+  const court = useMemo(() => { const t = tileTex('court', ['#9A9894', '#8E8C88', '#A4A29E', '#93918D'], '#6A6866', 3); return t; }, []);
+  return (
+    <>
+      <ExteriorLights />
+      <Valley />
+      <Peaks />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -20]} receiveShadow><planeGeometry args={[150, 130]} /><meshToonMaterial map={court} color="#ffffff" gradientMap={toonGrad()} /></mesh>
+      <Temple f={f} />
+      <Nandi at={[8, 0, -46]} s={1} />
+      {PIL.map(([x, z, c, fem, r], i) => <Pilgrim key={i} at={[x, z > -21 ? KT.base : 0, z]} cloth={c} female={fem} rotY={r + (z > -21 ? Math.PI : 0)} f={f} seed={i} />)}
+      {[-10, 10].map((x, i) => <LampStand key={x} at={[x, KT.base, -4.5]} f={f} seed={i * 9} />)}
+    </>
+  );
+};
+
+/* ---------------- interior: garbhagriha with the triangular shivling ---------------- */
+export const shivH = (u: number, w: number, H = 11) => {
+  const L = 15, Wd = 8, e = 1 - (u / L) ** 2 - (w / Wd) ** 2;
+  if (e <= 0) return -0.6;
+  const tri = u < 4 ? (u + L) / (4 + L) : Math.max(0, 1 - ((u - 4) / (L - 4)) * 1.12);
+  const ridge = Math.exp(-((w / (Wd * 0.6)) ** 2));
+  const rough = (fbm(u * 0.55 + 3, w * 0.55) - 0.5) * 2.2 + (fbm(u * 2.1, w * 2.1) - 0.5) * 0.7;
+  return Math.max(0.3, H * tri * ridge * Math.min(1, e * 2.4) + rough * Math.min(1, e * 2.5) + 0.6);
+};
+export const Shivling: React.FC = () => {
+  const geo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(31, 17, 124, 68); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position as THREE.BufferAttribute; const col: number[] = [];
+    const a = new THREE.Color('#252226'), b = new THREE.Color('#38343A'), c2 = new THREE.Color('#4C464E');
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i), w = p.getZ(i), y = shivH(u, w); p.setY(i, y + 1);
+      const s = fbm(u * 0.9, w * 0.9 + y * 0.3); const c = s > 0.62 ? c2 : s > 0.45 ? b : a; col.push(c.r, c.g, c.b);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+  }, []);
+  const ring = useMemo(() => {
+    const s = new THREE.Shape(); s.absellipse(0, 0, 17.6, 9.8, 0, Math.PI * 2, false, 0);
+    const hole = new THREE.Path(); hole.absellipse(0, 0, 15.2, 8.2, 0, Math.PI * 2, true, 0); s.holes.push(hole);
+    const g = new THREE.ExtrudeGeometry(s, { depth: 1.6, bevelEnabled: true, bevelThickness: 0.3, bevelSize: 0.3, bevelSegments: 2, curveSegments: 64 }); g.rotateX(-Math.PI / 2); return g;
+  }, []);
+  const fill = useMemo(() => { const s = new THREE.Shape(); s.absellipse(0, 0, 15.4, 8.4, 0, Math.PI * 2, false, 0); const g = new THREE.ShapeGeometry(s, 64); g.rotateX(-Math.PI / 2); return g; }, []);
+  // marigold garlands draped over the ridge
+  const beads = useMemo(() => {
+    const lines: [number, number, number, number, number][] = [[-12.5, -2, 4, -1.4, 34], [-6, -6.6, 4.5, -0.4, 22], [1, -7, 9, -0.6, 18], [-14, -4.8, 13, -5.6, 50], [-8, 5.5, 6, 1.2, 24], [3, 6, 11, 2, 16]];
+    const out: { p: V3; c: string }[] = [];
+    lines.forEach(([u0, w0, u1, w1, n], li) => { for (let i = 0; i <= n; i++) { const t = i / n, u = u0 + (u1 - u0) * t, w = w0 + (w1 - w0) * t; out.push({ p: [u, shivH(u, w) + 1.45, w], c: ['#FF8A1E', '#FFB21E', '#F2581E'][(i + li) % 3] }); } });
+    return out;
+  }, []);
+  const bead = useMemo(() => new THREE.SphereGeometry(0.46, 12, 10), []);
+  return (
+    <group>
+      <mesh geometry={fill} position={[0, 1.05, 0]} material={toon('#2A2224')} />
+      <mesh geometry={geo} material={toon('#ffffff', { vc: true })} castShadow receiveShadow />
+      <mesh geometry={ring} material={toon(GOLD)} castShadow receiveShadow />
+      {beads.map((b, i) => <mesh key={i} geometry={bead} position={b.p} material={toon(b.c)} />)}
+      {/* white sandal-paste marks */}
+      {[[-4, -3.5], [2, -3], [-8, -2.6]].map(([u, w], i) => <mesh key={i} position={[u, shivH(u, w) + 1.2, w]} rotation={[-0.6, 0, 0]} material={toon('#F4EEE4')}><boxGeometry args={[1.8, 0.1, 0.35]} /></mesh>)}
+    </group>
+  );
+};
+export const Diya: React.FC<{ at: V3; f: number; s?: number }> = ({ at, f, s = 1 }) => (
+  <group position={at} scale={s}>
+    <Lathe pts={[[0.01, 0], [0.7, 0], [1.6, 0.6], [1.8, 0.9], [1.5, 0.8], [0.01, 0.7]]} color="#A8501E" seg={28} />
+    <Flame at={[0.9, 0.9, 0]} f={f} s={0.8} glow={1} />
+  </group>
+);
+export const KedarInterior: React.FC<{ f: number }> = ({ f }) => {
+  const walls = useMemo(() => brickTex('warm', { rows: 6, cols: 3, base: ['#8A5A34', '#7A4E2C', '#966438', '#6E4628', '#9E6C3E'], mortar: '#3A2212' }), []);
+  const floor = useMemo(() => tileTex('floor', ['#6A4428', '#5E3C24', '#74492C'], '#3A2414', 3), []);
+  const wm = toon('#ffffff', { map: walls });
+  const lamps: V3[] = [[-21, 0, 4], [21, 0, 4], [-26, 0, 14], [26, 0, 14]];
+  return (
+    <>
+      <hemisphereLight args={['#FFE2C0', '#3A2010', 0.7]} />
+      <ambientLight intensity={0.3} color="#FFC890" />
+      <pointLight position={[0, 20, -14]} intensity={420} distance={140} decay={1.6} color="#FFD49A" castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
+      <pointLight position={[-20, 14, 6]} intensity={150} distance={60} decay={1.6} color="#FFA040" />
+      <pointLight position={[20, 14, 6]} intensity={150} distance={60} decay={1.6} color="#FFA040" />
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow geometry={useMemo(() => scaleUV(new THREE.PlaneGeometry(90, 90), 90 / 14), [])}><meshToonMaterial map={floor} gradientMap={toonGrad()} /></mesh>
+      <mesh position={[0, 24, 24]} geometry={useMemo(() => worldBox(90, 48, 1, 14), [])} material={wm} receiveShadow />
+      {[-1, 1].map((sg) => <mesh key={sg} position={[sg * 36, 24, 0]} geometry={useMemo(() => worldBox(1, 48, 60, 14), [])} material={wm} receiveShadow />)}
+      {/* dark arches on the back wall */}
+      {[-20, 0, 20].map((x) => <mesh key={x} position={[x, 18, 23.3]} material={toon('#5A3418')}><circleGeometry args={[8, 32, 0, Math.PI]} /></mesh>)}
+      {[16, 27, 38].map((y) => <mesh key={y} position={[0, y, 22.6]} material={toon('#6A3A1A')} castShadow><boxGeometry args={[90, 1.2, 1.4]} /></mesh>)}
+      <mesh position={[0, 48, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon('#24160C')}><planeGeometry args={[90, 70]} /></mesh>
+      <Shivling />
+      {lamps.map((p, i) => <LampStand key={i} at={p} h={15} f={f} seed={i * 7} />)}
+      <Bell top={[-11, 48, -6]} s={1.5} swing={Math.sin(f / 11) * 14} chain={14} />
+      <Bell top={[12, 48, -2]} s={1.5} swing={Math.sin(f / 13 + 1) * 12} chain={10} />
+      <Bell top={[0, 48, 8]} s={1.2} swing={Math.sin(f / 9 + 2) * 10} chain={18} />
+      <Diya at={[0, 0, -15]} f={f} s={1.4} />
+    </>
+  );
+};
+```
+
+<!-- FILE: src/kedar3d.tsx -->
+```tsx
+// DETAILED 3D ASSETS (high-detail, reference "Kedarnath ka rahasya" look) for World3D:
+// brick-textured Kedarnath temple, seated Nandi statue, pilgrims, triangular Kedarnath shivling with marigold garlands,
+// gold lamp stands, temple bells, garbhagriha interior. All are builders that push polygons into `out` (use in World3D extra/dyn),
+// plus 2D sprites (flames, beads, birds, petals) placed in the world with actors.
+import React from 'react';
+import { Poly, V3, ring, loft, fix, box, hash, project, Cam, Actor, peak } from './world3d';
+
+let G = 1000;
+const nextG = () => ++G;
+export const KEDAR_VALLEY_SEED = 99; // preset="kedarnath" with this seed = the valley without the simple temple
+
+/* ---------- primitives ---------- */
+/** smooth-ish ellipsoid (nu x nv facets) */
+export const ellipsoid = (out: Poly[], c: V3, r: V3, col: string, nu = 14, nv = 9, rotY = 0) => {
+  const cy = Math.cos(rotY), sy = Math.sin(rotY);
+  const pt = (u: number, v: number): V3 => {
+    const th = (u / nu) * Math.PI * 2, ph = (v / nv) * Math.PI - Math.PI / 2;
+    const x = Math.cos(ph) * Math.cos(th) * r[0], y = Math.sin(ph) * r[1], z = Math.cos(ph) * Math.sin(th) * r[2];
+    return [c[0] + x * cy + z * sy, c[1] + y, c[2] - x * sy + z * cy];
+  };
+  for (let v = 0; v < nv; v++) for (let u = 0; u < nu; u++)
+    out.push(fix({ p: [pt(u, v), pt(u + 1, v), pt(u + 1, v + 1), pt(u, v + 1)], c: col, obj: true }, c));
+};
+/** brick-textured planar face. O = origin corner, U/V = unit axes in the plane, outline = region in (u,v), N = outward normal */
+export const brickFace = (out: Poly[], O: V3, U: V3, V: V3, N: V3, outline: [number, number][], inside: (u: number, v: number) => boolean,
+  o: { bw?: number; bh?: number; gap?: number; mortar?: string; cols?: string[]; bias?: number } = {}) => {
+  const { bw = 4.2, bh = 2.1, gap = 0.28, mortar = '#5E5C5E', cols = ['#9A9894', '#A8A6A2', '#8E8C8A', '#B2AFAA', '#A09C98'], bias } = o;
+  const g = nextG();
+  const P = (u: number, v: number, lift = 0): V3 => [O[0] + U[0] * u + V[0] * v + N[0] * lift, O[1] + U[1] * u + V[1] * v + N[1] * lift, O[2] + U[2] * u + V[2] * v + N[2] * lift];
+  out.push({ p: outline.map(([u, v]) => P(u, v)), c: mortar, obj: true, n: N, g, o: 0, bias });
+  const us = outline.map((q) => q[0]), vs = outline.map((q) => q[1]);
+  const u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs);
+  let row = 0;
+  for (let v = v0; v < v1 - 0.01; v += bh, row++) {
+    const off = row % 2 ? bw / 2 : 0;
+    for (let u = u0 - off; u < u1; u += bw) {
+      const a = Math.max(u, u0) + gap / 2, b = Math.min(u + bw, u1) - gap / 2, c = v + gap / 2, d = Math.min(v + bh, v1) - gap / 2;
+      if (b - a < 0.6 || d - c < 0.4) continue;
+      if (!(inside(a, c) && inside(b, c) && inside(b, d) && inside(a, d))) continue;
+      const col = cols[Math.floor(hash(u * 3.1, v * 7.3, row) * cols.length)];
+      out.push({ p: [P(a, c, 0.12), P(b, c, 0.12), P(b, d, 0.12), P(a, d, 0.12)], c: col, obj: true, n: N, g, o: 1, bias });
+    }
+  }
+};
+const X: V3 = [1, 0, 0], Y: V3 = [0, 1, 0], Z: V3 = [0, 0, 1], NX: V3 = [-1, 0, 0], NZ: V3 = [0, 0, -1];
+const goldC = '#E8B23A', goldD = '#B07A1A';
+
+/* ---------- temple bell (hangs from `top`, swings by `ang` degrees around x) ---------- */
+export const bell = (out: Poly[], top: V3, s = 1, ang = 0, chain = 6) => {
+  const a = (ang * Math.PI) / 180;
+  const at = (dy: number): V3 => [top[0], top[1] - Math.cos(a) * dy, top[2] + Math.sin(a) * dy];
+  const k = chain;
+  box(out, top[0], top[1] - k, top[2], 0.25, k, 0.25, '#7A5A2A');
+  const c0 = at(k), rr = (dy: number, r: number) => ring(c0[0], c0[1] - Math.cos(a) * dy, c0[2] + Math.sin(a) * dy, r, 12);
+  loft(out, [[[c0[0], c0[1] + 0.2, c0[2]]], rr(0.4 * s, 0.9 * s), rr(1.6 * s, 1.3 * s), rr(3 * s, 1.7 * s), rr(3.6 * s, 2.4 * s)].map((x) => x) as V3[][], [goldC, '#F2C24A', goldC, goldD], c0);
+};
+/* ---------- gold lamp stand (deepstambh). flames drawn by flameActors(lampTops(...)) ---------- */
+export const lampStand = (out: Poly[], x: number, y: number, z: number, h = 16) => {
+  loft(out, [ring(x, y, z, 2.2, 10), ring(x, y + 0.8, z, 1.8, 10), ring(x, y + 1.2, z, 0.6, 10), ring(x, y + h, z, 0.45, 10), [[x, y + h + 0.2, z]]], [goldD, goldC, '#F0C048', goldC], [x, y + 2, z]);
+  for (const [k, r] of [[0.55, 2.4], [0.78, 1.8], [1, 1.3]] as [number, number][]) {
+    const yy = y + h * k;
+    loft(out, [ring(x, yy - 0.4, z, 0.5, 10), ring(x, yy, z, r, 10), ring(x, yy + 0.25, z, r, 10), [[x, yy + 0.25, z]]], [goldD, goldC, '#F6CC58'], [x, yy, z]);
+  }
+};
+export const lampTops = (x: number, y: number, z: number, h = 16): V3[] => {
+  const t: V3[] = [[x, y + h + 0.6, z]];
+  for (const [k, r] of [[0.55, 2.4], [0.78, 1.8]] as [number, number][]) for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.4; t.push([x + Math.cos(a) * r * 0.85, y + h * k + 0.6, z + Math.sin(a) * r * 0.85]); }
+  return t;
+};
+/** flickering flames at world points */
+export const flameActors = (f: number, pts: V3[], size = 1.1): Actor[] => pts.map((p, i) => ({
+  at: p, bias: 3, render: (sx, sy, k) => {
+    const s = Math.min(size * k, 7), fl = 1 + Math.sin(f / 2.3 + i * 1.7) * 0.12;
+    return <g transform={`translate(${sx},${sy}) scale(${s},${s * fl})`}>
+      <circle cy={-0.9} r={2.6} fill="#FFB040" opacity={0.18} /><circle cy={-0.9} r={1.5} fill="#FFC860" opacity={0.25} />
+      <path d={`M0 0.3 Q-0.75 -0.5 ${Math.sin(f / 3 + i) * 0.15} -2.1 Q0.75 -0.5 0 0.3Z`} fill="#FF9A2A" />
+      <path d="M0 0.2 Q-0.4 -0.4 0 -1.2 Q0.4 -0.4 0 0.2Z" fill="#FFF0A0" />
+    </g>;
+  },
+}));
+/** marigold / bead garland along a 3D polyline: round 2D beads sized by distance */
+export const garland = (pts: V3[], every = 0.75, r = 0.5, cols = ['#FF8A1E', '#FFB020', '#E8501E']): Actor[] => {
+  const out: Actor[] = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.max(1, Math.round(L / every));
+    for (let j = 0; j < n; j++) {
+      const t = j / n, p: V3 = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+      const c = cols[(i * 7 + j) % cols.length];
+      out.push({ at: p, bias: 8, render: (sx, sy, k) => <g><circle cx={sx} cy={sy} r={r * k} fill={c} /><circle cx={sx - r * k * 0.3} cy={sy - r * k * 0.3} r={r * k * 0.35} fill="#FFE08A" opacity={0.7} /></g> });
+    }
+  }
+  return out;
+};
+
+/* ---------- KEDARNATH TEMPLE (grey stone slabs, gabled front with emblem, robust conical shikhara) ---------- */
+// front facade at z = z0, centred on x, ground (plinth top) at y.
+export const KT = { hallW: 42, hallD: 34, wallH: 28, gableH: 16 };
+export const kedarTemple = (out: Poly[], x: number, y: number, z0: number) => {
+  const { hallW: w, hallD: d, wallH: h, gableH: gh } = KT, hw = w / 2;
+  // plinth + front steps
+  box(out, x, y - 4, z0 + 20, 66, 4, 74, '#7A7874', '#9A9894');
+  for (let i = 0; i < 4; i++) box(out, x, y - 4 + i, z0 - 6 - (3 - i) * 2.4, 30, 1, 2.6, '#8A8884', '#A8A6A2');
+  // front facade: rectangle + triangular gable, door hole left out of the bricks
+  const door = (u: number, v: number) => Math.abs(u) < 6.2 && v < 17;
+  const insideF = (u: number, v: number) => !door(u, v) && Math.abs(u) <= hw + 0.01 && (v <= h + 0.01 || v <= h + gh * (1 - Math.abs(u) / hw) + 0.01);
+  brickFace(out, [x, y, z0], X, Y, NZ, [[-hw, 0], [hw, 0], [hw, h], [0, h + gh], [-hw, h], [-hw, 0]], insideF, { bw: 4.6, bh: 2.2 });
+  // gable cornice (projecting stone band) + side pilasters
+  const cor = (u0: number, v0: number, u1: number, v1: number) => { const g = nextG(); const A: V3 = [x + u0, y + v0, z0 - 1.2], B: V3 = [x + u1, y + v1, z0 - 1.2]; out.push({ p: [A, B, [B[0], B[1] + 1.4, B[2]], [A[0], A[1] + 1.4, A[2]]], c: '#B4B0AA', obj: true, n: NZ, g, o: 0 }); out.push({ p: [A, B, [B[0], B[1], z0], [A[0], A[1], z0]], c: '#7E7A76', obj: true, n: [0, -1, 0], g, o: 0 }); };
+  cor(-hw - 1.5, h, 0, h + gh + 0.6); cor(0, h + gh + 0.6, hw + 1.5, h);
+  cor(-hw - 1, h - 1.2, hw + 1, h - 1.2);
+  box(out, x - hw - 0.6, y, z0 - 0.6, 3, h, 3, '#8E8A86', '#A8A49E'); box(out, x + hw + 0.6, y, z0 - 0.6, 3, h, 3, '#8E8A86', '#A8A49E');
+  // side walls (bricks) + back wall
+  brickFace(out, [x - hw, y, z0], Z, Y, NX, [[0, 0], [d, 0], [d, h], [0, h]], (u, v) => u >= -0.01 && u <= d + 0.01 && v <= h + 0.01, { bw: 4.6, bh: 2.2 });
+  brickFace(out, [x + hw, y, z0], Z, Y, X, [[0, 0], [d, 0], [d, h], [0, h]], (u, v) => u >= -0.01 && u <= d + 0.01 && v <= h + 0.01, { bw: 4.6, bh: 2.2 });
+  // roof: two stone-slab slopes from the gable ridge back to the shikhara
+  for (const sgn of [-1, 1]) {
+    const g = nextG(), N: V3 = [sgn * 0.7, 0.71, 0];
+    const A: V3 = [x, y + h + gh, z0], B: V3 = [x + sgn * (hw + 1.5), y + h, z0], C: V3 = [x + sgn * (hw + 1.5), y + h, z0 + d], D: V3 = [x, y + h + gh, z0 + d];
+    out.push({ p: [A, B, C, D], c: '#6E6C6A', obj: true, n: N, g, o: 0 });
+    for (let i = 0; i < 9; i++) { const t0 = i / 9, t1 = (i + 0.85) / 9; const L = (t: number, s: number): V3 => [A[0] + (B[0] - A[0]) * s, A[1] + (B[1] - A[1]) * s + 0.1, A[2] + d * t]; out.push({ p: [L(0, t0), L(0, t1), L(1, t1), L(1, t0)], c: i % 2 ? '#8A8784' : '#7C7976', obj: true, n: N, g, o: 1 }); }
+  }
+  // door: dark frame opening with warm glow inside, gold frame
+  const gD = nextG();
+  out.push({ p: [[x - 6.2, y, z0 + 0.05], [x + 6.2, y, z0 + 0.05], [x + 6.2, y + 17, z0 + 0.05], [x - 6.2, y + 17, z0 + 0.05]], c: '#24160E', flat: true, obj: true, g: gD, o: 0 });
+  out.push({ p: [[x - 4, y + 2, z0 + 0.03], [x + 4, y + 2, z0 + 0.03], [x + 4, y + 13, z0 + 0.03], [x - 4, y + 13, z0 + 0.03]], c: '#B8661E', flat: true, obj: true, g: gD, o: 1 });
+  out.push({ p: [[x - 2.5, y + 2, z0 + 0.02], [x + 2.5, y + 2, z0 + 0.02], [x + 1, y + 6, z0 + 0.02], [x - 1, y + 4.6, z0 + 0.02]], c: '#3A2A22', flat: true, obj: true, g: gD, o: 2 });
+  for (const [bx, by, bw, bh] of [[-6.9, 0, 1.4, 18], [6.9, 0, 1.4, 18], [0, 17, 15.2, 1.4]]) box(out, x + bx, y + by, z0 - 0.5, bw, bh, 1, goldC, '#F4CC5A');
+  // SHIKHARA: robust stepped conical tower behind the hall
+  const sz = z0 + d + 14, sw = 30;
+  brickFace(out, [x - sw / 2, y, sz - sw / 2], X, Y, NZ, [[0, 0], [sw, 0], [sw, h + 6], [0, h + 6]], (u, v) => u > -0.01 && u < sw + 0.01 && v < h + 6.01, { bw: 4.6, bh: 2.2 });
+  for (const sgn of [-1, 1]) brickFace(out, [x + sgn * sw / 2, y, sz - sw / 2], Z, Y, [sgn, 0, 0], [[0, 0], [sw, 0], [sw, h + 6], [0, h + 6]], (u, v) => u > -0.01 && u < sw + 0.01 && v < h + 6.01, { bw: 4.6, bh: 2.2 });
+  let yy = y + h + 6, ww = sw + 2;
+  for (let i = 0; i < 9; i++) {
+    box(out, x, yy, sz, ww, 1.1, ww, '#7A7672', '#A6A29C');
+    const nw = ww - 2.6;
+    const g = nextG();
+    // sloped tier faces (4 sides) with a slab line
+    const c0: V3[] = [[x - ww / 2 + 1, yy + 1.1, sz - ww / 2 + 1], [x + ww / 2 - 1, yy + 1.1, sz - ww / 2 + 1], [x + ww / 2 - 1, yy + 1.1, sz + ww / 2 - 1], [x - ww / 2 + 1, yy + 1.1, sz + ww / 2 - 1]];
+    const c1: V3[] = [[x - nw / 2, yy + 4.6, sz - nw / 2], [x + nw / 2, yy + 4.6, sz - nw / 2], [x + nw / 2, yy + 4.6, sz + nw / 2], [x - nw / 2, yy + 4.6, sz + nw / 2]];
+    for (let k = 0; k < 4; k++) out.push(fix({ p: [c0[k], c0[(k + 1) % 4], c1[(k + 1) % 4], c1[k]], c: i % 2 ? '#9C9894' : '#8E8A86', obj: true, g, o: 0 }, [x, yy + 2, sz]));
+    yy += 4.6; ww = nw;
+  }
+  ellipsoid(out, [x, yy + 1.4, sz], [ww * 0.55, 1.8, ww * 0.55], '#8E8A86', 14, 6);
+  loft(out, [ring(x, yy + 2.8, sz, 1.4, 12), ring(x, yy + 4.2, sz, 2.2, 12), ring(x, yy + 5.6, sz, 1.2, 12), ring(x, yy + 6.4, sz, 0.5, 12), [[x, yy + 9, sz]]], [goldD, goldC, '#F4CC5A', goldC], [x, yy + 5, sz]);
+  // flag on a pole at the top
+  box(out, x + 2, yy + 3, sz, 0.35, 16, 0.35, '#6A4A2A');
+  out.push({ p: [[x + 2, yy + 19, sz], [x + 11, yy + 16.5, sz - 1], [x + 2, yy + 14, sz]], c: '#F07A1E', obj: true, n: NZ, flat: true });
+  return { top: [x, yy + 8, sz] as V3, emblem: [x, y + h + gh * 0.42, z0 - 0.8] as V3, door: [x, y, z0] as V3 };
+};
+/** prayer-flag strings (small triangles) from a point down to the facade corners */
+export const bunting = (out: Poly[], from: V3, to: V3, n = 18, f = 0) => {
+  const cols = ['#E8402A', '#F0A020', '#2A7AD8', '#F4E8D8', '#3AA04A'];
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, sag = Math.sin(t * Math.PI) * 6;
+    const p: V3 = [from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t - sag, from[2] + (to[2] - from[2]) * t];
+    const sw = Math.sin(f / 5 + i) * 0.4;
+    out.push({ p: [[p[0] - 0.9, p[1], p[2]], [p[0] + 0.9, p[1], p[2]], [p[0] + sw, p[1] - 2.2, p[2] - 0.3]], c: cols[i % cols.length], obj: true, n: NZ, flat: true, bias: 3 });
+  }
+};
+/** round emblem on the gable: stone disc with a gold trishul (2D, sized by distance) */
+export const emblemActor = (at: V3, r = 4.2): Actor => ({
+  at, bias: 6, render: (sx, sy, k) => <g transform={`translate(${sx},${sy}) scale(${k})`}>
+    <circle r={r} fill="#6E6A66" /><circle r={r * 0.82} fill="#9A9690" /><circle r={r * 0.82} fill="none" stroke="#5A5652" strokeWidth={0.25} />
+    <path d={`M0 ${r * 0.6} L0 ${-r * 0.55} M${-r * 0.32} ${-r * 0.1} Q${-r * 0.32} ${r * 0.18} 0 ${r * 0.2} Q${r * 0.32} ${r * 0.18} ${r * 0.32} ${-r * 0.1} M${-r * 0.32} ${-r * 0.1} L${-r * 0.32} ${-r * 0.42} M${r * 0.32} ${-r * 0.1} L${r * 0.32} ${-r * 0.42}`} stroke="#D8A030" strokeWidth={r * 0.1} fill="none" strokeLinecap="round" />
+  </g>,
+});
+
+/* ---------- NANDI statue (dark stone, seated, faces +z toward the temple) ---------- */
+export const nandi = (out: Poly[], x: number, y: number, z: number, s = 1) => {
+  const st = '#3A3840', stL = '#4E4C56';
+  box(out, x, y, z, 11 * s, 3 * s, 17 * s, '#7E7A76', '#9C9894');
+  box(out, x, y + 3 * s, z, 10.4 * s, 0.4 * s, 16.4 * s, '#C8202A', '#D8303A');
+  const b = y + 3 * s;
+  ellipsoid(out, [x, b + 4.4 * s, z - 0.5 * s], [4.6 * s, 4.2 * s, 7.6 * s], st, 24, 14);
+  ellipsoid(out, [x, b + 7.6 * s, z + 3.2 * s], [3 * s, 2.4 * s, 3.2 * s], stL, 18, 10); // hump
+  ellipsoid(out, [x, b + 8.6 * s, z + 8 * s], [2.4 * s, 2.8 * s, 3.2 * s], st, 18, 12, 0); // head
+  ellipsoid(out, [x, b + 7.2 * s, z + 10.6 * s], [1.7 * s, 1.5 * s, 1.4 * s], stL, 10, 6); // muzzle
+  for (const sg of [-1, 1]) {
+    loft(out, [ring(x + sg * 1.5 * s, b + 10.6 * s, z + 7.6 * s, 0.45 * s, 8), [[x + sg * 2.8 * s, b + 12.6 * s, z + 7.4 * s]]], ['#6A6670'], [x + sg * 2 * s, b + 11.5 * s, z + 7.5 * s]);
+    ellipsoid(out, [x + sg * 2.6 * s, b + 9.4 * s, z + 7.0 * s], [0.9 * s, 0.4 * s, 0.6 * s], st, 10, 6);
+    ellipsoid(out, [x + sg * 4 * s, b + 1.4 * s, z + 3.6 * s], [1.4 * s, 1.1 * s, 3.2 * s], stL, 16, 8); // folded front legs
+    ellipsoid(out, [x + sg * 4.2 * s, b + 2.2 * s, z - 4.4 * s], [1.7 * s, 2 * s, 3 * s], stL, 16, 8); // hind thighs
+  }
+  // red cloth with gold border over the back
+  const g = nextG(), cz0 = z - 3.8 * s, cz1 = z + 2.2 * s;
+  for (const sg of [-1, 1]) {
+    out.push({ p: [[x, b + 8.7 * s, cz0], [x, b + 8.7 * s, cz1], [x + sg * 5 * s, b + 4.2 * s, cz1], [x + sg * 5 * s, b + 4.2 * s, cz0]], c: '#C8202A', obj: true, n: [sg * 0.7, 0.7, 0], g, o: 0, bias: 4 });
+    out.push({ p: [[x + sg * 4.6 * s, b + 4.6 * s, cz0], [x + sg * 4.6 * s, b + 4.6 * s, cz1], [x + sg * 5.1 * s, b + 3.6 * s, cz1], [x + sg * 5.1 * s, b + 3.6 * s, cz0]], c: goldC, obj: true, n: [sg, 0.2, 0], g, o: 1, bias: 4 });
+  }
+  return { neck: [x, b + 7.4 * s, z + 6.4 * s] as V3 };
+};
+
+/* ---------- pilgrim (simple 3D devotee) ---------- */
+export const pilgrim = (out: Poly[], x: number, y: number, z: number, cloth: string, s = 1, female = false, seed = 0) => {
+  loft(out, [ring(x, y, z, (female ? 1.7 : 1.3) * s, 10), ring(x, y + 4 * s, z, 1.2 * s, 10), ring(x, y + 6.6 * s, z, 1.35 * s, 10), ring(x, y + 7.4 * s, z, 0.7 * s, 10), [[x, y + 7.6 * s, z]]], [cloth, cloth, cloth, cloth], [x, y + 4 * s, z]);
+  ellipsoid(out, [x, y + 8.6 * s, z], [1 * s, 1.15 * s, 1 * s], '#C88A5A', 10, 7);
+  ellipsoid(out, [x, y + 9.1 * s, z + 0.15 * s], [1.05 * s, 0.85 * s, 1.05 * s], female ? cloth : hash(seed, 5) > 0.5 ? '#F0E8D8' : '#2A1A14', 10, 6);
+};
+
+/* ---------- KEDARNATH SHIVLING: rough triangular dark rock (the bull's hump) on a brass base ---------- */
+/** height of the rock at (u,w) in local units: ridge rising from left to a peak right of centre, steep right side */
+export const shivH = (u: number, w: number, H = 11) => {
+  const L = 15, Wd = 8;
+  const e = 1 - (u / L) ** 2 - (w / Wd) ** 2; if (e <= 0) return 0;
+  const tri = u < 4 ? (u + L) / (4 + L) : Math.max(0, 1 - (u - 4) / (L - 4) * 1.15);
+  const ridge = Math.exp(-((w / (Wd * 0.62)) ** 2));
+  const rough = (hash(Math.round(u * 1.3), Math.round(w * 1.3), 3) - 0.5) * 0.8;
+  return Math.max(0, H * tri * ridge * Math.min(1, e * 2.2) + rough * Math.min(1, e * 3));
+};
+export const shivling = (out: Poly[], x: number, y: number, z: number, s = 1) => {
+  const nu = 30, nw = 16, L = 15, Wd = 8;
+  const P = (i: number, j: number): V3 => { const u = -L + (2 * L * i) / nu, w = -Wd + (2 * Wd * j) / nw; return [x + u * s, y + 0.9 * s + shivH(u, w) * s, z + w * s]; };
+  const cols = ['#322E2C', '#36312E'];
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nw; j++) {
+    const a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1);
+    if (a[1] + b[1] + c[1] + d[1] - 4 * (y + 0.9 * s) < 0.05) continue;
+    const col = cols[Math.floor(hash(i, j, 11) * cols.length)];
+    for (const tri of [[a, b, c], [a, c, d]]) out.push(fix({ p: tri, c: col, obj: true, bias: 2 }, [x, y - 6 * s, z]));
+  }
+  // brass base ring (jalaheri)
+  const ringPts = (r: number, yy: number, n = 28): V3[] => Array.from({ length: n }, (_, i) => { const t = (i / n) * Math.PI * 2; return [x + Math.cos(t) * (L + r) * s, yy, z + Math.sin(t) * (Wd + r) * s]; });
+  loft(out, [ringPts(1.6, y, 28), ringPts(1.6, y + 0.9 * s, 28), ringPts(-0.2, y + 0.9 * s, 28)], [goldD, goldC], [x, y - 2, z]);
+};
+/** garlands draped over the shivling ridge (actors) */
+export const shivGarlands = (x: number, y: number, z: number, s = 1): Actor[] => {
+  const line = (u0: number, w0: number, u1: number, w1: number, n = 22): V3[] => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = u0 + (u1 - u0) * t, w = w0 + (w1 - w0) * t; return [x + u * s, y + 1.2 * s + shivH(u, w) * s, z + w * s]; });
+  return [
+    ...garland(line(-12, -2.2, 4, -1.6), 0.7 * s, 0.42 * s),
+    ...garland(line(-6, -6.6, 4.5, -0.4, 16), 0.7 * s, 0.42 * s, ['#FFB020', '#FF8A1E']),
+    ...garland(line(1, -6.8, 9, -0.8, 14), 0.7 * s, 0.42 * s, ['#E8501E', '#FF8A1E', '#FFB020']),
+    ...garland(line(-14, -5, 13, -5.5, 30), 0.8 * s, 0.45 * s),
+  ];
+};
+
+/* ---------- garbhagriha interior: stone-tile floor, warm brick walls with wooden beams, ceiling ---------- */
+export const sanctum = (out: Poly[], cz = 25) => {
+  const wallCols = ['#8A5A32', '#7E5230', '#94643A', '#734A2A', '#9A6A40'];
+  // floor tiles
+  for (let i = -6; i < 6; i++) for (let j = -3; j < 7; j++) {
+    const x0 = i * 7, z0 = cz - 25 + j * 7, c = ['#5A3A24', '#64422A', '#4E3220'][Math.floor(hash(i, j, 2) * 3)];
+    out.push({ p: [[x0 + 0.15, 0, z0 + 0.15], [x0 + 6.85, 0, z0 + 0.15], [x0 + 6.85, 0, z0 + 6.85], [x0 + 0.15, 0, z0 + 6.85]], c, n: [0, 1, 0], bias: -40 });
+  }
+  brickFace(out, [-42, 0, cz + 20], X, Y, NZ, [[0, 0], [84, 0], [84, 46], [0, 46]], () => true, { bw: 5, bh: 2.4, mortar: '#3A2414', cols: wallCols, bias: -60 });
+  brickFace(out, [-36, 0, cz - 30], Z, Y, X, [[0, 0], [50, 0], [50, 46], [0, 46]], () => true, { bw: 5, bh: 2.4, mortar: '#3A2414', cols: wallCols, bias: -50 });
+  brickFace(out, [36, 0, cz - 30], Z, Y, NX, [[0, 0], [50, 0], [50, 46], [0, 46]], () => true, { bw: 5, bh: 2.4, mortar: '#3A2414', cols: wallCols, bias: -50 });
+  for (const yy of [16, 26, 36]) box(out, 0, yy, cz + 19, 84, 1.2, 1.6, '#6A3A1A', '#C8862E');
+  out.push({ p: [[-40, 46, cz - 30], [40, 46, cz - 30], [40, 46, cz + 20], [-40, 46, cz + 20]], c: '#2A1A10', n: [0, -1, 0], bias: -70 });
+};
+/** small clay diya on the floor (flame via flameActors) */
+export const diya = (out: Poly[], x: number, y: number, z: number, s = 1) => {
+  loft(out, [ring(x, y, z, 0.6 * s, 10), ring(x, y + 0.5 * s, z, 1.4 * s, 10), ring(x, y + 0.7 * s, z, 1.5 * s, 10), [[x, y + 0.6 * s, z]]], ['#9A4A1E', '#B85A24', '#4A2410'], [x, y + 0.3, z]);
+};
+
+/* ---------- 2D overlays ---------- */
+/** flock of birds crossing the sky (flapping V shapes) */
+export const Birds: React.FC<{ f: number; n?: number; y?: number; speed?: number; dir?: 1 | -1 }> = ({ f, n = 9, y = 260, speed = 2.2, dir = 1 }) => (
+  <g>{Array.from({ length: n }, (_, i) => {
+    const x = dir > 0 ? -60 + ((f * speed + i * 47 + hash(i, 1) * 80) % 700) : 600 - ((f * speed + i * 47) % 700);
+    const yy = y + hash(i, 2) * 160 - i * 6 + Math.sin(f / 9 + i) * 6, s = 0.7 + hash(i, 3) * 0.9, w = Math.sin(f / 2.2 + i * 1.3);
+    return <g key={i} transform={`translate(${x},${yy}) scale(${dir * s},${s})`}>
+      <path d={`M-14 ${-6 * w} Q-7 ${-2 - 4 * w} 0 0 Q7 ${-2 - 4 * w} 14 ${-6 * w}`} stroke="#3A3440" strokeWidth={3} fill="none" strokeLinecap="round" />
+      <path d={`M-13 ${-6 * w} Q-7 ${-3 - 4 * w} 0 -1`} stroke="#E8E4F0" strokeWidth={1.2} fill="none" />
+    </g>;
+  })}</g>
+);
+/** falling flower petals (marigold / rose) */
+export const Petals: React.FC<{ f: number; n?: number }> = ({ f, n = 26 }) => (
+  <g>{Array.from({ length: n }, (_, i) => {
+    const sp = 0.8 + hash(i, 4) * 1.3, y = ((f * sp * 2.2 + hash(i, 5) * 1000) % 1020) - 40, x = hash(i, 6) * 540 + Math.sin(f / 14 + i) * 18;
+    const c = ['#E8501E', '#FF9A1E', '#C81E3A', '#FFC020'][i % 4];
+    return <ellipse key={i} cx={x} cy={y} rx={3 + hash(i, 7) * 2} ry={1.6} fill={c} transform={`rotate(${f * 4 + i * 40},${x},${y})`} opacity={0.9} />;
+  })}</g>
+);
+/** soft light rays behind a point (sky) */
+export const SkyRays: React.FC<{ cx: number; cy: number; f: number; op?: number }> = ({ cx, cy, f, op = 0.12 }) => (
+  <g opacity={op}>{Array.from({ length: 14 }, (_, i) => <path key={i} transform={`translate(${cx},${cy}) rotate(${i * 25.7 + Math.sin(f / 60) * 4})`} d="M-14 0 L-60 -700 L60 -700 L14 0Z" fill="#FFF4E0" />)}</g>
+);
+export { peak, project };
+export type { Cam };
+```
+
+<!-- FILE: src/kedar-sets.tsx -->
+```tsx
+// Ready "sets" for the Kedarnath reel: exterior (temple + Nandi + pilgrims + lamps + giant snow peak) and interior (garbhagriha + shivling).
+import React from 'react';
+import { World3D, Cam, Poly, V3, WTime } from './world3d';
+import { kedarTemple, nandi, pilgrim, lampStand, lampTops, flameActors, bunting, emblemActor, shivling, shivGarlands, sanctum, bell, diya, peak, KEDAR_VALLEY_SEED, garland } from './kedar3d';
+
+export const Z0 = 250, TY = 12; // facade z, plinth top
+const PIL: [number, number, string, boolean][] = [
+  [-9, -9, '#E07A1E', false], [-5, -11, '#C8202A', true], [7, -9.5, '#E8D8C0', false], [11, -11, '#D84A8A', true], [-14, -5, '#2A7A4A', true],
+  [15, -5, '#F0A020', false], [-3, -26, '#3A5AA8', false], [5, -34, '#E07A1E', true], [-18, -40, '#C8202A', false], [20, -44, '#F4E8D8', false],
+];
+let extCache: { polys: Poly[]; top: V3; emblem: V3 } | null = null;
+const buildExt = () => {
+  if (extCache) return extCache;
+  const out: Poly[] = [];
+  peak(out, 0, 560, 300, 380, 7, '#7C84A2', '#F4F6FB', 0.28);
+  peak(out, -260, 600, 220, 300, 8, '#7C84A2', '#F4F6FB', 0.32);
+  peak(out, 250, 620, 240, 320, 9, '#7C84A2', '#F4F6FB', 0.3);
+  const t = kedarTemple(out, 0, TY, Z0);
+  nandi(out, 6, 8, Z0 - 40, 1.0);
+  PIL.forEach(([x, dz, c, fem], i) => pilgrim(out, x, dz > -14 ? TY : 8, Z0 + dz, c, 1, fem, i));
+  for (const sx of [-10, 10]) lampStand(out, sx, TY, Z0 - 3, 11);
+  bunting(out, t.top, [-23, TY + 28, Z0 - 1], 20); bunting(out, t.top, [23, TY + 28, Z0 - 1], 20);
+  extCache = { polys: out, top: t.top, emblem: t.emblem };
+  return extCache;
+};
+const extExtra = (o: Poly[]) => { o.push(...buildExt().polys); };
+
+export const KedarExterior: React.FC<{ f: number; cam: Cam; time?: WTime; overSky?: React.ReactNode }> = ({ f, cam, time = 'dusk', overSky }) => {
+  const e = buildExt();
+  const actors = [
+    emblemActor(e.emblem),
+    ...flameActors(f, [...lampTops(-10, TY, Z0 - 3, 11), ...lampTops(10, TY, Z0 - 3, 11)], 1.0),
+    ...garland([[3.6, 8 + 3 + 7.6, Z0 - 40 + 5.6], [6, 8 + 3 + 6.2, Z0 - 40 + 7.4], [8.4, 8 + 3 + 7.6, Z0 - 40 + 5.6]], 0.55, 0.42),
+  ];
+  return <World3D f={f} cam={cam} preset="kedarnath" seed={KEDAR_VALLEY_SEED} time={time} extra={extExtra} actors={actors} overSky={overSky} fog={[200, 1400, 0.55]} />;
+};
+
+/* interior: shivling at (0,0,25) */
+let intCache: Poly[] | null = null;
+const intExtra = (o: Poly[]) => {
+  if (!intCache) { intCache = []; sanctum(intCache, 25); shivling(intCache, 0, 0, 25, 1); for (const [x, z] of [[-22, 22], [22, 22], [-27, 34], [27, 34]]) lampStand(intCache, x, 0, z, 16); diya(intCache, 0, 0, 6, 1.2); }
+  o.push(...intCache);
+};
+export const KedarInterior: React.FC<{ f: number; cam: Cam; bells?: boolean }> = ({ f, cam, bells = true }) => {
+  const dyn: Poly[] = [];
+  if (bells) { bell(dyn, [-12, 46, 14], 1.3, Math.sin(f / 11) * 14, 12); bell(dyn, [12, 46, 18], 1.3, Math.sin(f / 13 + 1) * 12, 9); bell(dyn, [0, 46, 30], 1.1, Math.sin(f / 9 + 2) * 10, 16); }
+  const flames = [...[[-22, 22], [22, 22], [-27, 34], [27, 34]].flatMap(([x, z]) => lampTops(x, 0, z, 16)), [0, 1.0, 6] as V3];
+  const actors = [...shivGarlands(0, 0, 25, 1), ...flameActors(f, flames, 1.3)];
+  const glow = <g><defs><radialGradient id="kInGlow"><stop offset="0" stopColor="#FFC060" stopOpacity="0.22" /><stop offset="1" stopColor="#FFC060" stopOpacity="0" /></radialGradient></defs><ellipse cx={270} cy={600} rx={330} ry={300} fill="url(#kInGlow)" /></g>;
+  return (
+    <g>
+      <World3D f={f} cam={cam} preset="void" time="interior" extra={intExtra} dyn={dyn} actors={actors} noGroundFill fog={[60, 400, 0.35]} />
+      {glow}
+    </g>
+  );
+};
+```
+
+<!-- FILE: src/scenes.kedar-clip.tsx -->
+```tsx
+// KEDARNATH 10 s TEST CLIP (reference style, real 3D toon): fly from outside over Nandi through the door, into the
+// garbhagriha, then a close side shot of the triangular shivling. Voice = first 11.3 s of the reference (test only).
+import React from 'react';
+import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
+import { Scene3D, CamRig, shotPath } from './toon/kit3d';
+import { KedarExterior, KedarInterior } from './toon/kedar';
+import { Birds, Petals, SkyRays } from './kedar3d';
+import { Snow } from './deva';
+
+type SP = { t0: number; dur: number };
+const flash = (f: number, a: number, b: number, c = '#FFE2B0') => <AbsoluteFill style={{ background: c, opacity: interpolate(f, [a, b], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) }} />;
+
+// 0 - 5.3 s: one continuous move: low behind Nandi -> rise over him -> glide up the steps -> into the doorway
+const S1: React.FC<SP> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const shot = shotPath(f, [
+    [0, { pos: [16, 7, -92], look: [0, 40, 10], fov: 62 }],
+    [48, { pos: [3, 20, -62], look: [0, 34, 10], fov: 58 }],
+    [110, { pos: [1.5, 15, -28], look: [0, 17, 10], fov: 54 }],
+    [dur, { pos: [0, 11.5, -16], look: [0, 10, 20], fov: 50 }],
+  ]);
+  return (
+    <AbsoluteFill>
+      <Scene3D dur={dur} fadeIn={0} fog={['#C8B4D8', 400, 1800]} under={<SkyRays cx={270} cy={300} f={f} op={0.14} />}
+        overlay={<><g opacity={interpolate(f, [70, 105], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })}><Birds f={f} y={120} speed={2.6} /></g><Snow f={f} n={22} /></>}>
+        <CamRig shot={shot} /><KedarExterior f={f} />
+      </Scene3D>
+      {flash(f, dur - 10, dur)}
+    </AbsoluteFill>
+  );
+};
+// 5.3 - 8.0 s: inside the sanctum, slow push toward the shivling
+const S2: React.FC<SP> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const shot = shotPath(f, [[0, { pos: [0, 19, -50], look: [0, 9, 8], fov: 55 }], [dur, { pos: [0, 15, -34], look: [0, 8, 6], fov: 52 }]]);
+  return (
+    <AbsoluteFill>
+      <Scene3D dur={dur} fadeIn={0} sky="#1A0C06" overlay={<Petals f={f + 40} n={14} />}>
+        <CamRig shot={shot} /><KedarInterior f={f} />
+      </Scene3D>
+      <AbsoluteFill style={{ background: '#FFE2B0', opacity: interpolate(f, [0, 8], [1, 0], { extrapolateRight: 'clamp' }) }} />
+    </AbsoluteFill>
+  );
+};
+// 8.0 - 11.6 s: low side angle on the rough triangular rock, bells swinging, petals falling
+const S3: React.FC<SP> = ({ dur }) => {
+  const f = useCurrentFrame();
+  const shot = shotPath(f, [[0, { pos: [-21, 11, -23], look: [2, 5, 0], fov: 50 }], [dur, { pos: [-15, 9, -17], look: [3, 5, 0], fov: 45 }]]);
+  return (
+    <Scene3D dur={dur} fadeIn={4} sky="#1A0C06" overlay={<Petals f={f + 90} n={24} />}>
+      <CamRig shot={shot} /><KedarInterior f={f + 81} />
+    </Scene3D>
+  );
+};
+
+export const SCENES: { s: number; e: number; C: React.FC<SP> }[] = [
+  { s: 0, e: 5.3, C: S1 }, { s: 5.3, e: 8.0, C: S2 }, { s: 8.0, e: 11.6, C: S3 },
+];
+```
+
+<!-- FILE: src/scenes.toon-sheet.tsx -->
+```tsx
+// 3D TOON ASSET SHEET (Kedarnath): one panel per second.
+import React from 'react';
+import { useCurrentFrame } from 'remotion';
+import { Scene3D, CamRig } from './toon/kit3d';
+import { KedarExterior, KedarInterior } from './toon/kedar';
+import { Birds, Petals, SkyRays } from './kedar3d';
+
+type SP = { t0: number; dur: number };
+const Label: React.FC<{ t: string; sub?: string }> = ({ t, sub }) => (
+  <g>
+    <rect x={100} y={848} width={340} height={sub ? 84 : 62} rx={14} fill="#140610" opacity={0.85} stroke="#C99A3A" strokeWidth={1.5} />
+    <text x={270} y={890} textAnchor="middle" fontFamily="Rozha" fontSize={32} fill="#F5C451">{t}</text>
+    {sub && <text x={270} y={918} textAnchor="middle" fontFamily="HindD" fontWeight={600} fontSize={16} fill="#E8D9C0">{sub}</text>}
+  </g>
+);
+const ext = (t: string, sub: string, pos: [number, number, number], look: [number, number, number], fov = 50, birds = false): React.FC<SP> => () => {
+  const f = useCurrentFrame() + 40;
+  return <Scene3D fadeIn={0} fog={['#C8B4D8', 400, 1800]} under={<SkyRays cx={270} cy={300} f={f} op={0.14} />} overlay={<>{birds && <Birds f={f} y={140} />}<Label t={t} sub={sub} /></>}>
+    <CamRig shot={{ pos, look, fov }} /><KedarExterior f={f} /></Scene3D>;
+};
+const int = (t: string, sub: string, pos: [number, number, number], look: [number, number, number], fov = 50): React.FC<SP> => () => {
+  const f = useCurrentFrame() + 40;
+  return <Scene3D fadeIn={0} sky="#1A0C06" overlay={<><Petals f={f} n={18} /><Label t={t} sub={sub} /></>}>
+    <CamRig shot={{ pos, look, fov }} /><KedarInterior f={f} /></Scene3D>;
+};
+const LIST: React.FC<SP>[] = [
+  ext('केदारनाथ मंदिर', 'धूसर पत्थर · त्रिकोण मुख · शिखर', [16, 7, -92], [0, 40, 10], 62, true),
+  ext('नंदी', 'काला पत्थर · लाल वस्त्र · गेंदे की माला', [-14, 12, -72], [8, 9, -44], 42),
+  ext('मंदिर द्वार', 'दीपस्तंभ · घंटियाँ · श्रद्धालु', [4, 14, -38], [0, 14, 0], 50),
+  int('गर्भगृह', 'घंटियाँ · दीप · पीतल का आधार', [0, 15, -40], [0, 9, 8], 55),
+  int('त्रिकोणी शिला', 'केदारनाथ ज्योतिर्लिंग', [-16, 10, -20], [2, 5, 0], 48),
+  ext('घाटी', 'हिमालय · हिमशिखर', [-90, 70, -220], [0, 60, 200], 55, true),
+];
+export const SCENES = LIST.map((C, i) => ({ s: i, e: i + 1, C }));
+```
+
+<!-- FILE: src/scenes.kedar-sheet.tsx -->
+```tsx
+// ASSET SHEET for the Kedarnath reel (one panel per second).
+import React from 'react';
+import { Stage } from './chrome';
+import { useT } from './kit';
+import { Defs } from './deva';
+import { camLookAt, World3D } from './world3d';
+import { KedarExterior, KedarInterior, Z0, TY } from './kedar-sets';
+import { Birds, SkyRays, Petals } from './kedar3d';
+
+type SP = { t0: number; dur: number };
+const Label: React.FC<{ t: string; sub?: string }> = ({ t, sub }) => (
+  <g>
+    <rect x={100} y={848} width={340} height={sub ? 84 : 62} rx={14} fill="#140610" opacity={0.85} stroke="#C99A3A" strokeWidth={1.5} />
+    <text x={270} y={890} textAnchor="middle" fontFamily="Rozha" fontSize={32} fill="#F5C451">{t}</text>
+    {sub && <text x={270} y={918} textAnchor="middle" fontFamily="HindD" fontWeight={600} fontSize={16} fill="#E8D9C0">{sub}</text>}
+  </g>
+);
+const mk = (t: string, sub: string, body: (f: number) => React.ReactNode): React.FC<SP> => ({ t0, dur }) => {
+  const { f } = useT(t0);
+  return <Stage dur={dur} push={0}><Defs />{body(f + 30)}<Label t={t} sub={sub} /></Stage>;
+};
+const LIST: React.FC<SP>[] = [
+  mk('केदारनाथ मंदिर', 'धूसर पत्थर · त्रिकोण मुख · शिखर', (f) => <><KedarExterior f={f} cam={camLookAt([-8, 13, Z0 - 66], [2, 40, Z0], 62)} overSky={<SkyRays cx={270} cy={330} f={f} />} /><Birds f={f} y={150} /></>),
+  mk('नंदी', 'काला पत्थर · लाल वस्त्र · गेंदे की माला', (f) => <KedarExterior f={f} cam={camLookAt([-14, 17, Z0 - 64], [6, 15, Z0 - 38], 48)} />),
+  mk('मंदिर द्वार', 'दीपस्तंभ · श्रद्धालु', (f) => <KedarExterior f={f} cam={camLookAt([-8, 19, Z0 - 30], [0, 22, Z0], 54)} />),
+  mk('गर्भगृह', 'घंटियाँ · दीप · पीतल का आधार', (f) => <><KedarInterior f={f} cam={camLookAt([0, 16, -26], [0, 12, 28], 58)} /><Petals f={f} n={14} /></>),
+  mk('त्रिकोणी शिला', 'केदारनाथ ज्योतिर्लिंग', (f) => <><KedarInterior f={f} cam={camLookAt([-14, 13, -6], [2, 6, 25], 52)} /><Petals f={f} n={20} /></>),
+  mk('घाटी', 'हिमालय · मंदाकिनी', (f) => <KedarExterior f={f} cam={camLookAt([-70, 70, 60], [0, 40, 300], 60)} />),
+];
+export const SCENES = LIST.map((C, i) => ({ s: i, e: i + 1, C }));
 ```
