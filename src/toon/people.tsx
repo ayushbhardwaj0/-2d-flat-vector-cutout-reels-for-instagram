@@ -65,7 +65,7 @@ const ribbon = (pts: V3[], w = 0.45, seg = 60) => {
 const arc = (r: number, tube: number, a: number) => new THREE.TorusGeometry(r, tube, 8, 28, a);
 
 /* ---------- items held in a hand (hand origin, item hangs along -y of the forearm unless rotated) ---------- */
-export type Item = 'spear' | 'shankh' | 'chakra' | 'gada' | 'padma' | 'sword' | 'hammer' | 'chisel' | 'scale' | 'book' | 'none';
+export type Item = 'spear' | 'shankh' | 'chakra' | 'gada' | 'padma' | 'sword' | 'hammer' | 'chisel' | 'scale' | 'book' | 'danda' | 'pasha' | 'bundle' | 'mala' | 'none';
 /** keeps its children flat (horizontal) in WORLD space whatever the arm pose, e.g. Sudarshan chakra spinning on the fingertip */
 const Level: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const r = useRef<THREE.Group>(null);
@@ -128,6 +128,21 @@ export const HandItem: React.FC<{ item: Item; f: number }> = ({ item, f }) => {
     case 'chisel': return <mesh geometry={g.box} scale={[0.14, 1.8, 0.1]} position={[0, -1, -0.1]} material={toon('#9AA0AA')} />;
     case 'scale': return <mesh geometry={g.box} scale={[0.12, 4.2, 0.18]} position={[0, -1.6, -0.1]} rotation={[0, 0, 0.3]} material={toon('#C8A060')} />;
     case 'book': return <mesh geometry={g.box} scale={[1.2, 0.9, 0.35]} position={[0, -0.7, -0.3]} material={toon('#B5462E')} />;
+    case 'danda': return ( // Yama's staff of judgement: dark shaft, gold bands, gold knob
+      <group rotation={[Math.PI, 0, 0]}>
+        <mesh geometry={g.cyl} scale={[0.16, 12, 0.16]} position={[0, 2.5, 0]} material={toon('#2A1E24')} />
+        {[-2.6, 6.4, 7.6].map((y, i) => <mesh key={i} geometry={g.cyl} scale={[0.24, 0.35, 0.24]} position={[0, y, 0]} material={toon(GOLD)} />)}
+        <mesh geometry={g.sph} scale={[0.6, 0.75, 0.6]} position={[0, 8.6, 0]} material={toon(GOLD_L, { emissive: '#7A4A00', ei: 0.25 })} />
+        <mesh geometry={g.cone} scale={[0.3, 0.8, 0.3]} position={[0, 9.6, 0]} material={toon(GOLD)} />
+      </group>);
+    case 'pasha': return ( // noose: coiled rope loop hanging from the fist
+      <group position={[0, -1.3, -0.2]}>
+        <mesh geometry={g.tor} scale={[1.0, 1.25, 1.6]} position={[0, -0.6, 0]} material={toon('#B08A4A')} />
+        <mesh geometry={g.tor} scale={[0.75, 0.95, 1.6]} position={[0.15, -0.5, 0.1]} rotation={[0, 0.4, 0]} material={toon('#9A7438')} />
+        <mesh geometry={g.cyl} scale={[0.08, 1.6, 0.08]} position={[0, -2.3, 0]} material={toon('#9A7438')} />
+      </group>);
+    case 'bundle': return <group position={[0, -1.4, -0.3]}><mesh geometry={g.sph} scale={[1.1, 0.95, 0.9]} material={toon('#7A5A3A')} /><mesh geometry={g.cone} scale={[0.35, 0.6, 0.35]} position={[0, 0.95, 0]} material={toon('#6A4A2A')} /></group>;
+    case 'mala': return <group position={[0, -1.2, -0.25]}>{Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2; return <mesh key={i} geometry={g.sph} scale={0.13} position={[Math.sin(a) * 0.5, -Math.cos(a) * 0.9 - 0.3, 0]} material={toon('#6E3A1E')} />; })}</group>;
     default: return <mesh geometry={bell} visible={false} />;
   }
 };
@@ -175,9 +190,10 @@ const Hand: React.FC<{ skin: THREE.Material; side: 1 | -1; len: number; grip: bo
 
 /* ---------- face ---------- */
 export type Expr = 'calm' | 'angry' | 'sad' | 'anguish' | 'smile' | 'fierce';
-const Face: React.FC<{ skin: THREE.Material; skinD: string; expr: Expr; talk: number; blink: boolean; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; look?: number; fangs?: boolean; eyeC?: string }> = ({ skin, skinD, expr, talk, blink, tilak, beard, mustache, look = 0, fangs, eyeC = '#1A1210' }) => {
+const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; expr: Expr; talk: number; blink: boolean; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; look?: number; fangs?: boolean; eyeC?: string }> = ({ blind, skin, skinD, expr, talk, blink: blink0, tilak, beard, mustache, look = 0, fangs, eyeC = '#1A1210' }) => {
   const g = geo();
   const brow = { calm: [0.05, 0], angry: [-0.28, -0.12], fierce: [-0.32, -0.15], sad: [0.3, 0.12], anguish: [0.38, 0.18], smile: [0.1, 0.05] }[expr];
+  const blink = blink0 || !!blind;
   const lid = blink ? 0.08 : expr === 'sad' ? 0.55 : expr === 'calm' ? 0.8 : 1;
   const mo = Math.max(talk, expr === 'anguish' ? 0.75 : 0);
   const white = toon('#FBF8F2'), dark = toon('#0E0808'), ink = toon('#1A1012'), hi = toon('#FFFFFF', { emissive: '#FFFFFF', ei: 0.6 });
@@ -241,7 +257,7 @@ const Face: React.FC<{ skin: THREE.Material; skinD: string; expr: Expr; talk: nu
 };
 
 /* ---------- headwear ---------- */
-export type Head = 'kirit' | 'mukut' | 'asura' | 'sage' | 'deva';
+export type Head = 'kirit' | 'mukut' | 'asura' | 'sage' | 'deva' | 'helmet' | 'scarf' | 'band' | 'yama';
 const Headwear: React.FC<{ kind: Head; hair: string }> = ({ kind, hair }) => {
   const g = geo();
   const hairM = toon(hair);
@@ -249,7 +265,7 @@ const Headwear: React.FC<{ kind: Head; hair: string }> = ({ kind, hair }) => {
   const dome = useMemo(() => lathe([[1.08, 0], [1.14, 0.4], [1.0, 1.0], [0.6, 1.5], [0.25, 1.75], [0.01, 2.2]]), []);
   return (
     <group>
-      {kind !== 'sage' && <mesh geometry={g.halfS} scale={[1.07, 0.95, 1.05]} position={[0, 0.3, 0.2]} rotation={[-0.5, 0, 0]} material={hairM} />}
+      {kind !== 'sage' && kind !== 'band' && kind !== 'scarf' && <mesh geometry={g.halfS} scale={[1.07, 0.95, 1.05]} position={[0, 0.3, 0.2]} rotation={[-0.5, 0, 0]} material={hairM} />}
       {(kind === 'kirit' || kind === 'mukut' || kind === 'deva' || kind === 'asura') && <mesh geometry={g.sph} scale={[1.05, 1.3, 0.8]} position={[0, -0.4, 0.45]} material={hairM} />}
       {kind === 'kirit' && <group position={[0, 0.55, 0]}><Ink geo={kirit} mat={toon(GOLD)} w={0.03} />
         {[0.25, 1.0, 1.9, 2.7].map((y, i) => <mesh key={i} geometry={g.tor} scale={[[1.13, 0.97, 0.77, 0.47][i], [1.13, 0.97, 0.77, 0.47][i], 1.2]} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />)}
@@ -258,6 +274,14 @@ const Headwear: React.FC<{ kind: Head; hair: string }> = ({ kind, hair }) => {
         <mesh geometry={g.sph} scale={0.16} position={[0, 3.45, 0]} material={toon('#D3162A')} /><mesh geometry={g.sph} scale={0.22} position={[0, 1.2, -0.96]} material={toon('#D3162A')} /><mesh geometry={g.sph} scale={0.14} position={[0, 2.1, -0.72]} material={toon('#1E9A52')} /></group>}
       {(kind === 'mukut' || kind === 'deva') && <group position={[0, 0.55, 0]}><Ink geo={dome} mat={toon(GOLD)} w={0.03} /><mesh geometry={g.sph} scale={0.2} position={[0, 0.7, -1.02]} material={toon('#D3162A')} />{kind === 'mukut' && <mesh geometry={g.cone} scale={[0.25, 0.9, 0.25]} position={[0, 2.5, 0]} material={toon(GOLD_L)} />}</group>}
       {kind === 'asura' && <group position={[0, 0.55, 0]}><Ink geo={dome} mat={toon('#3A2A3A')} w={0.03} /><mesh geometry={g.tor} scale={[1.12, 1.12, 2]} rotation={[Math.PI / 2, 0, 0]} position={[0, 0.2, 0]} material={toon(GOLD_D)} />{[-1, 1].map((s) => <mesh key={s} geometry={g.cone} scale={[0.25, 1.3, 0.25]} position={[s * 0.8, 1.2, 0]} rotation={[0, 0, s * -0.5]} material={toon('#E8DCC8')} />)}</group>}
+      {kind === 'helmet' && <group position={[0, 0.35, 0]}><mesh geometry={g.halfS} scale={[1.16, 1.1, 1.16]} material={toon('#8A6A3A')} /><mesh geometry={g.tor} scale={[1.16, 1.16, 2]} rotation={[Math.PI / 2, 0, 0]} material={toon('#5A4022')} /><mesh geometry={g.cone} scale={[0.18, 0.7, 0.18]} position={[0, 1.4, 0]} material={toon('#5A4022')} /><mesh geometry={g.box} scale={[0.14, 0.9, 0.12]} position={[0, -0.25, -1.12]} material={toon('#5A4022')} /></group>}
+      {kind === 'scarf' && <group><mesh geometry={g.halfS} scale={[1.12, 1.05, 1.1]} position={[0, 0.25, 0.1]} rotation={[-0.3, 0, 0]} material={hairM} /><mesh geometry={g.sph} scale={[1.08, 1.0, 0.95]} position={[0, -0.75, 0.15]} material={hairM} /><mesh geometry={g.sph} scale={[0.4, 0.3, 0.8]} position={[0.8, 0.6, 0.8]} rotation={[0.3, 0.3, 0.5]} material={hairM} /></group>}
+      {kind === 'band' && <><mesh geometry={g.halfS} scale={[1.07, 0.9, 1.05]} position={[0, 0.3, 0.2]} rotation={[-0.5, 0, 0]} material={hairM} /><mesh geometry={g.sph} scale={[0.55, 0.62, 0.55]} position={[0, 1.2, 0.25]} material={hairM} /><mesh geometry={g.tor} scale={[0.5, 0.5, 1.5]} position={[0, 1.0, 0.25]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} /><mesh geometry={g.tor} scale={[1.1, 1.1, 1.3]} position={[0, 0.45, 0.05]} rotation={[Math.PI / 2 - 0.15, 0, 0]} material={toon(GOLD)} /><mesh geometry={g.sph} scale={0.13} position={[0, 0.5, -1.1]} material={toon('#1E9A52')} /><mesh geometry={g.sph} scale={[1.05, 1.2, 0.75]} position={[0, -0.6, 0.5]} material={hairM} /></>}
+      {kind === 'yama' && <group position={[0, 0.55, 0]}><Ink geo={dome} mat={toon('#C8901E')} w={0.03} />{[0.3, 1.0].map((y, i) => <mesh key={i} geometry={g.tor} scale={[[1.15, 1.0][i], [1.15, 1.0][i], 1.3]} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />)}
+        {Array.from({ length: 5 }, (_, i) => { const a = (i - 2) * 0.5; return <mesh key={i} geometry={g.cone} scale={[0.2, 0.9, 0.12]} position={[Math.sin(a) * 1.0, 1.55, -Math.cos(a) * 1.0]} rotation={[-0.25, 0, -a * 0.4]} material={toon(GOLD)} />; })}
+        <mesh geometry={g.sph} scale={0.24} position={[0, 0.75, -1.06]} material={toon('#D3162A')} /><mesh geometry={g.cone} scale={[0.3, 1.1, 0.3]} position={[0, 2.6, 0]} material={toon(GOLD_L)} />
+        {[-1, 1].map((sd) => <mesh key={sd} geometry={g.cone} scale={[0.22, 0.9, 0.22]} position={[sd * 1.05, 1.2, 0.1]} rotation={[0, 0, sd * -0.9]} material={toon('#E8DCC8')} />)}
+        <mesh geometry={g.sph} scale={[1.05, 1.3, 0.8]} position={[0, -0.95, 0.45]} material={hairM} /></group>}
       {kind === 'sage' && <><mesh geometry={g.halfS} scale={[1.07, 0.9, 1.05]} position={[0, 0.3, 0.2]} rotation={[-0.5, 0, 0]} material={hairM} /><mesh geometry={g.sph} scale={[0.5, 0.6, 0.5]} position={[0, 1.15, 0.2]} material={hairM} /><mesh geometry={g.sph} scale={[1.05, 1.35, 0.8]} position={[0, -0.5, 0.45]} material={hairM} /></>}
       {/* earrings */}
       {[-1, 1].map((s) => <mesh key={s} geometry={g.tor} scale={[0.22, 0.22, 2]} position={[s * 1.02, -0.45, 0.05]} rotation={[0, Math.PI / 2, 0]} material={toon(GOLD)} />)}
@@ -268,7 +292,7 @@ const Headwear: React.FC<{ kind: Head; hair: string }> = ({ kind, hair }) => {
 /* ---------- full character ---------- */
 export type Look = {
   skin: string; skinD: string; build?: number; height?: number;
-  head: Head; hair: string; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; fangs?: boolean; eyeC?: string;
+  head: Head; hair: string; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; fangs?: boolean; eyeC?: string; blind?: boolean;
   dhoti: string; dhotiD: string; sash?: string; chest?: 'bare' | 'armor' | 'kavach' | 'robe'; robe?: string;
   necklace?: 'gold' | 'rudraksh' | 'vaijayanti' | 'none'; halo?: string;
 };
@@ -315,7 +339,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
         {/* neck + head */}
         <mesh geometry={g.cyl} scale={[0.5, 0.9, 0.5]} position={[0, 4.2 * h, 0]} material={skin} />
         <group position={[0, 5.3 * h + Math.sin(f / 30) * 0.03, 0]} rotation={[(pose.headTilt ?? 0) * Math.PI / 180, (pose.headTurn ?? 0) * Math.PI / 180, 0]}>
-          <Face skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} look={look2} fangs={L.fangs} eyeC={L.eyeC} />
+          <Face blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} look={look2} fangs={L.fangs} eyeC={L.eyeC} />
           <Headwear kind={L.head} hair={L.hair} />
         </group>
         {/* arms */}
@@ -336,3 +360,13 @@ export const VISHNU: Look = { skin: '#4A72C8', skinD: '#3558A8', head: 'kirit', 
 export const VISHWAKARMA: Look = { skin: '#D9A27A', skinD: '#BE845A', head: 'sage', hair: '#F2EEE6', tilak: 'red', beard: '#F2EEE6', mustache: '#F2EEE6', dhoti: '#E8822A', dhotiD: '#B8601A', chest: 'robe', robe: '#F0A040', necklace: 'rudraksh', build: 1.05 };
 export const DEVA = (c: string): Look => ({ skin: '#E8B88A', skinD: '#C8966A', head: 'deva', hair: '#1A1210', tilak: 'red', dhoti: c, dhotiD: '#8A6A3A', sash: '#F4EEE2', necklace: 'gold' });
 export const POSE_STAND: Pose = { arms: [{ sz: 8, el: 12 }, { sz: 8, el: 12 }] };
+
+/* ---------- Vidura reel (researched): Yama = rain-cloud dark complexion, red + gold garments, crown, danda + pasha, buffalo; sages; Kuru court ---------- */
+export const YAMA: Look = { skin: '#3E4E6E', skinD: '#2C3854', head: 'yama', hair: '#0E0A12', tilak: 'red', mustache: '#0E0A12', eyeC: '#6A1A14', dhoti: '#A8141E', dhotiD: '#78101A', sash: '#E9A92E', chest: 'kavach', necklace: 'gold', halo: '#FF7A3A', build: 1.15, height: 1.05 };
+export const MANDAVYA: Look = { skin: '#C8936A', skinD: '#A87650', head: 'sage', hair: '#EDE8DE', tilak: 'tripundra', beard: '#EDE8DE', mustache: '#EDE8DE', dhoti: '#E8822A', dhotiD: '#B8601A', necklace: 'rudraksh', build: 0.88 };
+export const VIDURA: Look = { skin: '#D2A07A', skinD: '#B08060', head: 'band', hair: '#8A8680', tilak: 'vaishnav', beard: '#8A8680', mustache: '#8A8680', dhoti: '#F2EEE4', dhotiD: '#D8CFBE', sash: '#E9D9B0', chest: 'robe', robe: '#F4F0E6', necklace: 'rudraksh', build: 0.98 };
+export const YUDHISHTHIRA: Look = { skin: '#D8A47C', skinD: '#B8845C', head: 'mukut', hair: '#1A1210', tilak: 'vaishnav', mustache: '#1A1210', dhoti: '#F2E2B0', dhotiD: '#C8A860', sash: '#2A6AB8', necklace: 'gold', build: 1.02 };
+export const DHRITARASHTRA: Look = { skin: '#D6A27C', skinD: '#B6825C', head: 'mukut', hair: '#E8E4DC', tilak: 'red', beard: '#E8E4DC', mustache: '#E8E4DC', blind: true, dhoti: '#7A2A8A', dhotiD: '#5A1A6A', sash: '#E9A92E', necklace: 'gold', build: 1.15 };
+export const KING: Look = { skin: '#D6A07A', skinD: '#B6805A', head: 'mukut', hair: '#1A1210', tilak: 'red', mustache: '#1A1210', dhoti: '#C81E2A', dhotiD: '#9A1420', sash: '#E9A92E', necklace: 'gold', build: 1.1 };
+export const SOLDIER: Look = { skin: '#B67A50', skinD: '#965E3A', head: 'helmet', hair: '#1A1210', tilak: 'none', mustache: '#1A1210', dhoti: '#6A4A2A', dhotiD: '#4A321C', chest: 'armor', necklace: 'none', build: 1.08 };
+export const THIEF: Look = { skin: '#A8704A', skinD: '#88543A', head: 'scarf', hair: '#2A2A30', tilak: 'none', mustache: '#1A1210', dhoti: '#3A3A44', dhotiD: '#2A2A32', necklace: 'none', build: 0.95 };
