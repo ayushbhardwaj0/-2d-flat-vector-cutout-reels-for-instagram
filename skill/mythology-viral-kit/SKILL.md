@@ -64,6 +64,8 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
    - Middle-aged rishi = `RISHI_YUVA`: dark brown hair + bun, dark beard, tripundra, saffron dhoti + yellow uttariya.
    - Brahma = `BRAHMA`: four heads (three faces visible), golden crowns, white beards, four arms with `BRAHMA_ARMS` (mala, kamandal, padma, Vedas), flower garland, red drape, sun halo. ALWAYS seated in padmasana on `<LotusSeat kind="pink" />` with the `<Hamsa />` beside him; only in walking scenes show him standing with legs.
 
+25. **Quality (engine):** `Scene3D` renders with soft shadows, a light cinematic grade (saturation +12%, contrast +6%) and a soft vignette. **Character / asset sheets are always HD:** render each panel with `tools/stillsHD.sh` (`--scale=2`, 2160x3840) and downsample with LANCZOS to 1080x1920, then tile 3 per row (3240 px wide) into one JPEG (quality 92). Never send small blurry tiles. (`EffectComposer`/postprocessing bloom does NOT work inside Remotion's ThreeCanvas: the frame comes out blank; keep `post=false`.)
+
 ## Procedure
 0. **Environment:** `node -v` (>=18), `ffmpeg -version`, `python3 -c "import numpy, PIL"` (else `pip install numpy pillow --break-system-packages`), a browser for Remotion: `ls /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell` or `which chromium google-chrome`; else `npx remotion browser ensure`. If no browser can run, tell the user (Hindi) that video cannot be rendered here and stop. Use `--concurrency` = min(`nproc`, 2).
 1. **Get the LATEST kit from GitHub first (always).** The user keeps every update in the GitHub repo `ayushbhardwaj0/-2d-flat-vector-cutout-reels-for-instagram` (code at the repo root, newest rules in `skill/mythology-viral-kit/SKILL.md`), so they never have to re-upload this skill. Clone it:
@@ -3929,6 +3931,7 @@ import React, { useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
+import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import { useThree } from '@react-three/fiber';
 
 export type V3 = [number, number, number];
@@ -4053,7 +4056,7 @@ export const Flame: React.FC<{ at: V3; f: number; s?: number; seed?: number; glo
 
 /* ---------- scene wrapper ---------- */
 /** sky gradient (css) + 3D canvas + optional 2D overlay in the 540x960 design space; fades in over 5 frames */
-export const Scene3D: React.FC<{ sky?: string; children: React.ReactNode; overlay?: React.ReactNode; under?: React.ReactNode; fog?: [string, number, number]; fadeIn?: number; fadeOut?: number; dur?: number }> = ({ sky = 'linear-gradient(#2A3480,#6A66B8 45%,#E2A8C4 80%,#F4D0C8)', children, overlay, under, fog, fadeIn = 5, fadeOut = 0, dur = 999 }) => {
+export const Scene3D: React.FC<{ sky?: string; children: React.ReactNode; overlay?: React.ReactNode; under?: React.ReactNode; fog?: [string, number, number]; fadeIn?: number; fadeOut?: number; dur?: number; post?: boolean }> = ({ sky = 'linear-gradient(#2A3480,#6A66B8 45%,#E2A8C4 80%,#F4D0C8)', children, overlay, under, fog, fadeIn = 5, fadeOut = 0, dur = 999, post = false }) => {
   const f = useCurrentFrame();
   const op = Math.min(fadeIn > 0 ? interpolate(f, [0, fadeIn], [0, 1], { extrapolateRight: 'clamp' }) : 1, fadeOut ? interpolate(f, [dur - fadeOut, dur], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 1);
   return (
@@ -4061,16 +4064,37 @@ export const Scene3D: React.FC<{ sky?: string; children: React.ReactNode; overla
       <AbsoluteFill style={{ opacity: op }}>
         <AbsoluteFill style={{ background: sky }} />
         {under && <svg width={1080} height={1920} viewBox="0 0 540 960" style={{ position: 'absolute', inset: 0 }}>{under}</svg>}
-        <ThreeCanvas width={1080} height={1920} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} shadows flat style={{ position: 'absolute', inset: 0 }}>
+        <ThreeCanvas width={1080} height={1920} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} shadows="soft" flat style={{ position: 'absolute', inset: 0, filter: 'saturate(1.12) contrast(1.06)' }}>
           {fog && <fog attach="fog" args={[fog[0], fog[1], fog[2]]} />}
           {children}
+          {post && <EffectComposer multisampling={4}><Bloom intensity={0.55} luminanceThreshold={0.82} luminanceSmoothing={0.2} mipmapBlur /></EffectComposer>}
         </ThreeCanvas>
+        {/* cinematic vignette */}
+        <AbsoluteFill style={{ background: 'radial-gradient(ellipse 75% 60% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.32) 100%)', pointerEvents: 'none' }} />
         {overlay && <svg width={1080} height={1920} viewBox="0 0 540 960" style={{ position: 'absolute', inset: 0 }}>{overlay}</svg>}
       </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 export const useGeo = <T,>(fn: () => T, deps: any[] = []) => useMemo(fn, deps); // eslint-disable-line
+
+/** SKY-DIVE camera: starts up in the clouds looking at the horizon, circles around the subject while coming down,
+ *  tilts down and ends in a front close-up (the subject faces -z, so the move ends on the -z side by default).
+ *  target = point to end on (a character's face), turns = how much it circles (0.5 = half a circle). */
+export const camSkyDive = (f: number, dur: number, target: V3, o: { startH?: number; startR?: number; endR?: number; endH?: number; turns?: number; endA?: number; fov0?: number; fov1?: number } = {}): Shot => {
+  const { startH = 150, startR = 260, endR = 16, endH = target[1] + 0.6, turns = 0.5, endA = 0, fov0 = 62, fov1 = 40 } = o;
+  const t = ease(Math.min(1, f / dur));
+  const a = endA - turns * Math.PI * 2 * (1 - t);
+  const r = lerp(startR, endR, Math.pow(t, 0.7));
+  const h = lerp(startH, endH, Math.pow(t, 1.3));
+  const pos: V3 = [target[0] + Math.sin(a) * r, h, target[2] - Math.cos(a) * r];
+  // look: first far ahead at the horizon / clouds (same height), then down onto the subject
+  const dx = target[0] - pos[0], dz = target[2] - pos[2], d = Math.hypot(dx, dz) || 1;
+  const horizon: V3 = [pos[0] + (dx / d) * 600, h - 15, pos[2] + (dz / d) * 600];
+  const k = Math.min(1, Math.max(0, (t - 0.15) / 0.55));
+  const kk = k * k * (3 - 2 * k);
+  return { pos, look: [lerp(horizon[0], target[0], kk), lerp(horizon[1], target[1], kk), lerp(horizon[2], target[2], kk)], fov: lerp(fov0, fov1, t) };
+};
 ```
 
 <!-- FILE: src/toon/kedar.tsx -->

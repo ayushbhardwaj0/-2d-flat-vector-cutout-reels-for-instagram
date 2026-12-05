@@ -4,6 +4,7 @@ import React, { useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
+import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import { useThree } from '@react-three/fiber';
 
 export type V3 = [number, number, number];
@@ -128,7 +129,7 @@ export const Flame: React.FC<{ at: V3; f: number; s?: number; seed?: number; glo
 
 /* ---------- scene wrapper ---------- */
 /** sky gradient (css) + 3D canvas + optional 2D overlay in the 540x960 design space; fades in over 5 frames */
-export const Scene3D: React.FC<{ sky?: string; children: React.ReactNode; overlay?: React.ReactNode; under?: React.ReactNode; fog?: [string, number, number]; fadeIn?: number; fadeOut?: number; dur?: number }> = ({ sky = 'linear-gradient(#2A3480,#6A66B8 45%,#E2A8C4 80%,#F4D0C8)', children, overlay, under, fog, fadeIn = 5, fadeOut = 0, dur = 999 }) => {
+export const Scene3D: React.FC<{ sky?: string; children: React.ReactNode; overlay?: React.ReactNode; under?: React.ReactNode; fog?: [string, number, number]; fadeIn?: number; fadeOut?: number; dur?: number; post?: boolean }> = ({ sky = 'linear-gradient(#2A3480,#6A66B8 45%,#E2A8C4 80%,#F4D0C8)', children, overlay, under, fog, fadeIn = 5, fadeOut = 0, dur = 999, post = false }) => {
   const f = useCurrentFrame();
   const op = Math.min(fadeIn > 0 ? interpolate(f, [0, fadeIn], [0, 1], { extrapolateRight: 'clamp' }) : 1, fadeOut ? interpolate(f, [dur - fadeOut, dur], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 1);
   return (
@@ -136,10 +137,13 @@ export const Scene3D: React.FC<{ sky?: string; children: React.ReactNode; overla
       <AbsoluteFill style={{ opacity: op }}>
         <AbsoluteFill style={{ background: sky }} />
         {under && <svg width={1080} height={1920} viewBox="0 0 540 960" style={{ position: 'absolute', inset: 0 }}>{under}</svg>}
-        <ThreeCanvas width={1080} height={1920} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} shadows flat style={{ position: 'absolute', inset: 0 }}>
+        <ThreeCanvas width={1080} height={1920} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} shadows="soft" flat style={{ position: 'absolute', inset: 0, filter: 'saturate(1.12) contrast(1.06)' }}>
           {fog && <fog attach="fog" args={[fog[0], fog[1], fog[2]]} />}
           {children}
+          {post && <EffectComposer multisampling={4}><Bloom intensity={0.55} luminanceThreshold={0.82} luminanceSmoothing={0.2} mipmapBlur /></EffectComposer>}
         </ThreeCanvas>
+        {/* cinematic vignette */}
+        <AbsoluteFill style={{ background: 'radial-gradient(ellipse 75% 60% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.32) 100%)', pointerEvents: 'none' }} />
         {overlay && <svg width={1080} height={1920} viewBox="0 0 540 960" style={{ position: 'absolute', inset: 0 }}>{overlay}</svg>}
       </AbsoluteFill>
     </AbsoluteFill>
