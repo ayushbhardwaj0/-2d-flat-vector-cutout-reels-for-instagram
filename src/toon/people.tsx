@@ -205,10 +205,10 @@ const lowerLip = (bend: number) => extrudeWrapped('ll' + bend, [
   ...curvePts([[0.17, 0.0], [0.13, -0.045], [0.05, -0.078], [-0.05, -0.078], [-0.13, -0.045], [-0.17, 0.0]]).slice(1),
 ], 0.04, 0.022, 1.3, bend);
 /** one half of a moustache: starts under the nose centre, drapes out and down past the mouth corner */
-const moustacheHalf = () => extrudeWrapped('mu', [
-  ...curvePts([[-0.01, 0.0], [0.12, -0.015], [0.24, -0.06], [0.33, -0.14], [0.36, -0.19]]),
-  ...curvePts([[0.36, -0.19], [0.3, -0.115], [0.2, -0.07], [0.1, -0.052], [-0.01, -0.045]]).slice(1),
-], 0.05, 0.025, 1.1);
+const moustacheHalf = () => extrudeWrapped('mu3', [
+  ...curvePts([[-0.01, 0.0], [0.1, 0.0], [0.22, -0.04], [0.34, -0.14], [0.42, -0.3], [0.44, -0.42]]),
+  ...curvePts([[0.44, -0.42], [0.35, -0.33], [0.26, -0.23], [0.16, -0.16], [0.07, -0.135], [-0.01, -0.13]]).slice(1),
+], 0.08, 0.04, 1.1);
 
 const Hand: React.FC<{ skin: THREE.Material; side: 1 | -1; len: number; grip: boolean; mudra?: 'gyan' }> = ({ skin, side, len, grip, mudra }) => {
   const g = geo(), c = grip ? 1.1 : mudra ? 0.12 : 0.35; // finger curl
@@ -241,7 +241,8 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
   const white = toon('#FBF8F2'), dark = toon('#0E0808'), ink = toon('#1A1012'), hi = toon('#FFFFFF', { emissive: '#FFFFFF', ei: 0.6 });
   const lidArc = useMemo(() => arc(1, 0.11, Math.PI), []), browArc = useMemo(() => arc(1, 0.16, Math.PI * 0.8), []);
   const lipC = useMemo(() => '#' + new THREE.Color(skinD).lerp(new THREE.Color('#A8464E'), beard ? 0.6 : 0.5).getHexString(), [skinD, beard]);
-  const beardD = useMemo(() => beard ? '#' + new THREE.Color(beard).multiplyScalar(0.8).getHexString() : '#888', [beard]);
+  const beardD = useMemo(() => beard ? '#' + new THREE.Color(beard).multiplyScalar(0.78).getHexString() : '#888', [beard]);
+  const beardL = useMemo(() => beard ? '#' + new THREE.Color(beard).lerp(new THREE.Color('#FFFFFF'), 0.35).getHexString() : '#AAA', [beard]);
   const lipD = useMemo(() => '#' + new THREE.Color(lipC).multiplyScalar(0.82).getHexString(), [lipC]);
   const lipH = useMemo(() => '#' + new THREE.Color(lipC).lerp(new THREE.Color('#FFFFFF'), 0.08).getHexString(), [lipC]);
   const tearM = useMemo(() => new THREE.MeshToonMaterial({ color: '#BFE6FF', emissive: '#6AB8FF', emissiveIntensity: 0.35, transparent: true, opacity: 0.85 }), []);
@@ -304,17 +305,29 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
         })()}
         {fangs && <>{[-1, 1].map((s) => <mesh key={s} geometry={g.cone} scale={[0.05, 0.16, 0.05]} position={[s * 0.12, -0.1, -0.04]} rotation={[Math.PI, 0, 0]} material={white} />)}</>}
       </group>
-      {mustache && <group position={[0, -0.395, beard ? -0.99 : -0.95]}>{[-1, 1].map((s) => <mesh key={s} geometry={moustacheHalf()} scale={[s, 1, 1]} material={toon(mustache, { side: THREE.DoubleSide } as any)} />)}</group>}
-      {beard && <>{/* beard starts BELOW the lips (U round the jaw) so the mouth stays visible; rishis get a long flowing beard */}
-        <Ink geo={g.sph} mat={toon(beard)} scale={[0.82, 0.68, 0.55]} position={[0, -1.18, -0.52]} w={0.03} />
-        {[-1, 1].map((sd) => <mesh key={'sb' + sd} geometry={g.sph} scale={[0.14, 0.42, 0.3]} position={[sd * 0.8, -0.48, -0.3]} rotation={[0, sd * 0.35, sd * 0.12]} material={toon(beard)} />)}
-        {beardLong
-          ? <group position={[0, -1.5, -0.7]} rotation={[0.28, 0, 0]}>
-              <Ink geo={g.sph} mat={toon(beard)} scale={[0.72, 1.0, 0.46]} position={[0, -0.6, -0.12]} w={0.03} />
-              <Ink geo={g.cone} mat={toon(beard)} scale={[0.56, 0.9, 0.34]} position={[0, -1.75, -0.16]} rotation={[Math.PI, 0, 0]} w={0.03} />
-              {[-1, 0, 1].map((k) => <mesh key={k} geometry={g.box} scale={[0.04, 1.4, 0.02]} position={[k * 0.25, -0.95, -0.56]} rotation={[0, 0, k * 0.07]} material={toon(beardD)} />)}
-            </group>
-          : <Ink geo={g.sph} mat={toon(beard)} scale={[0.42, 0.5, 0.4]} position={[0, -1.55, -0.62]} w={0.03} />}</>}
+      {mustache && <group position={[0, -0.385, beard ? -1.0 : -0.95]}>{[-1, 1].map((s) => <group key={s} scale={[s, 1, 1]}>
+          <mesh geometry={moustacheHalf()} material={toon(mustache, { side: THREE.DoubleSide } as any)} />
+          {[0, 1, 2].map((k) => <mesh key={k} geometry={g.box} scale={[0.012, 0.16 + k * 0.03, 0.01]} position={[0.1 + k * 0.1, -0.08 - k * 0.05, -0.06 - k * 0.01]} rotation={[0, 0, 0.5 + k * 0.25]} material={toon(beard ? beardD : '#000000')} />)}
+        </group>)}</group>}
+      {beard && <>{/* full wavy beard (reference: rishi): base mass round the jaw + layered tapering locks in 3 shades,
+            joined to the sideburns and the moustache, tapering to a point (chest for rishis, short for others) */}
+        <Ink geo={g.sph} mat={toon(beard)} scale={[0.9, 0.62, 0.58]} position={[0, -1.02, -0.47]} w={0.03} />
+        {[-1, 1].map((sd) => <mesh key={'sb' + sd} geometry={g.sph} scale={[0.2, 0.62, 0.36]} position={[sd * 0.83, -0.45, -0.28]} rotation={[0, sd * 0.35, sd * 0.1]} material={toon(beard)} />)}
+        {/* back layer: wide, shorter locks give fullness */}
+        {Array.from({ length: 7 }, (_, i) => {
+          const u = (i - 3) / 3, au = Math.abs(u), L = (beardLong ? 2.0 : 1.0) * (1 - au * 0.5) + 0.5;
+          return <mesh key={'bk' + i} geometry={g.sph} material={toon(i % 2 ? beardD : beard)} scale={[0.36, L / 2, 0.32]} position={[u * 0.72, -0.85 - L / 2 + au * 0.3, -0.55 - (1 - au) * 0.12]} rotation={[(beardLong ? 0.22 : 0.1), 0, u * 0.28]} />;
+        })}
+        {/* front layer: wavy tapering locks in 3 shades */}
+        {Array.from({ length: 9 }, (_, i) => {
+          const u = (i - 4) / 4, au = Math.abs(u);
+          const L = (beardLong ? 2.45 : 1.2) * (1 - au * 0.55) + 0.4, w = 0.22 + (1 - au) * 0.06;
+          const tint = [beard, beardL, beard, beardD][i % 4];
+          return <group key={'lk' + i} position={[u * 0.6, -0.85 + au * 0.28, -0.74 - (1 - au) * 0.2]} rotation={[(beardLong ? 0.3 : 0.12), 0, u * 0.3 + Math.sin(i * 1.9) * 0.05]}>
+            <mesh geometry={g.sph} material={toon(tint)} scale={[w, L * 0.42, 0.24]} position={[0, -L * 0.4, 0]} />
+            <mesh geometry={g.cone} material={toon(tint)} scale={[w * 0.85, L * 0.35, 0.2]} position={[0, -L * 0.88, 0]} rotation={[Math.PI, 0, Math.sin(i * 2.3) * 0.15]} />
+          </group>;
+        })}</>}
       {/* tilak */}
       {tilak === 'vaishnav' && <group position={[0, 0.62, -0.94]}>{[-1, 1].map((s) => <mesh key={s} geometry={g.box} scale={[0.05, 0.38, 0.02]} position={[s * 0.09, 0, 0]} rotation={[0, 0, s * -0.12]} material={toon('#FFFFFF')} />)}<mesh geometry={g.box} scale={[0.05, 0.3, 0.02]} material={toon('#E01E2A')} /></group>}
       {tilak === 'tripundra' && <group position={[0, 0.62, -0.92]}>{[0, 1, 2].map((i) => <mesh key={i} geometry={g.box} scale={[0.6, 0.045, 0.02]} position={[0, i * 0.09 - 0.09, 0]} material={toon('#F4F1EA')} />)}<mesh geometry={g.sph} scale={0.06} position={[0, 0, -0.02]} material={toon('#E01E2A')} /></group>}
@@ -353,7 +366,7 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean }> = ({ kind
         <mesh geometry={g.tor} scale={[0.46, 0.46, 1.6]} position={[0, 0.88, 0.2]} rotation={[Math.PI / 2, 0, 0]} material={toon('#5A2E16')} />
         {open && <>{/* long open hair down the back + a lock over each shoulder */}
           <mesh geometry={g.sph} scale={[1.12, 2.0, 0.62]} position={[0, -1.55, 0.72]} material={hairM} />
-          {[-1, 1].map((sd) => <mesh key={sd} geometry={g.cap} scale={[0.26, 0.95, 0.24]} position={[sd * 1.02, -1.55, 0.05]} rotation={[0.1, 0, sd * 0.12]} material={hairM} />)}</>}</>}
+          {[-1, 1].map((sd) => <group key={sd}><mesh geometry={g.cap} scale={[0.26, 1.25, 0.24]} position={[sd * 1.05, -1.75, -0.05]} rotation={[0.12, 0, sd * 0.12]} material={hairM} /><mesh geometry={g.cap} scale={[0.2, 1.05, 0.2]} position={[sd * 1.3, -1.85, 0.15]} rotation={[0.1, 0, sd * 0.22]} material={hairM} /></group>)}</>}</>}
       {/* earrings */}
       {[-1, 1].map((s) => <mesh key={s} geometry={g.tor} scale={[0.22, 0.22, 2]} position={[s * 1.02, -0.45, 0.05]} rotation={[0, Math.PI / 2, 0]} material={toon(GOLD)} />)}
     </group>
@@ -456,7 +469,7 @@ export const POSE_STAND: Pose = { arms: [{ sz: 8, el: 12 }, { sz: 8, el: 12 }] }
 
 /* ---------- Vidura reel (researched): Yama = rain-cloud dark complexion, red + gold garments, crown, danda + pasha, buffalo; sages; Kuru court ---------- */
 export const YAMA: Look = { skin: '#3E4E6E', skinD: '#2C3854', head: 'yama', hair: '#0E0A12', tilak: 'red', mustache: '#0E0A12', eyeC: '#6A1A14', dhoti: '#A8141E', dhotiD: '#78101A', sash: '#E9A92E', chest: 'kavach', necklace: 'gold', halo: '#FF7A3A', build: 1.15, height: 1.05 };
-export const MANDAVYA: Look = { skin: '#C8936A', skinD: '#A87650', head: 'sage', hair: '#EDE8DE', tilak: 'tripundra', beard: '#EDE8DE', mustache: '#EDE8DE', dhoti: '#E8822A', dhotiD: '#C8641A', chest: 'drape', drape: '#EE8A2A', necklace: 'rudraksh', malas: 2, build: 0.9 };
+export const MANDAVYA: Look = { skin: '#C8936A', skinD: '#A87650', head: 'sage', hair: '#CFCAC0', tilak: 'tripundra', beard: '#D9D4CA', mustache: '#D9D4CA', dhoti: '#E8822A', dhotiD: '#C8641A', chest: 'drape', drape: '#EE8A2A', necklace: 'rudraksh', malas: 2, build: 0.9 };
 export const VIDURA: Look = { skin: '#D2A07A', skinD: '#B08060', head: 'band', hair: '#8A8680', tilak: 'vaishnav', beard: '#8A8680', mustache: '#8A8680', dhoti: '#F2EEE4', dhotiD: '#D8CFBE', sash: '#E9D9B0', chest: 'robe', robe: '#F4F0E6', necklace: 'rudraksh', build: 0.98 };
 export const YUDHISHTHIRA: Look = { skin: '#D8A47C', skinD: '#B8845C', head: 'mukut', hair: '#1A1210', tilak: 'vaishnav', mustache: '#1A1210', dhoti: '#F2E2B0', dhotiD: '#C8A860', sash: '#2A6AB8', necklace: 'gold', build: 1.02 };
 export const DHRITARASHTRA: Look = { skin: '#D6A27C', skinD: '#B6825C', head: 'mukut', hair: '#E8E4DC', tilak: 'red', beard: '#E8E4DC', mustache: '#E8E4DC', blind: true, dhoti: '#7A2A8A', dhotiD: '#5A1A6A', sash: '#E9A92E', necklace: 'gold', build: 1.15 };
@@ -473,7 +486,7 @@ export const BRAHMA: Look = { skin: '#E0A878', skinD: '#C08858', head: 'mukut', 
 /** both hands resting on the knees in gyan mudra (use with pose.sit) */
 export const GYAN: ArmPose[] = [{ sx: 14, sz: 16, el: 56, mudra: 'gyan' }, { sx: 14, sz: 16, el: 56, mudra: 'gyan' }];
 /** old rishi: long white open hair + top knot with rudraksh band, long white beard, saffron cloth draped over the left shoulder, two rudraksh malas */
-export const RISHI: Look = { skin: '#C8936A', skinD: '#A87650', head: 'sage', hair: '#ECE8E0', tilak: 'tripundra', beard: '#ECE8E0', mustache: '#ECE8E0', dhoti: '#E8822A', dhotiD: '#C8641A', chest: 'drape', drape: '#EE8A2A', necklace: 'rudraksh', malas: 2, build: 0.92 };
+export const RISHI: Look = { skin: '#C8936A', skinD: '#A87650', head: 'sage', hair: '#CFCAC0', tilak: 'tripundra', beard: '#D9D4CA', mustache: '#D9D4CA', dhoti: '#E8822A', dhotiD: '#C8641A', chest: 'drape', drape: '#EE8A2A', necklace: 'rudraksh', malas: 2, build: 0.92 };
 /** middle-aged rishi: dark brown hair + bun, dark beard, tripundra, saffron dhoti + yellow uttariya, rudraksh */
 export const RISHI_YUVA: Look = { skin: '#C98A5C', skinD: '#A96E44', head: 'sage', hair: '#3A2418', tilak: 'tripundra', beard: '#3A2418', mustache: '#3A2418', beardLong: true, dhoti: '#E8822A', dhotiD: '#C8641A', chest: 'drape', drape: '#F2B630', necklace: 'rudraksh', malas: 2, build: 1.0 };
 /** Brahma: four heads (three faces visible), golden crowns, white beards, four arms (lotus, Vedas, mala, kamandal), flower garland, red-orange garments; usually seated on a pink lotus with his hamsa */
