@@ -178,6 +178,38 @@ const Arm: React.FC<{ side: 1 | -1; at: V3; pose: ArmPose; skin: THREE.Material;
   );
 };
 
+
+/* ---------- realistic lips + moustache (extruded outlines, rounded, wrapped round the face) ---------- */
+const _shapeCache: Record<string, THREE.BufferGeometry> = {};
+const extrudeWrapped = (key: string, pts: [number, number][], depth: number, bevel: number, wrap: number, bendY = 0) => {
+  if (_shapeCache[key]) return _shapeCache[key];
+  const sh = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y))); sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.8, bevelSegments: 4, curveSegments: 24 });
+  g.translate(0, 0, -depth / 2);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setZ(i, p.getZ(i) + wrap * x * x); p.setY(i, p.getY(i) + bendY * x * x); }
+  g.computeVertexNormals(); return (_shapeCache[key] = g);
+};
+const curvePts = (a: [number, number][], n = 10): [number, number][] => { // smooth polyline through control points (Catmull-Rom)
+  const c = new THREE.SplineCurve(a.map(([x, y]) => new THREE.Vector2(x, y)));
+  return c.getPoints(n * a.length).map((v) => [v.x, v.y] as [number, number]);
+};
+/** upper lip with a cupid's bow; mouth line at y=0 */
+const upperLip = (bend: number) => extrudeWrapped('ul' + bend, [
+  ...curvePts([[-0.19, 0.0], [-0.1, -0.004], [0, -0.012], [0.1, -0.004], [0.19, 0.0]]),
+  ...curvePts([[0.19, 0.0], [0.13, 0.035], [0.065, 0.068], [0.0, 0.05], [-0.065, 0.068], [-0.13, 0.035], [-0.19, 0.0]]).slice(1),
+], 0.035, 0.018, 1.3, bend);
+/** fuller lower lip */
+const lowerLip = (bend: number) => extrudeWrapped('ll' + bend, [
+  ...curvePts([[-0.17, 0.0], [0, -0.008], [0.17, 0.0]]),
+  ...curvePts([[0.17, 0.0], [0.13, -0.045], [0.05, -0.078], [-0.05, -0.078], [-0.13, -0.045], [-0.17, 0.0]]).slice(1),
+], 0.04, 0.022, 1.3, bend);
+/** one half of a moustache: starts under the nose centre, drapes out and down past the mouth corner */
+const moustacheHalf = () => extrudeWrapped('mu', [
+  ...curvePts([[-0.01, 0.0], [0.12, -0.015], [0.24, -0.06], [0.33, -0.14], [0.36, -0.19]]),
+  ...curvePts([[0.36, -0.19], [0.3, -0.115], [0.2, -0.07], [0.1, -0.052], [-0.01, -0.045]]).slice(1),
+], 0.05, 0.025, 1.1);
+
 const Hand: React.FC<{ skin: THREE.Material; side: 1 | -1; len: number; grip: boolean; mudra?: 'gyan' }> = ({ skin, side, len, grip, mudra }) => {
   const g = geo(), c = grip ? 1.1 : mudra ? 0.12 : 0.35; // finger curl
   return (
@@ -208,8 +240,10 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
   const mo = Math.max(talk, expr === 'anguish' ? 0.75 : expr === 'shock' ? 0.55 : 0);
   const white = toon('#FBF8F2'), dark = toon('#0E0808'), ink = toon('#1A1012'), hi = toon('#FFFFFF', { emissive: '#FFFFFF', ei: 0.6 });
   const lidArc = useMemo(() => arc(1, 0.11, Math.PI), []), browArc = useMemo(() => arc(1, 0.16, Math.PI * 0.8), []);
-  const lipC = useMemo(() => '#' + new THREE.Color(skinD).lerp(new THREE.Color('#B0384A'), beard ? 0.8 : 0.55).getHexString(), [skinD, beard]);
+  const lipC = useMemo(() => '#' + new THREE.Color(skinD).lerp(new THREE.Color('#A8464E'), beard ? 0.6 : 0.5).getHexString(), [skinD, beard]);
   const beardD = useMemo(() => beard ? '#' + new THREE.Color(beard).multiplyScalar(0.8).getHexString() : '#888', [beard]);
+  const lipD = useMemo(() => '#' + new THREE.Color(lipC).multiplyScalar(0.82).getHexString(), [lipC]);
+  const lipH = useMemo(() => '#' + new THREE.Color(lipC).lerp(new THREE.Color('#FFFFFF'), 0.08).getHexString(), [lipC]);
   const tearM = useMemo(() => new THREE.MeshToonMaterial({ color: '#BFE6FF', emissive: '#6AB8FF', emissiveIntensity: 0.35, transparent: true, opacity: 0.85 }), []);
   const nostril = useMemo(() => toon('#' + new THREE.Color(skinD).multiplyScalar(0.45).getHexString()), [skinD]);
   const shade = useMemo(() => new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.12, depthWrite: false }), []);
@@ -253,18 +287,24 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
           <mesh geometry={g.box} scale={[0.035, 0.3 * tears, 0.01]} position={[0, -0.12 - 0.15 * tears, 0]} material={tearM} />
           {[0, 1].map((k) => { const ph = ((f / 40 + k * 0.5 + (sd > 0 ? 0.25 : 0)) % 1); return <mesh key={k} geometry={g.sph} scale={[0.05, 0.075, 0.04]} position={[0, -0.05 - ph * 0.5 * tears, -0.02]} material={tearM} />; })}
         </group>))}
-      {/* mouth */}
-      <group position={[0, -0.53, beard ? -0.96 : -0.9]}>
-        {mo > 0.08
-          ? <><mesh geometry={g.sph} scale={[0.22 + mo * 0.06, 0.05 + mo * 0.2, 0.05]} material={toon('#4A1418')} />{mo > 0.3 && <mesh geometry={g.box} scale={[0.3, 0.05, 0.02]} position={[0, 0.05 + mo * 0.12, -0.03]} material={white} />}</>
-          : <group position={[0, expr === 'sad' ? -0.02 : 0, 0]}>
-              {[-1, 1].map((s) => <mesh key={s} geometry={g.sph} scale={[0.12, 0.05, 0.04]} position={[s * 0.07, 0.035, 0]} rotation={[0, 0, s * (expr === 'smile' ? 0.25 : expr === 'sad' || expr === 'angry' ? -0.15 : 0.08)]} material={toon(lipC)} />)}
-              <mesh geometry={g.sph} scale={[0.15, 0.06, 0.04]} position={[0, -0.04, 0]} material={toon(lipC)} />
-              <mesh geometry={g.box} scale={[expr === 'smile' ? 0.3 : 0.24, 0.018, 0.02]} position={[0, 0.0, -0.035]} material={toon('#5A2228')} />
-            </group>}
+      {/* mouth: real lip shapes (cupid's bow upper lip, fuller lower lip); talking parts the lips over a dark mouth with teeth + tongue */}
+      <group position={[0, -0.565, beard ? -0.975 : -0.93]}>
+        {(() => {
+          const bend = expr === 'smile' ? 1.6 : expr === 'sad' || expr === 'angry' || expr === 'fierce' ? -1.1 : 0.3;
+          const up = mo * 0.045, dn = mo * 0.15;
+          return <>
+            {mo > 0.06 && <>
+              <mesh geometry={g.sph} scale={[0.17 + mo * 0.02, 0.012 + mo * 0.09, 0.03]} position={[0, -dn * 0.45 + up * 0.5, 0.03]} material={toon('#3A0E12')} />
+              <mesh geometry={g.sph} scale={[0.13, 0.025, 0.03]} position={[0, up - 0.01, 0.01]} material={white} />
+              {mo > 0.35 && <mesh geometry={g.sph} scale={[0.1, 0.04 * mo, 0.03]} position={[0, -dn + 0.03, 0.02]} material={toon('#C8505A')} />}</>}
+            <mesh geometry={upperLip(bend)} position={[0, up, 0]} material={toon(lipD)} />
+            <mesh geometry={lowerLip(bend)} position={[0, -dn, 0]} material={toon(lipC)} />
+            <mesh geometry={g.sph} scale={[0.045, 0.01, 0.008]} position={[0.02, -dn - 0.03, -0.05]} material={toon(lipH)} />
+          </>;
+        })()}
         {fangs && <>{[-1, 1].map((s) => <mesh key={s} geometry={g.cone} scale={[0.05, 0.16, 0.05]} position={[s * 0.12, -0.1, -0.04]} rotation={[Math.PI, 0, 0]} material={white} />)}</>}
       </group>
-      {mustache && <group position={[0, -0.34, -0.97]}>{[-1, 1].map((s) => <mesh key={s} geometry={g.sph} scale={[0.3, 0.07, 0.06]} position={[s * 0.22, 0, 0]} rotation={[0, 0, s * -0.3]} material={toon(mustache)} />)}</group>}
+      {mustache && <group position={[0, -0.395, beard ? -0.99 : -0.95]}>{[-1, 1].map((s) => <mesh key={s} geometry={moustacheHalf()} scale={[s, 1, 1]} material={toon(mustache, { side: THREE.DoubleSide } as any)} />)}</group>}
       {beard && <>{/* beard starts BELOW the lips (U round the jaw) so the mouth stays visible; rishis get a long flowing beard */}
         <Ink geo={g.sph} mat={toon(beard)} scale={[0.82, 0.68, 0.55]} position={[0, -1.18, -0.52]} w={0.03} />
         {[-1, 1].map((sd) => <mesh key={'sb' + sd} geometry={g.sph} scale={[0.14, 0.42, 0.3]} position={[sd * 0.8, -0.48, -0.3]} rotation={[0, sd * 0.35, sd * 0.12]} material={toon(beard)} />)}
