@@ -60,7 +60,7 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
    Do NOT copy the reference's 2D paper-cutout characters or its cartoon clouds; keep our 3D toon characters and realistic sky. Demo: `src/scenes.fx-demo.tsx`.
 
 24. **Rishis and Brahma (user's reference images, Dec 2026):**
-   - Old rishi = `RISHI` (also `MANDAVYA`): long white open hair down the back + top knot with rudraksh band, long white beard (chest length, lips always visible between moustache and beard), tripundra, saffron cloth draped over the left shoulder (`chest: 'drape'`), two rudraksh malas. Meditation = `pose.sit: 1` (padmasana) with `GYAN` arms, on `<LotusSeat kind="gold" />` or a mat/rock.
+   - Old rishi = `RISHI` (also `MANDAVYA`): long white open hair down the back + top knot with rudraksh band, long white beard (chest length, lips always visible between moustache and beard), tripundra, saffron cloth draped over the left shoulder (`chest: 'drape'`), two rudraksh malas. Meditation = `pose.sit: 1` (padmasana) with `GYAN` arms (hands resting on the knees, index finger + thumb forming a ring: `mudra: 'gyan'`), on `<LotusSeat kind="gold" />` or a mat/rock.
    - Middle-aged rishi = `RISHI_YUVA`: dark brown hair + bun, dark beard, tripundra, saffron dhoti + yellow uttariya.
    - Brahma = `BRAHMA`: four heads (three faces visible), golden crowns, white beards, four arms with `BRAHMA_ARMS` (mala, kamandal, padma, Vedas), flower garland, red drape, sun halo. ALWAYS seated in padmasana on `<LotusSeat kind="pink" />` with the `<Hamsa />` beside him; only in walking scenes show him standing with legs.
 
@@ -5151,10 +5151,10 @@ export const HandItem: React.FC<{ item: Item; f: number }> = ({ item, f }) => {
 };
 
 /* ---------- arm: shoulder angles (deg): sx = raise forward(-)/back, sz = out to the side; elbow bend (deg) ---------- */
-export type ArmPose = { sx?: number; sz?: number; sy?: number; el?: number; item?: Item; itemRot?: V3 }; // sx + = raise forward, sz + = out to the side, el + = bend forward
+export type ArmPose = { sx?: number; sz?: number; sy?: number; el?: number; item?: Item; itemRot?: V3; mudra?: 'gyan' }; // sx + = raise forward, sz + = out to the side, el + = bend forward
 const Arm: React.FC<{ side: 1 | -1; at: V3; pose: ArmPose; skin: THREE.Material; f: number; len?: number; band?: boolean }> = ({ side, at, pose, skin, f, len = 1, band = true }) => {
   const g = geo(), d = Math.PI / 180;
-  const { sx = 0, sz = 8, sy = 0, el = 10, item = 'none', itemRot = [0, 0, 0] } = pose;
+  const { sx = 0, sz = 8, sy = 0, el = 10, item = 'none', itemRot = [0, 0, 0], mudra } = pose;
   return (
     <group position={at} rotation={[sx * d, sy * d * side, side * sz * d, 'ZYX'] as any}>
       <mesh geometry={g.sph} scale={0.78 * len} material={skin} />
@@ -5166,7 +5166,7 @@ const Arm: React.FC<{ side: 1 | -1; at: V3; pose: ArmPose; skin: THREE.Material;
         <Ink geo={g.cap} mat={skin} position={[0, -1.15 * len, 0]} scale={[0.5 * len, 0.9 * len, 0.5 * len]} w={0.05} />
         <mesh geometry={g.tor} scale={[0.55 * len, 0.55 * len, 1.6]} position={[0, -1.9 * len, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} />
         <group position={[0, -2.35 * len, 0]}>
-          <Hand skin={skin} side={side} len={len} grip={item !== 'none'} />
+          <group rotation={mudra ? [-0.5, side * 1.4, 0] : [0, 0, 0]}><Hand skin={skin} side={side} len={len} grip={item !== 'none'} mudra={mudra} /></group>
           <group rotation={itemRot.map((v) => v * d) as unknown as V3}><HandItem item={item} f={f} /></group>
         </group>
       </group>
@@ -5174,18 +5174,21 @@ const Arm: React.FC<{ side: 1 | -1; at: V3; pose: ArmPose; skin: THREE.Material;
   );
 };
 
-const Hand: React.FC<{ skin: THREE.Material; side: 1 | -1; len: number; grip: boolean }> = ({ skin, side, len, grip }) => {
-  const g = geo(), c = grip ? 1.1 : 0.35; // finger curl
+const Hand: React.FC<{ skin: THREE.Material; side: 1 | -1; len: number; grip: boolean; mudra?: 'gyan' }> = ({ skin, side, len, grip, mudra }) => {
+  const g = geo(), c = grip ? 1.1 : mudra ? 0.12 : 0.35; // finger curl
   return (
     <group scale={len}>
       <Ink geo={g.sph} mat={skin} scale={[0.26, 0.42, 0.4]} position={[0, -0.05, 0]} w={0.05} />
-      {[-0.27, -0.09, 0.09, 0.26].map((z, i) => (
+      {mudra === 'gyan' && <>{/* gyan mudra: index finger tip touches the thumb tip -> a clear ring */}
+        <mesh geometry={g.tor} scale={[0.2, 0.2, 0.7]} position={[0, -0.5, -0.36]} rotation={[0, Math.PI / 2, 0]} material={skin} />
+        <mesh geometry={g.sph} scale={0.1} position={[0, -0.68, -0.38]} material={skin} /></>}
+      {[-0.27, -0.09, 0.09, 0.26].map((z, i) => mudra === 'gyan' && i === 0 ? null : (
         <group key={i} position={[0, -0.36, z * 0.95]} rotation={[0, 0, -side * c * 0.6]}>
           <mesh geometry={g.cap} scale={[0.085, 0.13 + (i === 1 || i === 2 ? 0.03 : 0), 0.085]} position={[0, -0.16, 0]} material={skin} />
           <group position={[0, -0.32, 0]} rotation={[0, 0, -side * c * 0.7]}><mesh geometry={g.cap} scale={[0.078, 0.09, 0.078]} position={[0, -0.1, 0]} material={skin} /></group>
         </group>
       ))}
-      <group position={[0, -0.05, -0.36]} rotation={[0.7, 0, -side * 0.4]}><mesh geometry={g.cap} scale={[0.1, 0.16, 0.1]} position={[0, -0.18, 0]} material={skin} /></group>
+      {mudra !== 'gyan' && <group position={[0, -0.05, -0.36]} rotation={[0.7, 0, -side * 0.4]}><mesh geometry={g.cap} scale={[0.1, 0.16, 0.1]} position={[0, -0.18, 0]} material={skin} /></group>}
       <mesh geometry={g.tor} scale={[0.33, 0.45, 1.4]} position={[0, 0.33, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />
     </group>
   );
@@ -5383,7 +5386,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
           <Face beardLong={L.beardLong ?? L.head === 'sage'} blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} look={look2} fangs={L.fangs} eyeC={L.eyeC} tears={tears} f={f} />
           <Headwear kind={L.head} hair={L.hair} open={L.hairOpen ?? L.head === 'sage'} />
           {(L.heads ?? 1) >= 3 && [-1, 1].map((sd) => (
-            <group key={'hd' + sd} position={[sd * 1.45, -0.1, 0.55]} rotation={[0, sd * 0.95, 0]} scale={0.86}>
+            <group key={'hd' + sd} position={[sd * 1.85, -0.15, 0.75]} rotation={[0, sd * 0.78, 0]} scale={0.82}>
               <Face beardLong={L.beardLong} skin={skin} skinD={L.skinD} expr={expr} talk={0} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} eyeC={L.eyeC} f={f} />
               <Headwear kind={L.head} hair={L.hair} />
             </group>))}
@@ -5424,14 +5427,14 @@ export const BRAHMA_OLD: Look = { skin: '#E0A878', skinD: '#C08858', head: 'muku
 /* ---------- rishis + Brahma from the user's reference images (Dec 2026) ---------- */
 export const BRAHMA: Look = { skin: '#E0A878', skinD: '#C08858', head: 'mukut', hair: '#F2EEE6', tilak: 'vaishnav', beard: '#F2EEE6', mustache: '#F2EEE6', beardLong: true, heads: 4, dhoti: '#F0A020', dhotiD: '#C8781A', chest: 'drape', drape: '#C8202A', necklace: 'garland', halo: '#FFD060', haloStyle: 'sun', build: 1.08 };
 /** both hands resting on the knees in gyan mudra (use with pose.sit) */
-export const GYAN: ArmPose[] = [{ sx: 18, sz: 30, el: 38 }, { sx: 18, sz: 30, el: 38 }];
+export const GYAN: ArmPose[] = [{ sx: 14, sz: 16, el: 56, mudra: 'gyan' }, { sx: 14, sz: 16, el: 56, mudra: 'gyan' }];
 /** old rishi: long white open hair + top knot with rudraksh band, long white beard, saffron cloth draped over the left shoulder, two rudraksh malas */
 export const RISHI: Look = { skin: '#C8936A', skinD: '#A87650', head: 'sage', hair: '#ECE8E0', tilak: 'tripundra', beard: '#ECE8E0', mustache: '#ECE8E0', dhoti: '#E8822A', dhotiD: '#C8641A', chest: 'drape', drape: '#EE8A2A', necklace: 'rudraksh', malas: 2, build: 0.92 };
 /** middle-aged rishi: dark brown hair + bun, dark beard, tripundra, saffron dhoti + yellow uttariya, rudraksh */
 export const RISHI_YUVA: Look = { skin: '#C98A5C', skinD: '#A96E44', head: 'sage', hair: '#3A2418', tilak: 'tripundra', beard: '#3A2418', mustache: '#3A2418', beardLong: true, dhoti: '#E8822A', dhotiD: '#C8641A', chest: 'drape', drape: '#F2B630', necklace: 'rudraksh', malas: 2, build: 1.0 };
 /** Brahma: four heads (three faces visible), golden crowns, white beards, four arms (lotus, Vedas, mala, kamandal), flower garland, red-orange garments; usually seated on a pink lotus with his hamsa */
 export const BRAHMA4: Look = { skin: '#E0A878', skinD: '#C08858', head: 'mukut', hair: '#F2EEE6', tilak: 'vaishnav', beard: '#F2EEE6', mustache: '#F2EEE6', beardLong: true, heads: 4, dhoti: '#F0A020', dhotiD: '#C8781A', chest: 'drape', drape: '#C8202A', necklace: 'garland', halo: '#FFD060', haloStyle: 'sun', build: 1.08 };
-export const BRAHMA_ARMS: ArmPose[] = [{ sx: 18, sz: 30, el: 38, item: 'mala' }, { sx: 18, sz: 30, el: 38, item: 'kamandal' }, { sz: 62, sy: 90, el: -95, item: 'padma' }, { sz: 62, sy: 90, el: -95, item: 'book' }];
+export const BRAHMA_ARMS: ArmPose[] = [{ sx: 14, sz: 18, el: 56, item: 'mala' }, { sx: 14, sz: 18, el: 56, item: 'kamandal' }, { sz: 62, sy: 90, el: -95, item: 'padma' }, { sz: 62, sy: 90, el: -95, item: 'book' }];
 ```
 
 <!-- FILE: src/toon/vidura.tsx -->
