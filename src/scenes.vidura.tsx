@@ -1,7 +1,7 @@
 // यमराज का श्राप (माण्डव्य ऋषि → विदुर) reel (real 3D toon, 126 s). Voice: user's MP3. Scenes follow the SRT line by line.
 import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
-import { Scene3D, CamRig, shotPath, camSkyDive, V3 } from './toon/kit3d';
+import { Scene3D, CamRig, shotPath, camSkyDive, V3, glowTex } from './toon/kit3d';
 import { Character, YAMA, MANDAVYA, VIDURA, YUDHISHTHIRA, DHRITARASHTRA, KING, SOLDIER, THIEF, ArmPose, Expr } from './toon/people';
 import { Ashram, StakeGround, Yamlok, Buffalo, PalaceHall, MaidHut, DeepForest, SoulFlow, Treasure } from './toon/vidura';
 import { SKY, SKY_FOG, Clouds } from './toon/sky';
@@ -117,7 +117,7 @@ const S13: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const shot: { pos: V3; look: V3; fov: number } = { pos: [Math.sin(a) * 30, 14 + f / dur * 4, -Math.cos(a) * 30], look: [0, 16, 0], fov: 46 };
   return <Scene3D sky={SKY.sunset} fog={FOG_SUN}><CamRig shot={shot} /><StakeGround f={f} />
     <Sage f={f} at={[0, 15.6, 0]} s={0.85} arms={DHYAN} kneel={1} blink />
-    <sprite position={[0, 19.5, 0]} scale={[14, 14, 1]}><spriteMaterial color="#FFE7A0" transparent opacity={0.25 + 0.15 * Math.sin(f / 8)} depthWrite={false} /></sprite></Scene3D>; };
+    <sprite position={[0, 19.5, 0]} scale={[14, 14, 1]}><spriteMaterial map={glowTex()} color="#FFE7A0" transparent opacity={0.25 + 0.15 * Math.sin(f / 8)} depthWrite={false} /></sprite></Scene3D>; };
 /* 14 · 47.68–53.12 · the truth is out: the stake is cut, the king falls at his feet */
 const S14: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const shot = shotPath(f, [[0, { pos: [-20, 9, -16], look: [0, 6, 0], fov: 46 }], [dur, { pos: [-13, 7.5, -10], look: [0, 6, 0], fov: 42 }]]);
@@ -132,7 +132,7 @@ const S15: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const shot = shotPath(f, [[0, { pos: [4, 9, -48], look: [0, 10, 10], fov: 50 }], [dur, { pos: [3, 9, -22], look: [0, 10, 14], fov: 46 }]]);
   return <Scene3D sky={SKY_YAM} fog={FOG_YAM}><CamRig shot={shot} /><YamaThrone f={f} />
     <Sage f={f} at={[0, Math.abs(Math.sin(f / 5)) * 0.25, z]} rotY={Math.PI} arms={[{ sx: Math.sin(f / 5) * 18, sz: 8, el: 15 }, { sx: -Math.sin(f / 5) * 18, sz: 8, el: 15 }]} />
-    <sprite position={[0, 8, z]} scale={[16, 16, 1]}><spriteMaterial color="#FFE7A0" transparent opacity={0.18} depthWrite={false} /></sprite></Scene3D>; };
+    <sprite position={[0, 8, z]} scale={[16, 16, 1]}><spriteMaterial map={glowTex()} color="#FFE7A0" transparent opacity={0.18} depthWrite={false} /></sprite></Scene3D>; };
 /* 16 · 56.41–59.78 · "धर्मराज, मैंने कौन सा पाप किया था?" */
 const S16: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useF(t0);
   const shot = shotPath(f, [[0, { pos: [-6, 10, -10], look: [0, 10, 12], fov: 44 }], [dur, { pos: [-5, 10, -7], look: [0, 10.5, 14], fov: 42 }]]);
@@ -207,7 +207,7 @@ const S29: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const shot = shotPath(f, [[0, { pos: [-4.5, 9.8, -12.5], look: [3.5, 9.2, -8], fov: 38 }], [dur, { pos: [-3, 9.6, -11.5], look: [3.5, 9.3, -8], fov: 34 }]]);
   return <Scene3D sky={SKY.sunset} fog={[SKY_FOG.sunset, 200, 900]}><CamRig shot={shot} /><DeepForest f={f} />
     <Character look={YUDHISHTHIRA} f={f} at={[3.5, 0, -8]} rotY={1.1} s={0.85} expr="smile" blink={blinkAt(f)} pose={{ arms: NAMASTE }} />
-    <sprite position={[3.5, 9, -8]} scale={[12, 12, 1]}><spriteMaterial color="#FFE7A0" transparent opacity={0.3 + 0.1 * Math.sin(f / 5)} depthWrite={false} /></sprite></Scene3D>; };
+    <sprite position={[3.5, 9, -8]} scale={[12, 12, 1]}><spriteMaterial map={glowTex()} color="#FFE7A0" transparent opacity={0.3 + 0.1 * Math.sin(f / 5)} depthWrite={false} /></sprite></Scene3D>; };
 /* 30 · 112.02–116.35 · "कर्म का नियम देवताओं को भी नहीं छोड़ता" — Dharmaraj, wide */
 const S30: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const shot = shotPath(f, [[0, { pos: [0, 14, -20], look: [0, 12, 14], fov: 44 }], [dur, { pos: [0, 30, -70], look: [0, 12, 14], fov: 50 }]]);
