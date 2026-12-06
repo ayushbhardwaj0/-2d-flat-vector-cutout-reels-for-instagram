@@ -25,8 +25,8 @@ const FOG_K: [string, number, number] = ['#C8CED8', 900, 4200];
 const BH = 4.4;
 const Couple: React.FC<{ f: number }> = ({ f }) => <>
   <Simhasan h={BH} w={14} />
-  <Character look={SHIVA} f={f} at={[3.1, BH + 0.95, 0.6]} rotY={-0.1} expr="smile" pose={{ bench: 'shiva', benchH: BH + 0.95, arms: [{ sx: 30, sz: 25, sy: -30, el: 110 }, { sx: 15, sz: 34, el: 40, item: 'trishul', itemRot: [180, 0, 30] }] }} />
-  <Character look={PARVATI} f={f} at={[-3.1, BH + 0.95, 0.8]} rotY={0.1} expr="smile" pose={{ bench: 'devi', benchH: BH + 0.95, arms: [{ sx: 25, sz: 12, el: 75, item: 'padma' }, { sx: 30, sz: 25, sy: -30, el: 110 }] }} />
+  <Character look={SHIVA} f={f} at={[3.1, BH + 0.95, 0.0]} rotY={-0.1} expr="smile" pose={{ bench: 'shiva', benchH: BH + 0.95, arms: [{ sx: 18, sz: 20, sy: -30, el: 112 }, { sx: 15, sz: 34, el: 40, item: 'trishul', itemRot: [180, 0, 30] }] }} />
+  <Character look={PARVATI} f={f} at={[-3.1, BH + 0.95, 0.1]} rotY={0.1} expr="smile" pose={{ bench: 'devi', benchH: BH + 0.95, arms: [{ sx: 25, sz: 12, el: 75, item: 'padma', itemRot: [90, 0, 0] }, { sx: 30, sz: 25, sy: -30, el: 110 }] }} />
 </>;
 const mk = (cam: V3, look: V3, fov: number, kail = true): React.FC<SP> => () => {
   const f = useCurrentFrame() + 30;
