@@ -129,7 +129,7 @@ def damru3(f, accent=1.0, seed=0):
     return lp(out, 8000) * accent
 def krodh3(D):
     buf = np.zeros(int(D * SR)); bpm = 150; beat = 60 / bpm
-    buf += hp(drone(69.3, D), 110) * 0.08 + hp(tanpura_cycle(277.2, D, pluck=1.2), 120) * 0.4
+    buf += hp(tanpura_cycle(277.2, D, pluck=1.2), 120) * 0.4  # no synth drone (user: no humming/beam tones)
     # damru: continuous triplet roll (dum-da-ra) alternating the two heads, pitch squeezed up and down by the player's grip
     step = beat / 3; i = 0; tt = 0.0
     while tt < D:
@@ -144,7 +144,6 @@ def krodh3(D):
     while tb < D:
         for off, kind in [(0, 'B'), (1, 'T'), (2.5, 'B'), (3, 'T')]:
             mix_at(buf, hp(dhol_bass(0.9), 90) * 0.95 if kind == 'B' else dhol_tilli(0.55), tb + off * beat, 0.4)
-        if k % 4 == 3: mix_at(buf, swell(beat * 4), tb, 0.12)
         tb += beat * 4; k += 1
     return reverb(hp(lp(buf, 10000), 60), 1.4, 0.22)
 
@@ -173,7 +172,7 @@ def choir(f, dur):  # soft 'aah' pad: harmonics shaped by two vowel formants
     n = int(dur * SR); t = np.arange(n) / SR; out = np.zeros(n)
     for k in range(1, 24):
         fk = f * k; a = np.exp(-((fk - 750) / 250) ** 2) + 0.6 * np.exp(-((fk - 1150) / 300) ** 2) + 0.15 / k
-        out += a * np.sin(2 * np.pi * fk * t * (1 + 0.003 * np.sin(2 * np.pi * 0.3 * t + k)))
+        out += a * np.sin(2 * np.pi * fk * t + k)  # steady, no wobble
     return out * env(n, SR * 1.2, SR * 1.2) / 6
 SCALE_MAJ = [0, 2, 4, 5, 7, 9, 11, 12, 14]; SCALE_MIN = [0, 1, 4, 5, 7, 8, 11, 12, 13]  # bilawal / bhairav
 def melody(D, scale, bpm, seed, base=SA * 2, density=0.5, voice='bansuri'):
@@ -194,7 +193,7 @@ def utsav(D):  # happy / celebration: dholak keherwa + manjira + bansuri tune in
     buf += melody(D, SCALE_MAJ, bpm, 11, density=0.8)
     return reverb(hp(buf, 50), 1.3, 0.2)
 def rahasya(D):  # mystery / hook / question: dark drone, slow heartbeat drum, sparse santoor in bhairav
-    buf = hp(drone(SA / 2, D), 60) * 0.25 + tanpura_cycle(SA, D, 1.8) * 0.3; beat = 60 / 72; t = 0.0
+    buf = tanpura_cycle(SA, D, 1.8) * 0.4; beat = 60 / 72; t = 0.0  # no synth drone
     while t < D:
         mix_at(buf, hp(dhol_bass(0.8), 60), t, 0.5); mix_at(buf, hp(dhol_bass(0.5), 60), t + 0.28, 0.35); t += beat * 2
     buf += melody(D, SCALE_MIN, 72, 23, base=SA * 2, density=0.45, voice='santoor') * 0.8
