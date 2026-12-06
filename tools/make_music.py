@@ -119,9 +119,38 @@ def krodh2(D):
         t0 += bar; k += 1
     return reverb(buf, 1.6, 0.25)
 
+# ---------- krodh v3: matched to the user's reference reel (damru-led, ~150 bpm, damru pitch 340-420 Hz, drone ~C#3) ----------
+def damru3(f, accent=1.0, seed=0):
+    n = int(0.16 * SR); t = np.arange(n) / SR; rng = np.random.default_rng(seed)
+    fm = f * (1 + 0.06 * np.exp(-t * 40))
+    tone = np.sin(2 * np.pi * np.cumsum(fm) / SR) + 0.35 * np.sin(2 * np.pi * np.cumsum(fm * 1.59) / SR) * np.exp(-t * 30)
+    skin = bp(rng.normal(0, 1, n), 300, 3500) * 0.6 + bp(rng.normal(0, 1, n), 3000, 7000) * 0.25 * np.exp(-t * 20)
+    out = (tone * 0.8 + skin) * np.exp(-t * 32)
+    return lp(out, 8000) * accent
+def krodh3(D):
+    buf = np.zeros(int(D * SR)); bpm = 150; beat = 60 / bpm
+    buf += hp(drone(69.3, D), 110) * 0.08 + hp(tanpura_cycle(277.2, D, pluck=1.2), 120) * 0.4
+    # damru: continuous triplet roll (dum-da-ra) alternating the two heads, pitch squeezed up and down by the player's grip
+    step = beat / 3; i = 0; tt = 0.0
+    while tt < D:
+        squeeze = 1 + 0.12 * np.sin(2 * np.pi * tt / (beat * 8))
+        head = 345 if i % 3 == 0 else (405 if i % 3 == 1 else 375)
+        acc = 1.0 if i % 3 == 0 else 0.62
+        if i % 24 in (21, 22): acc *= 0.5
+        mix_at(buf, damru3(head * squeeze, acc, seed=i), tt, 0.9)
+        tt += step; i += 1
+    # deep drum on 1 and the "and" of 3, crack on 2 and 4
+    tb = 0.0; k = 0
+    while tb < D:
+        for off, kind in [(0, 'B'), (1, 'T'), (2.5, 'B'), (3, 'T')]:
+            mix_at(buf, hp(dhol_bass(0.9), 90) * 0.95 if kind == 'B' else dhol_tilli(0.55), tb + off * beat, 0.4)
+        if k % 4 == 3: mix_at(buf, swell(beat * 4), tb, 0.12)
+        tb += beat * 4; k += 1
+    return reverb(hp(lp(buf, 10000), 60), 1.4, 0.22)
+
 if __name__ == '__main__':
     mood, D, out = sys.argv[1], float(sys.argv[2]), sys.argv[3]
-    x = {'krodh': krodh2, 'krodh_old': krodh, 'dhyan': dhyan}[mood](D)
+    x = {'krodh': krodh3, 'krodh2': krodh2, 'krodh_old': krodh, 'dhyan': dhyan}[mood](D)
     x = hp(x, 35); x /= np.abs(x).max() + 1e-9; x = np.tanh(x * 1.05) / np.tanh(1.05); x *= 0.89
     fade = int(SR * 1.0); x[-fade:] *= np.linspace(1, 0, fade)
     st = np.stack([x, np.roll(x, 220)], 1)  # light stereo width
