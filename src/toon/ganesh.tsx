@@ -242,3 +242,27 @@ export const GarudaBird: React.FC<{ f: number; at?: V3; rotY?: number; s?: numbe
     {rider && <group position={[0, 1.45, -0.3]}>{rider}</group>}
   </group>;
 };
+
+/** Bal Ganesh's head after Shani's glance, shown reverently: the child's face with eyes closed, wrapped in a golden aura with a trail of light.
+ *  at = centre of the head; s = size (1 = head about 2.4 units wide) */
+export const FlyingHead: React.FC<{ f: number; at: V3; s?: number; spin?: number }> = ({ f, at, s = 1, spin = 0 }) => {
+  const tex = glowTex();
+  return <group position={at}>
+    <sprite scale={[9 * s, 9 * s, 1]}><spriteMaterial map={tex} color="#FFD870" transparent opacity={0.85} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>
+    <sprite scale={[18 * s, 18 * s, 1]}><spriteMaterial map={tex} color="#FFB040" transparent opacity={0.45} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>
+    <group rotation={[0, spin, Math.sin(f / 9) * 0.08]}><Character look={{ ...BALAK, onlyHead: true }} f={f} at={[0, -4.8 * s, 0]} s={s} expr="calm" blink pose={{ sit: 1, arms: BABY_ARMS }} /></group>
+    {Array.from({ length: 10 }, (_, i) => <sprite key={i} position={[Math.sin(i * 2.1 + f / 7) * 0.8 * s, -1.6 * s - i * 0.9 * s, 0.6 * s + i * 0.3 * s]} scale={[(1.6 - i * 0.12) * s, (1.6 - i * 0.12) * s, 1]}><spriteMaterial map={tex} color="#FFE6A0" transparent opacity={0.7 - i * 0.06} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>)}
+  </group>;
+};
+/** Goloka: golden divine realm - glowing cloud floor, lotus pond with open lotuses, golden light pillars, kadamba-like round trees */
+export const Goloka: React.FC<{ f: number }> = ({ f }) => <group>
+  {Array.from({ length: 46 }, (_, i) => { const a = i * 2.39, r = 6 + (i % 12) * 9; return <mesh key={'c' + i} position={[Math.cos(a) * r, -1.2 + (i % 3) * 0.4, Math.sin(a) * r + 14]} scale={[6 + (i % 4) * 2, 2.6, 5 + (i % 3) * 2]}><sphereGeometry args={[1, 16, 12]} /><meshToonMaterial color={i % 2 ? '#FFF4DA' : '#FCE8C0'} /></mesh>; })}
+  <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.2, 0]}><circleGeometry args={[9, 40]} /><meshToonMaterial color="#7AC8E8" emissive="#3A88A8" emissiveIntensity={0.3} /></mesh>
+  {Array.from({ length: 9 }, (_, i) => { const a = i * 0.7, r = 3 + (i % 3) * 2.2; return <group key={'l' + i} position={[Math.cos(a) * r, 0.3, Math.sin(a) * r]}>
+    <mesh rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[1.1, 18]} /><meshToonMaterial color="#3A9A4A" /></mesh>
+    {Array.from({ length: 8 }, (_, k) => <mesh key={k} position={[Math.cos(k * 0.785) * 0.35, 0.35, Math.sin(k * 0.785) * 0.35]} rotation={[Math.sin(k * 0.785) * 0.6, 0, -Math.cos(k * 0.785) * 0.6]} scale={[0.22, 0.5, 0.1]}><sphereGeometry args={[1, 10, 8]} /><meshToonMaterial color={k % 2 ? '#F6A8C8' : '#FCC8DA'} /></mesh>)}</group>; })}
+  {[[-22, 30], [24, 34], [-34, 60], [36, 64], [14, 92]].map(([x, z], i) => <group key={'t' + i} position={[x, 0, z]}>
+    <mesh position={[0, 5, 0]}><cylinderGeometry args={[0.6, 0.9, 10, 8]} /><meshToonMaterial color="#8A5A30" /></mesh>
+    <mesh position={[0, 12, 0]} scale={[6, 5, 6]}><sphereGeometry args={[1, 18, 14]} /><meshToonMaterial color="#4A9A3A" /></mesh>
+    {Array.from({ length: 10 }, (_, k) => <mesh key={k} position={[Math.cos(k) * 4.5, 12 + Math.sin(k * 3) * 3, Math.sin(k) * 4.5 - 1]} scale={0.45}><sphereGeometry args={[1, 8, 6]} /><meshToonMaterial color="#F2C020" /></mesh>)}</group>)}
+</group>;

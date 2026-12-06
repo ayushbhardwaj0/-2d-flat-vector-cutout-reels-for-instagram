@@ -5,7 +5,7 @@ import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
 import { Scene3D, CamRig, shotPath, camSkyDive, V3 } from './toon/kit3d';
 import { Character, SHIVA, PARVATI, SHANI, INDRA, VISHNU, BRAHMA, BRAHMA_ARMS, GANESHA, ArmPose, Expr, Look, GASP } from './toon/people';
-import { BALAK, BALAK_GAJA, BABY_ARMS, NamaskarArms, Garuda, Elephant3D, RiverBank, LightOrb, Festival } from './toon/ganesh';
+import { BALAK, BALAK_GAJA, BABY_ARMS, NamaskarArms, FlyingHead, Goloka, Garuda, Elephant3D, RiverBank, LightOrb, Festival } from './toon/ganesh';
 import { Simhasan } from './scenes.shivparvati-throne';
 import { Kailash } from './scenes.shiva-sheet';
 import { LotusSeat, Hamsa, Crowd } from './toon/lok';
@@ -128,7 +128,7 @@ const S3 = SC((f, d, t) => ({ cam: sh(f, d, { pos: [0.5, 9.6, -12], look: [0.3, 
 // 4 · 4.26-6.44 the head, as a ball of light, shoots up into a stormy sky
 const S4 = SC((f, d, t) => { const k = Math.min(1, f / d); return { sky: SKY_STORM, fog: FOG_ST, dark: true,
   cam: sh(f, d, { pos: [0, 10, -26], look: [0, 12, 0], fov: 48 }, { pos: [0, 14, -24], look: [0, 30, 0], fov: 52 }),
-  body: <><Kailash f={f} />{stormSet(f)}<Simhasan h={BH} w={10} /><Parvati f={f} t={t} expr="shock" arms={[GASP, HOLD[1]]} /><Baby f={f} hide /><LightOrb at={[0.3, 9 + k * 34, -2.4 - k * 6]} s={0.9} f={f} />
+  body: <><Kailash f={f} />{stormSet(f)}<Simhasan h={BH} w={10} /><Parvati f={f} t={t} expr="shock" arms={[GASP, HOLD[1]]} /><Baby f={f} hide /><FlyingHead f={f} at={[0.3, 9.2 + k * 30, -2.4 - k * 6]} s={0.75} spin={k * 2} />
     <Lightning f={f} from={[-30, 80, 60]} to={[-18, 10, 40]} at={18} len={10} /></>,
   over: <Impact f={f} at={20} x={270} y={300} />, post: <Flash f={f} a={-2} b={8} /> }; });
 // 5 · 6.44-8.38 "everyone knows Mahadev..." Shiva in anger, trishul raised
@@ -237,13 +237,17 @@ const S35 = SC((f, d, t) => ({ cam: sh(f, d, { pos: [15.5, 12.2, -10], look: [0.
 // 36 · 87.39-90.88 the instant: flash, impact, storm breaks
 const S36 = SC((f, d, t) => ({ sky: f < 20 ? SKY_K : SKY_STORM, fog: f < 20 ? FOG_K : FOG_ST, dark: f >= 20,
   cam: shk(sh(f, d, { pos: [0.5, 10, -16], look: [0.3, 8.8, -2], fov: 36 }, { pos: [0.5, 11, -20], look: [0.3, 10, -2], fov: 40 }), f, 22, 0.8),
-  body: <><KailashSet f={f} />{f >= 20 && stormSet(f)}<Parvati f={f} t={t} expr={f < 20 ? 'smile' : 'shock'} /><Baby f={f} hide={f >= 20} />{f >= 20 && <LightOrb at={[0.3, 9 + (f - 20) * 0.25, -2.4]} s={0.9} f={f} />}</>,
+  body: <><KailashSet f={f} />{f >= 20 && stormSet(f)}<Parvati f={f} t={t} expr={f < 20 ? 'smile' : 'shock'} /><Baby f={f} hide={f >= 20} />{f >= 20 && <FlyingHead f={f} at={[0.3, 9.2 + (f - 20) * 0.22, -2.4 - (f - 20) * 0.05]} s={0.6} spin={(f - 20) * 0.05} />}</>,
   over: <Impact f={f} at={20} x={270} y={360} />, post: <Flash f={f} a={14} b={30} /> }));
-// 37 · 90.88-95.22 the light flies straight to Goloka (golden sky)
+// 37 · 90.88-93.48 the head flies up through golden clouds (tracking beside it)
 const S37 = SC((f, d) => { const k = f / d; return { sky: SKY_GOLD, fog: FOG_G,
-  cam: sh(f, d, { pos: [0, 30, -40], look: [0, 50, 20], fov: 50 }, { pos: [0, 70, -30], look: [0, 120, 60], fov: 54 }),
-  body: <><Clouds f={f} time="sunset" n={18} radius={200} height={60} /><LightOrb at={[0, 40 + k * 70, 10 + k * 40]} s={1.4} f={f} /><SunGlow at={[0, 180, 300]} time="sunset" size={90} /></>,
-  over: <Pill text="गोलोक" f={f} at={60} /> }; });
+  cam: { pos: [-4, 54.5 + k * 28, -10 + k * 8], look: [0, 54 + k * 28, 4 + k * 8], fov: 44 },
+  body: <><Clouds f={f} time="sunset" n={22} radius={120} height={40} centre={[0, 40, 20]} /><FlyingHead f={f} at={[0, 54 + k * 28, 4 + k * 8]} s={1.1} spin={-0.3 + k * 0.6} /><SunGlow at={[0, 180, 300]} time="sunset" size={90} /></> }; });
+// 37b · 93.48-95.22 straight to Goloka: the head comes down gently onto a lotus in the golden realm
+const S37b = SC((f, d) => { const k = Math.min(1, f / (d - 8)); return { sky: 'linear-gradient(#F6B04A 0%,#FAD890 45%,#FFF4DC 100%)', fog: ['#FFF0D0', 200, 900],
+  cam: sh(f, d, { pos: [0, 14, -30], look: [0, 13, 4], fov: 46 }, { pos: [0, 8, -20], look: [0, 3.5, 2], fov: 42 }),
+  body: <><Goloka f={f} /><GodRay at={[0, 0, 2]} f={f} k={0.35} /><FlyingHead f={f} at={[0, 17 - k * 14, 4 - k * 2]} s={1.0} spin={(1 - k) * 0.5} /><Petals3D f={f} r={14} h={22} n={40} /></>,
+  over: <Pill text="गोलोक" f={f} at={4} /> }; });
 // 38 · 95.22-96.82 "मेरा पुत्र!"
 const S38 = SC((f, d, t) => ({ sky: SKY_STORM, fog: FOG_ST, dark: true,
   cam: shk(sh(f, d, { pos: [0.4, 11.5, -12], look: [0, 10.8, 0], fov: 32 }, { pos: [0.3, 11.5, -10.5], look: [0, 10.8, 0], fov: 30 }), f, 3, 0.4),
@@ -348,7 +352,7 @@ export const SCENES: { s: number; e: number; C: React.FC<SP> }[] = [
   { s: 53.78, e: 57.28, C: S25 }, { s: 57.28, e: 59.94, C: S26 }, { s: 59.94, e: 62.86, C: S27 }, { s: 62.86, e: 65.78, C: S28 },
   { s: 65.78, e: 69.18, C: S29 }, { s: 69.18, e: 72.27, C: S30 }, { s: 72.27, e: 75.62, C: S31 }, { s: 75.62, e: 78.24, C: S32 },
   { s: 78.24, e: 80.87, C: S33 }, { s: 80.87, e: 83.94, C: S34 }, { s: 83.94, e: 87.39, C: S35 }, { s: 87.39, e: 90.88, C: S36 },
-  { s: 90.88, e: 95.22, C: S37 }, { s: 95.22, e: 96.82, C: S38 }, { s: 96.82, e: 100.1, C: S39 }, { s: 100.1, e: 103.61, C: S40 },
+  { s: 90.88, e: 93.48, C: S37 }, { s: 93.48, e: 95.22, C: S37b }, { s: 95.22, e: 96.82, C: S38 }, { s: 96.82, e: 100.1, C: S39 }, { s: 100.1, e: 103.61, C: S40 },
   { s: 103.61, e: 105.33, C: S41 }, { s: 105.33, e: 107.5, C: S42 }, { s: 107.5, e: 110.19, C: S43 }, { s: 110.19, e: 112.4, C: S44 },
   { s: 112.4, e: 114.32, C: S45 }, { s: 114.32, e: 117.98, C: S46 }, { s: 117.98, e: 121.25, C: S47 }, { s: 121.25, e: 123.03, C: S48 },
   { s: 123.03, e: 125.48, C: S49 }, { s: 125.48, e: 128.49, C: S50 }, { s: 128.49, e: 132.15, C: S51 }, { s: 132.15, e: 135.59, C: S52 },
