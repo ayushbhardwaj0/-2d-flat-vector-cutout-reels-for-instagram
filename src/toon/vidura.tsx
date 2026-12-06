@@ -39,7 +39,6 @@ export const Tree: React.FC<{ at: V3; s?: number; seed?: number; kind?: 'round' 
   return (
     <group position={at} scale={s} rotation={[0, hash(seed, 2) * 6, 0]}>
       <Ink geo={useMemo(() => new THREE.CylinderGeometry(0.55, 1.0, h, 10), [h])} mat={toon('#6A4A2E')} position={[0, h / 2, 0]} w={0.04} />
-      {kind === 'banyan' && Array.from({ length: 6 }, (_, i) => <mesh key={i} position={[Math.cos(i) * 3.5, h * 0.45, Math.sin(i) * 3.5]} material={toon('#7A5A3A')}><cylinderGeometry args={[0.12, 0.12, h * 0.9, 5]} /></mesh>)}
       {kind === 'pine'
         ? [0, 1, 2, 3].map((k) => <Ink key={k} geo={useMemo(() => new THREE.ConeGeometry(1, 1, 10), [])} mat={toon(greens[k % 3], { flat: true })} position={[0, h * 0.5 + k * 2.6, 0]} scale={[4.6 - k * 0.9, 4.2, 4.6 - k * 0.9]} w={0.03} />)
         : Array.from({ length: kind === 'banyan' ? 9 : 6 }, (_, i) => {
