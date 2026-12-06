@@ -1,0 +1,20 @@
+import rms from './rms.json';
+export const RMS: number[] = rms as number[];
+// Puran-Paper-style upgrade demo (15 s, music only)
+export const TOTAL = 15;
+export const CAPTION_STYLE = 'karaoke';
+export const TITLE_STYLE = 'tag';
+export type Cap = { s: number; e: number; t: string };
+export const CAPS: Cap[] = [
+  { s: 0.3, e: 2.4, t: 'शिव के {अंश}' },
+  { s: 2.6, e: 4.9, t: 'रेत का {शिवलिंग}' },
+  { s: 5.1, e: 7.4, t: 'महादेव {मुस्कुराए}' },
+  { s: 7.6, e: 9.9, t: 'माता ने {पूछा}' },
+  { s: 10.1, e: 12.4, t: 'कैलाश की {ओर}' },
+  { s: 12.6, e: 14.8, t: 'हर हर {महादेव!}' },
+];
+export const TITLES: { s: number; e: number; label?: string; title: string }[] = [
+  { s: 0.2, e: 2.5, title: '{महादेव} ने {क्यों} किया?' },
+];
+export const SPEAK: Record<string, [number, number][]> = {};
+export const SFX: [string, number, number][] = [['bell', 12.6, 0.5], ['shimmer', 12.7, 0.4]];
