@@ -87,6 +87,8 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 
 28. **Cinematic framing + motion (user, Dec 2026):** characters must not look too big on a phone: `CamRig` automatically pulls close shots back (+up to 6 units) and adds a gentle hand-held float on every shot (film/game feel); frame faces as medium close-ups (head + chest), never crowns cut off. Walking characters use `pose.walk: 1` (body bob, sway, stepping feet, arm swing) — never slide a still character. Captions are 27 px (karaoke) and tag titles 34 px so they don't dominate the screen. Shadows use plain PCF (faster than soft, same look).
 
+29. **Caption + title-box placement (reference reel, Dec 2026):** karaoke captions sit LOW at ~77% of the height (`top: 722` of 960), never near a close-up's mouth: Hind 700, 28 px, white with a thick dark-brown outline (`WebkitTextStroke 5px #2A1A0E` + `paintOrder: stroke fill`) and a solid drop shadow, the active word yellow `#FFD23A`, no box. Top title words are separate off-white boxes (`#FBF7EE`) with a 3 px black border and a hard black offset shadow, black Hind 700 text, starting at `top: 78` (about 8% down), not glued to the top edge.
+
 ## Procedure
 0. **Environment:** `node -v` (>=18), `ffmpeg -version`, `python3 -c "import numpy, PIL"` (else `pip install numpy pillow --break-system-packages`), a browser for Remotion: `ls /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell` or `which chromium google-chrome`; else `npx remotion browser ensure`. If no browser can run, tell the user (Hindi) that video cannot be rendered here and stop. Use `--concurrency` = min(`nproc`, 2).
 1. **Get the LATEST kit from GitHub first (always).** The user keeps every update in the GitHub repo `ayushbhardwaj0/-2d-flat-vector-cutout-reels-for-instagram` (code at the repo root, newest rules in `skill/mythology-viral-kit/SKILL.md`), so they never have to re-upload this skill. Clone it:
@@ -562,9 +564,9 @@ const KaraokeCaption: React.FC<{ cap: Cap; len: number }> = ({ cap, len }) => {
   const pop = spring({ frame: f, fps: FPS, config: { damping: 12, stiffness: 220, mass: 0.6 } });
   const out = interpolate(f, [len - 3, len], [1, 0], clamp);
   return (
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 548, display: 'flex', justifyContent: 'center', opacity: Math.min(1, pop) * out, transform: `scale(${0.9 + 0.1 * Math.min(1, pop)})` }}>
-      <div style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: 27, lineHeight: 1.3, textAlign: 'center', whiteSpace: 'nowrap', textShadow: '0 0 3px #000, 0 2px 4px #000, 0 0 8px rgba(0,0,0,0.6)', WebkitTextStroke: '0.6px #1a1008' }}>
-        {words.map((w, i) => <span key={i} style={{ color: i === active ? '#FFC83A' : '#FFFFFF', display: 'inline-block', margin: '0 4px', transform: i === active ? 'scale(1.06)' : undefined }}>{w}</span>)}
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 722, display: 'flex', justifyContent: 'center', opacity: Math.min(1, pop) * out, transform: `scale(${0.9 + 0.1 * Math.min(1, pop)})` }}>
+      <div style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: 28, lineHeight: 1.3, textAlign: 'center', whiteSpace: 'nowrap', WebkitTextStroke: '5px #2A1A0E', paintOrder: 'stroke fill', textShadow: '0 3px 0 #2A1A0E, 0 4px 8px rgba(0,0,0,0.55)' }}>
+        {words.map((w, i) => <span key={i} style={{ color: i === active ? '#FFD23A' : '#FFFFFF', display: 'inline-block', margin: '0 4px', transform: i === active ? 'scale(1.06)' : undefined }}>{w}</span>)}
       </div>
     </div>
   );
@@ -576,12 +578,12 @@ const TagTitle: React.FC<{ title: string; len: number }> = ({ title, len }) => {
   const out = interpolate(f, [len - 4, len], [1, 0], clamp);
   let n = 0;
   return (
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 30, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, opacity: out }}>
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 78, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, opacity: out }}>
       {rows.map((r, ri) => (
         <div key={ri} style={{ display: 'flex', gap: 6 }}>
           {r.map((w) => { const i = n++; const k = Math.min(1.2, spring({ frame: f - i * 3, fps: FPS, config: { damping: 9, stiffness: 200, mass: 0.6 } }));
             const small = w.length <= 2;
-            return <div key={i} style={{ fontFamily: 'Rozha', fontSize: small ? 28 : 34, padding: '0 10px', lineHeight: 1.35, color: '#3A2410', background: small ? '#FFFFFF' : 'linear-gradient(#FBEBC6,#EFD49A)', border: '2.5px solid #4A2C12', borderRadius: 4, boxShadow: '0 3px 0 #2A1808, 0 6px 10px rgba(0,0,0,0.35)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
+            return <div key={i} style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: small ? 27 : 32, padding: '2px 11px 0', lineHeight: 1.35, color: '#161616', background: '#FBF7EE', border: '3px solid #161616', borderRadius: 5, boxShadow: '3px 4px 0 #161616, 0 6px 12px rgba(0,0,0,0.3)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
         </div>
       ))}
     </div>
