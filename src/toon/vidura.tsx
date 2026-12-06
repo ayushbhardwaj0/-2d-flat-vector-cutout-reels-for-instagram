@@ -272,7 +272,7 @@ export const DeepForest: React.FC<{ f: number }> = ({ f }) => {
       <Clouds f={f} time="sunset" radius={600} height={160} />
       <mesh geometry={ground} material={toon('#ffffff', { vc: true, flat: true })} receiveShadow />
       <Birds3D f={f} centre={[0, 0, 10]} n={14} r={26} h={13} />
-      <Tree at={[0, 0, 4]} s={1.5} seed={11} kind="banyan" />
+      <Tree at={[-16, 0, 22]} s={1.5} seed={11} kind="banyan" />
       {Array.from({ length: 34 }, (_, i) => { const a = hash(i, 9) * 6.28, r = 22 + hash(i, 8) * 110; const x = Math.cos(a) * r, z = Math.sin(a) * r + 20; if (Math.hypot(x, z) < 26 || (z < 0 && Math.abs(x) < 30)) return null; return <Tree key={i} at={[x, 0, z]} s={1.1 + hash(i, 7)} seed={i + 50} kind={i % 3 ? 'round' : 'pine'} dark={i % 2 === 0} />; })}
       {Array.from({ length: 30 }, (_, i) => <mesh key={i} position={[(hash(i, 1) - 0.5) * 40, 2 + hash(i, 2) * 10 + Math.sin(f / 40 + i) * 1.5, (hash(i, 3) - 0.5) * 40]}><sphereGeometry args={[0.12, 6, 6]} /><meshBasicMaterial color="#FFF0B0" /></mesh>)}
     </group>
