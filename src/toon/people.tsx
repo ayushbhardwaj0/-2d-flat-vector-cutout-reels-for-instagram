@@ -685,4 +685,4 @@ export const EKALAVYA_MURTI: Look = { ...EKALAVYA, skin: '#5A4A3E', skinD: '#463
 export const SHIVA: Look = { skin: '#7FA4D8', skinD: '#5E84BC', neckC: '#3E5AA8', head: 'jata', hair: '#4A2C1A', tilak: 'tripundra', thirdEye: true, snake: true, rudraArms: true, print: 'leopard', belt: '#C8202A', hoops: true, chest: 'drape', dhoti: '#D99A3A', dhotiD: '#B87420', necklace: 'rudraksh', malas: 4, build: 1.05 };
 
 /** Sadashiva (Panchamukha, the supreme form): five faces of different complexions, ten arms, same Shiva attire */
-export const SADASHIVA: Look = { ...SHIVA, heads: 5, faceSkins: ['#9EB8D8', '#E8A0A0', '#E8C060', '#B8CCE4'], snake: true, build: 1.1, height: 1.04 };
+export const SADASHIVA: Look = { ...SHIVA, skin: '#F4F0E8', skinD: '#D6CEC2', neckC: '#8FA8D0', heads: 5, faceSkins: ['#F2EEE8', '#F6ECE6', '#F4EEDF', '#EEF0F4'], snake: true, build: 1.1, height: 1.04 }; // karpur-gauram: camphor-white
