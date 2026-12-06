@@ -17,4 +17,4 @@ export const TITLES: { s: number; e: number; label?: string; title: string }[] =
   { s: 0.2, e: 2.5, title: '{महादेव} ने {क्यों} किया?' },
 ];
 export const SPEAK: Record<string, [number, number][]> = {};
-export const SFX: [string, number, number][] = [['bell', 12.6, 0.5], ['shimmer', 12.7, 0.4]];
+export const SFX: [string, number, number][] = [['bell', 12.6, 0.5]];
