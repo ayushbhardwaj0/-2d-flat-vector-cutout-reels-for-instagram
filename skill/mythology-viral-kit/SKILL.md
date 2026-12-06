@@ -109,6 +109,16 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 
 39. **Stylised storm (latest Mahadev reference, `src/toon/storm.tsx`, demo `scenes.storm-demo.tsx`):** for anger/curse/tandav/battle skies use `StormSky` (flat layered cartoon cloud puffs with a glowing yellow rim on each puff, 3 parallax banks; mood 'krodh' orange-brown or 'dark' grey-blue), `Rain` streaks, `Lightning` (branching bolt that flickers, with a short screen flash + `thunder` sfx + camera shake) and Embers. Strike lightning exactly on the shock word.
 
+40. **Puran Paper house style - full study of 6 reference reels (Dec 2026):**
+   - Length 70-175 s; a cut every 2.7-3.6 s (avg ~3 s); 25-60 cuts per reel.
+   - HOOK (0-3 s): open on the confrontation/climax itself (a scream "कृष्ण!", a curse beam, a bow drawn on devotees, the moon dying) + a 2-4 word paradox question in top boxes ("अपने ही भक्तों पर बाण?", "चाँद मर रहा", "माँ का श्राप"). Then the "क्यों?" turn, stakes, story, answer, scripture source, modern payoff (temple today), CTA.
+   - Small white PILLS with a bullet at the top for: character names ("• युधिष्ठिर"), time jumps ("• 36 वर्ष बाद", "• 1000 साल बाद"), places ("• प्रभास क्षेत्र") and SCRIPTURE SOURCES ("• स्कंद पुराण • काशीखंड 31.149") - always cite the source pill when the answer is revealed (authority).
+   - Framing: medium shots, characters bottom-centre cut at the thigh/knee, two-character confrontations left vs right facing each other; full-body only for wide/establishing shots; one big close-up per emotional beat.
+   - VFX: glowing aura/fire outline around an angry character, energy/curse beam between characters, soft halo glow behind deities, lens flares, god-ray columns, big moon / big setting sun backdrops, rim-lit storm clouds, floating cities on cloud banks, fire orbs and smoke columns on night battlefields, falling petals/leaves, stars.
+   - Environments always specific: palace halls with carpets and pillars, Kurukshetra night with fires, sea-shore temples at dusk, Kailash, forests with stylised trees, aerial city (Kashi ghats), crowd of devotees for the modern-day temple payoff.
+   - End card: big "हर हर महादेव" / deity chant boxes + pill "• कमेंट: जय श्री कृष्ण" + follow pill; ending on the real temple.
+   - Music sits low under the voice (stereo music bed ~-23 to -31 dB vs voice), fast percussion pulse ~150-190 bpm with damru/drum tones (130-150 Hz and 345-415 Hz), softer cues in emotional parts - our `score.py` + instruments follow this.
+
 ## Procedure
 0. **Environment:** `node -v` (>=18), `ffmpeg -version`, `python3 -c "import numpy, PIL"` (else `pip install numpy pillow --break-system-packages`), a browser for Remotion: `ls /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell` or `which chromium google-chrome`; else `npx remotion browser ensure`. If no browser can run, tell the user (Hindi) that video cannot be rendered here and stop. Use `--concurrency` = min(`nproc`, 2).
 1. **Get the LATEST kit from GitHub first (always).** The user keeps every update in the GitHub repo `ayushbhardwaj0/-2d-flat-vector-cutout-reels-for-instagram` (code at the repo root, newest rules in `skill/mythology-viral-kit/SKILL.md`), so they never have to re-upload this skill. Clone it:
