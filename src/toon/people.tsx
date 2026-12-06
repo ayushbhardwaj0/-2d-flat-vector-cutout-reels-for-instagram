@@ -455,7 +455,7 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
         <mesh geometry={g.sph} scale={[0.62, 1.0, 0.6]} position={[0, 1.6, 0.25]} material={hairM} />
         <mesh geometry={g.sph} scale={[0.32, 0.4, 0.32]} position={[0, 2.75, 0.25]} material={hairM} />
         {Array.from({ length: 46 }, (_, i) => { const t = i / 46, a = t * Math.PI * 2 * 2.6, rr = 0.8 - t * 0.42; return <mesh key={'r' + i} geometry={g.sph} scale={0.1} position={[Math.cos(a) * rr, 1.05 + t * 1.5, 0.25 + Math.sin(a) * rr]} material={toon('#7A3A1A')} />; })}
-        <group position={[0.98, 1.75, -0.32]} rotation={[0, -0.2, 0]} scale={[-1.15, 1.15, 1.15]}><mesh geometry={moonG} rotation={[0, 0, Math.PI * 0.5]} material={toon('#F4F6FF', { emissive: '#C8D8FF', ei: 0.5 })} /></group>
+        <group position={[1.05, 1.5, -0.62]} rotation={[0, -0.35, 0]} scale={[-1.1, 1.1, 1.1]}><mesh geometry={moonG} rotation={[0, 0, Math.PI * 0.5 - 0.6]} material={toon('#F4F6FF', { emissive: '#C8D8FF', ei: 0.5 })} /></group>
         <group position={[0, 2.95, 0.25]}>{[0].map((k) => <mesh key={k} geometry={gangaG} scale={[-0.85, 0.9, 0.85]} rotation={[0, 0.5, 0]} material={toon('#9CD8FF', { emissive: '#5AB0F0', ei: 0.45 })} />)}
           <mesh geometry={g.sph} scale={[0.2, 0.14, 0.2]} material={toon('#E4F4FF', { emissive: '#9AD0F8', ei: 0.5 })} />
           {Array.from({ length: 7 }, (_, i) => <mesh key={'d' + i} geometry={g.sph} scale={0.05 + (i % 3) * 0.015} position={[Math.cos(i * 0.9) * 0.28, 0.55 + (i % 4) * 0.14, Math.sin(i * 0.9) * 0.2]} material={toon('#E4F4FF', { emissive: '#9AD0F8', ei: 0.5 })} />)}</group>
@@ -537,8 +537,8 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
   const scarf = useMemo(() => ribbon([[-2.7 * b, -2.2, 0.2], [-2.5 * b, 0.3, 0.6], [-2.1 * b, 2.4, 1.0], [-1.2 * b, 3.6 * h, 1.2], [0, 3.9 * h, 1.25], [1.2 * b, 3.6 * h, 1.2], [2.1 * b, 2.4, 1.0], [2.5 * b, 0.3, 0.6], [2.7 * b, -2.2, 0.2]], 0.55), [b, h]);
   const clothM = L.print === 'leopard' ? (() => { const t = leopardTex(); t.repeat.set(2.2, 1.4); return toon('#FFFFFF', { map: t, key: 'leo' }); })() : toon(L.dhoti);
   const stripeG = useMemo(() => arc(1.0, 0.045, 0.45), []);
-  const drapeF = useMemo(() => ribbon([[-1.65 * b, 3.75 * h, 0.2], [-1.3 * b, 3.75 * h, -0.65], [-0.55 * b, 2.9 * h, -1.2 * b], [0.35 * b, 1.7 * h, -1.25 * b], [1.15 * b, 0.55, -1.05 * b], [1.35 * b, -0.1, -0.6]], 1.9), [b, h]);
-  const drapeB = useMemo(() => ribbon([[-1.65 * b, 3.75 * h, 0.2], [-1.0 * b, 3.3 * h, 1.05 * b], [0.2 * b, 1.9 * h, 1.15 * b], [1.2 * b, 0.4, 0.9 * b]], 1.9), [b, h]);
+  const drapeF = useMemo(() => ribbon([[-1.65 * b, 3.75 * h, 0.2], [-1.3 * b, 3.75 * h, -0.65], [-0.55 * b, 2.9 * h, -1.2 * b], [0.35 * b, 1.7 * h, -1.25 * b], [1.15 * b, 0.55, -1.05 * b], [1.35 * b, -0.1, -0.6]], L.print ? 0.95 : 1.9), [b, h, L.print]);
+  const drapeB = useMemo(() => ribbon([[-1.65 * b, 3.75 * h, 0.2], [-1.0 * b, 3.3 * h, 1.05 * b], [0.2 * b, 1.9 * h, 1.15 * b], [1.2 * b, 0.4, 0.9 * b]], L.print ? 0.95 : 1.9), [b, h, L.print]);
   const janeuG = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-1.3 * b, 3.75 * h, -0.2), new THREE.Vector3(-0.6 * b, 3.0 * h, -1.22 * b), new THREE.Vector3(0.4 * b, 1.6 * h, -1.25 * b), new THREE.Vector3(1.25 * b, 0.6, -0.95 * b), new THREE.Vector3(1.4 * b, 0.4, 0.4), new THREE.Vector3(0.4 * b, 2.0 * h, 1.15 * b), new THREE.Vector3(-1.3 * b, 3.75 * h, 0.4)], true), 80, 0.05, 6, true), [b, h]);
   const walk = pose.walk ?? 0, wph = f * 0.32;
   const four = pose.arms.length > 2;
@@ -582,7 +582,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
         {L.chest === 'armor' && <mesh geometry={g.sph} scale={[1.65 * b, 1.6 * h, 1.2 * b]} position={[0, 2.5 * h, -0.02]} material={toon('#3E3A4A')} />}
         {L.chest === 'kavach' && <><mesh geometry={g.sph} scale={[1.64 * b, 1.55 * h, 1.19 * b]} position={[0, 2.5 * h, -0.02]} material={toon(GOLD)} /><mesh geometry={g.sph} scale={[0.45, 0.45, 0.2]} position={[0, 2.7 * h, -1.15 * b]} material={toon('#D3162A')} /></>}
         {L.chest === 'drape' && <><mesh geometry={drapeF} material={L.print ? toon('#FFFFFF', { map: leopardTex(), side: THREE.DoubleSide, key: 'leoD' }) : toon(L.drape ?? L.dhoti, { side: THREE.DoubleSide })} /><mesh geometry={drapeB} material={L.print ? toon('#FFFFFF', { map: leopardTex(), side: THREE.DoubleSide, key: 'leoD' }) : toon(L.drape ?? L.dhoti, { side: THREE.DoubleSide })} />
-          <Ink geo={g.sph} mat={L.print ? toon('#FFFFFF', { map: leopardTex(), key: 'leoD' }) : toon(L.drape ?? L.dhoti)} scale={[0.75, 0.95, 0.75]} position={[-1.55 * b, 3.05 * h, 0]} w={0.03} /></>}
+          <Ink geo={g.sph} mat={L.print ? toon('#FFFFFF', { map: leopardTex(), key: 'leoD' }) : toon(L.drape ?? L.dhoti)} scale={L.print ? [0.5, 0.6, 0.5] : [0.75, 0.95, 0.75]} position={[-1.55 * b, 3.05 * h, 0]} w={0.03} /></>}
         {L.quiver && <group position={[0.7 * b, 2.6 * h, 1.15 * b]} rotation={[0.15, 0, -0.5]}>
           <mesh geometry={g.cyl} scale={[0.55, 4.4, 0.55]} material={toon('#6A3A1E')} />
           {[-1.9, 1.9].map((y) => <mesh key={y} geometry={g.cyl} scale={[0.6, 0.25, 0.6]} position={[0, y, 0]} material={toon(GOLD)} />)}
@@ -668,4 +668,4 @@ export const DRONA_CLAY: Look = { ...DRONA, skin: '#B8743E', skinD: '#9A5E30', h
 export const EKALAVYA_MURTI: Look = { ...EKALAVYA, skin: '#5A4A3E', skinD: '#463A30', hair: '#3A3028', dhoti: '#E8822A', dhotiD: '#C8641A', drape: '#E8822A' };
 
 /** Lord Shiva: light ash-blue skin, Neelkanth throat, jata with crescent moon + Ganga, third eye + tripundra, Vasuki, rudraksh, tiger-skin dhoti, trishul + damru */
-export const SHIVA: Look = { skin: '#7FA4D8', skinD: '#5E84BC', neckC: '#3E5AA8', head: 'jata', hair: '#4A2C1A', tilak: 'tripundra', thirdEye: true, snake: true, rudraArms: true, print: 'leopard', belt: '#C8202A', hoops: true, chest: 'drape', dhoti: '#D99A3A', dhotiD: '#B87420', necklace: 'rudraksh', malas: 4, halo: '#FFFFFF', haloStyle: 'glow', build: 1.05 };
+export const SHIVA: Look = { skin: '#7FA4D8', skinD: '#5E84BC', neckC: '#3E5AA8', head: 'jata', hair: '#4A2C1A', tilak: 'tripundra', thirdEye: true, snake: true, rudraArms: true, print: 'leopard', belt: '#C8202A', hoops: true, chest: 'drape', dhoti: '#D99A3A', dhotiD: '#B87420', necklace: 'rudraksh', malas: 4, build: 1.05 };
