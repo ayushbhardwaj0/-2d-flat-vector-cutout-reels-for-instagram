@@ -44,7 +44,7 @@ const CloudFloor: React.FC = () => <>{Array.from({ length: 40 }, (_, i) => { con
 const Seat: React.FC<{ c?: string }> = ({ c = '#C81E2A' }) => <><mesh position={[0, 0.8, 0]} material={toon('#C99A3A')}><boxGeometry args={[9, 1.6, 6.5]} /></mesh><mesh position={[0, 1.75, 0]} material={toon(c)}><boxGeometry args={[8.4, 0.35, 6]} /></mesh></>;
 const G_ARMS: ArmPose[] = [{ sx: 30, sz: 12, el: 75, item: 'modak' }, { sx: 30, sz: 25, sy: -30, el: 110 }, { sx: 30, sz: 50, sy: -30, el: 110, item: 'padma' }, { sx: 30, sz: 50, sy: -30, el: 110, item: 'parashu' }];
 const S_ARMS: ArmPose[] = [{ sx: 18, sz: 18, el: 45 }, { sx: 30, sz: 25, sy: -30, el: 110 }, { sx: 30, sz: 50, sy: -30, el: 110, item: 'gada', itemRot: [0, 0, -35] }, { sx: 30, sz: 50, sy: -30, el: 110, item: 'shool' }];
-const I_ARMS: ArmPose[] = [{ sx: 15, sz: 12, el: 30 }, { sx: 30, sz: 25, sy: -30, el: 110 }, { sx: 30, sz: 50, sy: -30, el: 110, item: 'padma' }, { sx: 30, sz: 50, sy: -30, el: 110, item: 'vajra' }];
+const I_ARMS: ArmPose[] = [{ sx: 15, sz: 12, el: 30 }, { sx: 30, sz: 25, sy: -30, el: 110 }, { sx: 30, sz: 50, sy: -30, el: 110, item: 'padma', itemRot: [0, 0, -30] }, { sx: 30, sz: 50, sy: -30, el: 110, item: 'vajra' }];
 const SKY_K = 'linear-gradient(#4A5260 0%,#7A8494 40%,#C8CED8 100%)';
 const LIST: React.FC<SP>[] = [
   mk('श्री गणेश', 'गजमुख · टूटा दाँत · लंबोदर · पीतांबर · परशु, कमल, मोदक, अभय · मूषक', SKY_K, ['#C8CED8', 900, 4200], (f) => <><Kailash f={f} /><Seat /><Character look={GANESHA} f={f} at={[0, 1.95, 0]} expr="smile" blink pose={{ sit: 1, arms: G_ARMS }} /><Mushak at={[3.6, 0, -3.2]} s={0.9} rotY={-0.5} /></>, [0, 10, -30], [0, 8, 0], 44),
