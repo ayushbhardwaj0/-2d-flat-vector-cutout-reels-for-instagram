@@ -29,17 +29,17 @@ const mk = (t: string, sub: string, sky: string, fog: [string, number, number] |
   const f = useCurrentFrame() + 30;
   return <Scene3D fadeIn={0} sky={sky} fog={fog} overlay={<Label t={t} sub={sub} />}><CamRig pullback={false} float={0} shot={{ pos: cam, look, fov }} />{lit && lights}{body(f)}</Scene3D>;
 };
-const TRI = { sx: 12, sz: 30, el: 20, item: 'trishul' as const, itemRot: [180, 0, -28] as [number, number, number] };
+const TRI = { sx: 12, sz: 30, el: 20, item: 'trishul' as const, itemRot: [180, 0, 26] as [number, number, number] };
 const BLESS = { sx: 70, sz: 16, el: 80 };
 const KAIL = (f: number) => <><Peaks /><Clouds f={f} time="day" n={8} radius={320} height={110} /></>;
 const LIST: React.FC<SP>[] = [
-  mk('महादेव शिव', 'जटा · अर्धचंद्र · गंगा · त्रिनेत्र · नीलकंठ · वासुकि · त्रिशूल-डमरू · बाघंबर', SKY.day, [SKY_FOG.day, 400, 2200], (f) => <>{KAIL(f)}<Character look={SHIVA} f={f} expr="calm" blink pose={{ arms: [TRI, BLESS] }} /></>, [0, 9.5, -32], [0, 8.5, 0], 42),
-  mk('मुख · क्लोज़अप', 'त्रिपुंड + तीसरी आँख · शांत मुस्कान · कुंडल · रुद्राक्ष', SKY.day, [SKY_FOG.day, 400, 2200], (f) => <>{KAIL(f)}<Character look={SHIVA} f={f} expr="smile" pose={{ arms: [TRI, BLESS] }} /></>, [0, 12.2, -12], [0, 11.2, 0], 40),
+  mk('महादेव शिव', 'जटा · अर्धचंद्र · गंगा · त्रिनेत्र · नीलकंठ · वासुकि · त्रिशूल-डमरू · बाघंबर', SKY.day, [SKY_FOG.day, 400, 2200], (f) => <>{KAIL(f)}<Character look={SHIVA} f={f} expr="calm" blink pose={{ arms: [BLESS, TRI] }} /></>, [0, 9.5, -32], [0, 8.5, 0], 42),
+  mk('मुख · क्लोज़अप', 'त्रिपुंड + तीसरी आँख · शांत मुस्कान · कुंडल · रुद्राक्ष', SKY.day, [SKY_FOG.day, 400, 2200], (f) => <>{KAIL(f)}<Character look={SHIVA} f={f} expr="smile" pose={{ arms: [BLESS, TRI] }} /></>, [0, 12.2, -12], [0, 11.2, 0], 40),
   mk('ध्यान · कैलाश', 'बाघंबर पर पद्मासन · ज्ञान मुद्रा', SKY.day, [SKY_FOG.day, 400, 2200], (f) => <>{KAIL(f)}
     <mesh position={[0, 0.8, 0]}><boxGeometry args={[10, 1.6, 7]} /><meshToonMaterial color="#8A8E98" /></mesh>
     <DeerSkin at={[0, 1.62, -0.5]} s={1.35} />
     <Character look={SHIVA} f={f} at={[0, 1.7, 0]} expr="calm" blink pose={{ sit: 1, arms: GYAN }} /></>, [0, 9, -24], [0, 6.5, 0]),
   mk('रुद्र रूप', 'क्रोध · त्रिनेत्र से अग्नि · त्रिशूल उठा हुआ', SKY.krodh, [SKY_FOG.krodh, 150, 700], (f) => <><Clouds f={f} time="krodh" n={12} radius={260} height={90} /><Embers f={f} r={20} n={80} />
-    <Character look={SHIVA} f={f} expr="fierce" pose={{ arms: [{ sx: 125, sz: 30, el: 10, item: 'trishul' }, { sx: 40, sz: 30, el: 30, item: 'damru' }] }} /></>, [-4, 12, -36], [0, 11, 0], 46),
+    <Character look={SHIVA} f={f} expr="fierce" pose={{ arms: [{ sx: 40, sz: 30, el: 30, item: 'damru' }, { sx: 125, sz: 30, el: 10, item: 'trishul' }] }} /></>, [4, 12, -36], [0, 11, 0], 46),
 ];
 export const SCENES = LIST.map((Cc, i) => ({ s: i, e: i + 1, C: Cc }));

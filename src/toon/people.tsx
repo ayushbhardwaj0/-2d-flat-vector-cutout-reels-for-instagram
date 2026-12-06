@@ -376,10 +376,16 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
             <mesh geometry={g.cone} material={toon(tint)} scale={[w * 0.85, L * 0.35, 0.2]} position={[0, -L * 0.88, 0]} rotation={[Math.PI, 0, Math.sin(i * 2.3) * 0.15]} />
           </group>;
         })}</>}
-      {third && <group position={[0, 0.86, -0.96]}><mesh geometry={g.sph} scale={[0.07, 0.16, 0.03]} material={toon('#FBF2E8')} /><mesh geometry={g.sph} scale={[0.045, 0.1, 0.035]} position={[0, 0, -0.01]} material={toon('#C8202A', { emissive: '#FF4020', ei: 0.4 })} /></group>}
+      {third && <group position={[0, 0.62, -1.0]} rotation={[0.08, 0, 0]}>{/* third eye: vertical almond eye over the tripundra */}
+        <mesh geometry={g.sph} scale={[0.085, 0.17, 0.03]} material={toon('#1A1210')} />
+        <mesh geometry={g.sph} scale={[0.068, 0.15, 0.035]} position={[0, 0, -0.005]} material={toon('#FBF6EE')} />
+        <mesh geometry={g.sph} scale={[0.05, 0.06, 0.03]} position={[0, 0, -0.02]} material={toon('#7A2A14', { emissive: '#C83A10', ei: 0.35 })} />
+        <mesh geometry={g.sph} scale={[0.026, 0.032, 0.03]} position={[0, 0, -0.03]} material={toon('#0E0806')} />
+        <mesh geometry={g.sph} scale={0.012} position={[0.014, 0.018, -0.045]} material={toon('#FFFFFF')} />
+        {[-1, 1].map((sd) => <mesh key={sd} geometry={g.cone} scale={[0.012, 0.05, 0.012]} position={[0, sd * 0.19, -0.01]} rotation={[0, 0, sd > 0 ? 0 : Math.PI]} material={toon('#1A1210')} />)}</group>}
       {/* tilak */}
       {tilak === 'vaishnav' && <group position={[0, 0.62, -0.94]}>{[-1, 1].map((s) => <mesh key={s} geometry={g.box} scale={[0.05, 0.38, 0.02]} position={[s * 0.09, 0, 0]} rotation={[0, 0, s * -0.12]} material={toon('#FFFFFF')} />)}<mesh geometry={g.box} scale={[0.05, 0.3, 0.02]} material={toon('#E01E2A')} /></group>}
-      {tilak === 'tripundra' && <group position={[0, 0.62, -0.92]}>{[0, 1, 2].map((i) => <mesh key={i} geometry={g.box} scale={[0.6, 0.045, 0.02]} position={[0, i * 0.09 - 0.09, 0]} material={toon('#F4F1EA')} />)}<mesh geometry={g.sph} scale={0.06} position={[0, 0, -0.02]} material={toon('#E01E2A')} /></group>}
+      {tilak === 'tripundra' && <group position={[0, 0.62, -0.92]}>{[0, 1, 2].map((i) => <mesh key={i} geometry={g.box} scale={[0.6, 0.045, 0.02]} position={[0, i * 0.09 - 0.09, 0]} material={toon('#F4F1EA')} />)}{!third && <mesh geometry={g.sph} scale={0.06} position={[0, 0, -0.02]} material={toon('#E01E2A')} />}</group>}
       {tilak === 'red' && <mesh geometry={g.box} scale={[0.07, 0.34, 0.02]} position={[0, 0.62, -0.95]} material={toon('#E01E2A')} />}
     </group>
   );
@@ -430,8 +436,8 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean }> = ({ kind
         <mesh geometry={g.sph} scale={[0.62, 1.0, 0.6]} position={[0, 1.6, 0.25]} material={hairM} />
         <mesh geometry={g.sph} scale={[0.32, 0.4, 0.32]} position={[0, 2.75, 0.25]} material={hairM} />
         {Array.from({ length: 46 }, (_, i) => { const t = i / 46, a = t * Math.PI * 2 * 2.6, rr = 0.8 - t * 0.42; return <mesh key={'r' + i} geometry={g.sph} scale={0.1} position={[Math.cos(a) * rr, 1.05 + t * 1.5, 0.25 + Math.sin(a) * rr]} material={toon('#7A3A1A')} />; })}
-        <group position={[-0.68, 1.85, -0.1]} rotation={[0.05, 0.45, 0]}><mesh geometry={moonG} rotation={[0, 0, Math.PI * 0.62]} material={toon('#F4F6FF', { emissive: '#C8D8FF', ei: 0.5 })} /></group>
-        <group position={[0, 2.95, 0.25]}>{[0].map((k) => <mesh key={k} geometry={gangaG} scale={[0.85, 0.9, 0.85]} rotation={[0, -0.5, 0]} material={toon('#9CD8FF', { emissive: '#5AB0F0', ei: 0.45 })} />)}
+        <group position={[-0.98, 1.75, -0.32]} rotation={[0, 0.2, 0]} scale={1.15}><mesh geometry={moonG} rotation={[0, 0, Math.PI * 0.5]} material={toon('#F4F6FF', { emissive: '#C8D8FF', ei: 0.5 })} /></group>
+        <group position={[0, 2.95, 0.25]}>{[0].map((k) => <mesh key={k} geometry={gangaG} scale={[-0.85, 0.9, 0.85]} rotation={[0, 0.5, 0]} material={toon('#9CD8FF', { emissive: '#5AB0F0', ei: 0.45 })} />)}
           <mesh geometry={g.sph} scale={[0.2, 0.14, 0.2]} material={toon('#E4F4FF', { emissive: '#9AD0F8', ei: 0.5 })} />
           {Array.from({ length: 7 }, (_, i) => <mesh key={'d' + i} geometry={g.sph} scale={0.05 + (i % 3) * 0.015} position={[Math.cos(i * 0.9) * 0.28, 0.55 + (i % 4) * 0.14, Math.sin(i * 0.9) * 0.2]} material={toon('#E4F4FF', { emissive: '#9AD0F8', ei: 0.5 })} />)}</group>
         <mesh geometry={g.sph} scale={[1.12, 1.9, 0.6]} position={[0, -1.45, 0.72]} material={hairM} />
