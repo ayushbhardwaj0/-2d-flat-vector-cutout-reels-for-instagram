@@ -34,14 +34,24 @@ const Feather: React.FC<{ len: number; w: number; c: string; tip: string; pos: V
 /** golden-yellow version of the layered wing (user's choice for Garuda) */
 const GoldWing: React.FC<{ side: 1 | -1; f: number; s?: number; flap?: number }> = ({ side, f, s = 1, flap = 1 }) => {
   const a = Math.sin(f / 5) * 0.4 * flap, sh = '#FFF4C8';
+  const P = (k: string, n: number, x0: number, dx: number, y0: number, dy: number, z: number, r0: number, dr: number, len0: number, dl: number, w: number, cs: string[], tip: string, dk: string) =>
+    Array.from({ length: n }, (_, i) => <Feather key={k + i} pos={[x0 + i * dx, y0 + i * dy, z + i * 0.002]} rot={r0 + i * dr} len={len0 + i * dl} w={w} c={cs[i % cs.length]} tip={tip} shaft={sh} dk={dk} />);
   return <group scale={[side * s, s, s]} rotation={[0, 0, a]}>
     <mesh position={[2.4, 0.55, 0]} rotation={[0, 0, 0.18]} scale={[2.6, 0.42, 0.3]} material={toon('#E0A41C')}><sphereGeometry args={[1, 16, 10]} /></mesh>
     <mesh position={[5.3, 1.0, 0]} rotation={[0, 0, 0.12]} scale={[1.6, 0.32, 0.24]} material={toon('#D8981A')}><sphereGeometry args={[1, 14, 10]} /></mesh>
-    {Array.from({ length: 9 }, (_, i) => <Feather key={'p' + i} pos={[4.6 + i * 0.32, 1.0 - i * 0.02, 0.06 + i * 0.01]} rot={0.35 + i * 0.12} len={4.4 - i * 0.12} w={1.3} c={i % 2 ? '#E8AE20' : '#F2BC2A'} tip="#A8700E" shaft={sh} dk="#C88A14" />)}
-    {Array.from({ length: 10 }, (_, i) => <Feather key={'s' + i} pos={[0.6 + i * 0.42, 0.45 + i * 0.05, 0.04]} rot={-0.05 + i * 0.04} len={3.4 - i * 0.04} w={1.6} c={i % 2 ? '#F2C030' : '#E8B024'} tip="#B47A10" shaft={sh} dk="#CC9018" />)}
-    {Array.from({ length: 13 }, (_, i) => <Feather key={'g' + i} pos={[0.5 + i * 0.42, 0.62 + i * 0.04, -0.03]} rot={-0.1 + i * 0.01} len={1.8} w={1.35} c={i % 2 ? '#F6CC40' : '#F2C238'} tip="#D89A1C" shaft={sh} dk="#D8A024" />)}
-    {Array.from({ length: 14 }, (_, i) => <Feather key={'m' + i} pos={[0.45 + i * 0.4, 0.7 + i * 0.035, -0.055]} rot={-0.05 + i * 0.008} len={1.25} w={1.15} c={i % 2 ? '#FAD650' : '#F6CC44'} tip="#E0A828" shaft={sh} dk="#E0AC30" />)}
-    {Array.from({ length: 16 }, (_, i) => <Feather key={'l' + i} pos={[0.4 + i * 0.36, 0.78 + i * 0.03, -0.08]} rot={0} len={0.95} w={1.0} c={i % 2 ? '#FCE070' : '#FAD860'} tip="#E8B030" shaft={sh} dk="#E8B840" />)}
+    {/* back filler layer: long feathers behind everything so no sky shows through */}
+    {P('bk', 22, 0.4, 0.3, 0.45, 0.03, 0.12, -0.05, 0.035, 3.5, 0.02, 1.7, ['#D8A01C', '#E0A820'], '#9A6610', '#B8801A')}
+    {/* primaries: two staggered rows of long fingered feathers at the tip */}
+    {P('p', 14, 4.5, 0.22, 1.0, -0.015, 0.08, 0.3, 0.085, 4.5, -0.08, 1.3, ['#E8AE20', '#F2BC2A'], '#A8700E', '#C88A14')}
+    {P('p2', 13, 4.6, 0.22, 1.0, -0.015, 0.07, 0.35, 0.085, 4.1, -0.08, 1.2, ['#F0B828', '#E4A81E'], '#A06A0C', '#C08410')}
+    {/* secondaries: two staggered rows along the arm */}
+    {P('s', 18, 0.5, 0.24, 0.45, 0.028, 0.05, -0.05, 0.022, 3.45, -0.02, 1.6, ['#F2C030', '#E8B024'], '#B47A10', '#CC9018')}
+    {P('s2', 17, 0.62, 0.24, 0.45, 0.028, 0.035, -0.04, 0.022, 3.1, -0.02, 1.5, ['#F6C838', '#EEB82A'], '#BC8212', '#D09620')}
+    {/* greater, median and lesser coverts, densely overlapped */}
+    {P('g', 24, 0.45, 0.23, 0.62, 0.022, -0.03, -0.1, 0.006, 1.9, 0, 1.35, ['#F6CC40', '#F2C238'], '#D89A1C', '#D8A024')}
+    {P('m', 26, 0.4, 0.21, 0.72, 0.02, -0.055, -0.05, 0.004, 1.3, 0, 1.15, ['#FAD650', '#F6CC44'], '#E0A828', '#E0AC30')}
+    {P('l', 30, 0.35, 0.19, 0.8, 0.018, -0.08, 0, 0, 0.95, 0, 1.0, ['#FCE070', '#FAD860'], '#E8B030', '#E8B840')}
+    {P('l2', 30, 0.45, 0.19, 0.95, 0.018, -0.1, 0, 0, 0.6, 0, 0.9, ['#FDE680', '#FCE070'], '#F0C040', '#F0C850')}
   </group>;
 };
 /** realistic layered eagle wing (built along +x): marginal + covert rows, secondaries, long fingered primaries; red with gold tips; flap 0..1 */
