@@ -619,7 +619,7 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
 export type Look = {
   skin: string; skinD: string; build?: number; height?: number;
   head: Head; hair: string; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; mustacheUp?: boolean; fangs?: boolean; eyeC?: string; blind?: boolean; beardLong?: boolean;
-  dhoti: string; dhotiD: string; sash?: string; chest?: 'bare' | 'armor' | 'kavach' | 'robe' | 'drape'; robe?: string; drape?: string; quiver?: boolean; janeu?: boolean; mono?: string; malas?: number; heads?: number; hairOpen?: boolean; thirdEye?: boolean; rudraArms?: boolean; print?: 'leopard'; belt?: string; hoops?: boolean; faceSkins?: string[]; tilakC?: string; female?: boolean; blouse?: string; border?: string; gaja?: boolean; belly?: number; headScale?: number; onlyHead?: boolean; crownScale?: number; beak?: string; hideHead?: boolean; neckC?: string; snake?: boolean; tiger?: boolean;
+  dhoti: string; dhotiD: string; sash?: string; chest?: 'bare' | 'armor' | 'kavach' | 'robe' | 'drape'; robe?: string; drape?: string; quiver?: boolean; janeu?: boolean; mono?: string; malas?: number; heads?: number; hairOpen?: boolean; thirdEye?: boolean; rudraArms?: boolean; print?: 'leopard'; belt?: string; hoops?: boolean; faceSkins?: string[]; tilakC?: string; female?: boolean; blouse?: string; border?: string; gaja?: boolean; belly?: number; headScale?: number; onlyHead?: boolean; still?: boolean; crownScale?: number; beak?: string; hideHead?: boolean; neckC?: string; snake?: boolean; tiger?: boolean;
   necklace?: 'gold' | 'rudraksh' | 'vaijayanti' | 'garland' | 'none'; halo?: string; haloStyle?: 'ring' | 'sun' | 'glow';
 };
 export type Pose = { arms: ArmPose[]; kneel?: number; sit?: number; bench?: 'shiva' | 'devi'; benchH?: number; walk?: number; lean?: number; headTilt?: number; headTurn?: number; bob?: number };
@@ -704,6 +704,18 @@ const Beak: React.FC<{ c: string }> = ({ c }) => {
 export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; rotY?: number; s?: number; expr?: Expr; talk?: number; blink?: boolean; look2?: number; tears?: number }> = ({ look: L, pose, f, at = [0, 0, 0], rotY = 0, s = 1, expr = 'calm', talk = 0, blink = false, look2 = 0, tears = 0 }) => {
   const rootRef = useRef<THREE.Group>(null);
   // onlyHead: show just the head (everything outside the HEAD group hidden) - used for the flying head of Bal Ganesh
+  // hair locks + cloth sway: every mesh under HEAD in the hair colour hanging below the face sways; drape / sash / saree pieces flutter a little
+  useLayoutEffect(() => { const r = rootRef.current; if (!r || L.still) return;
+    const hc = new THREE.Color(L.hair), cc = [L.drape, L.sash, L.dhoti].filter(Boolean).map((c) => new THREE.Color(c as string));
+    r.traverse((o: any) => { if (!o.isMesh || !o.material || !o.material.color) return;
+      const isHair = o.material.color.equals(hc) && o.position.y < -0.4, isCloth = !isHair && cc.some((c) => o.material.color.equals(c)) && o.geometry && o.geometry.type !== 'LatheGeometry';
+      if (!isHair && !isCloth) return;
+      if (!o.userData.base) o.userData.base = { x: o.rotation.x, z: o.rotation.z };
+      const ph = o.position.x * 1.3 + o.position.y * 0.7;
+      if (isHair) { o.rotation.x = o.userData.base.x + Math.sin(f / 19 + ph) * 0.07; o.rotation.z = o.userData.base.z + Math.sin(f / 27 + ph) * 0.05; }
+      else { o.rotation.x = o.userData.base.x + Math.sin(f / 23 + ph) * 0.025; o.rotation.z = o.userData.base.z + Math.sin(f / 31 + ph) * 0.02; }
+    });
+  });
   useLayoutEffect(() => { const r = rootRef.current; if (!r || !L.onlyHead) return; r.traverse((o: any) => { if (!o.isMesh && !o.isSprite) return; let p = o, inHead = false; while (p) { if (p.name === 'HEAD') { inHead = true; break; } p = p.parent; } o.visible = inHead; }); });
   const g = geo();
   const skin = skinMat(L.skin, L.halo ? '#FFF2C8' : '#FFE0C0'), b = L.build ?? 1, h = L.height ?? 1;
@@ -727,6 +739,13 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
   const armAt = (i: number): V3 => { const side = i % 2 === 0 ? -1 : 1, p = Math.floor(i / 2); if (pose.arms.length > 4 && p >= 1) return [side * (1.5 - p * 0.03) * b, shoulderY + 0.15 - (p - 1) * 0.28, 0.3 + p * 0.12]; const upper = i >= 2; return [side * 1.55 * b, shoulderY - (upper ? -0.1 : 0), upper ? 0.35 : 0]; };
   const bob = walk ? Math.abs(Math.sin(wph)) * 0.28 * walk : 0;
   const sway = walk ? Math.sin(wph) * 0.035 * walk : Math.sin(f / 50) * 0.012; // walking sway / idle weight shift
+  // living motion (user: every character always in motion): slow breathing sway of every arm, bigger hand gestures while talking
+  const tk = talk > 0.04 ? 1 : 0;
+  const alive = (a: ArmPose, i: number): ArmPose => L.still ? a : { ...a,
+    sx: (a.sx ?? 0) + Math.sin(f / 37 + i * 1.7) * 3 + (i === 1 || (i === 0 && pose.arms.length === 2) ? tk * Math.sin(f / 9 + i) * 7 : 0),
+    sz: (a.sz ?? 8) + Math.sin(f / 43 + i * 0.9) * 2.5,
+    el: (a.el ?? 10) + Math.sin(f / 29 + i * 2.3) * 5 + (i === 1 ? tk * Math.sin(f / 7) * 8 : 0) };
+  const nod = L.still ? 0 : Math.sin(f / 53) * 2 + tk * Math.sin(f / 6) * 3, look = L.still ? 0 : Math.sin(f / 71) * 4 + tk * Math.sin(f / 23) * 3;
   return (
     <group ref={rootRef} position={[at[0], at[1] + bob, at[2]]} rotation={[0, rotY, sway]} scale={s}>
       {L.halo && <group position={[0, hipY + 6.3 * h, 1.0]}>
@@ -812,7 +831,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
         {L.tiger && <group>{Array.from({ length: 14 }, (_, i) => { const k = i % 7, y = -0.9 - k * 0.47 * h, r = (1.33 + (1.52 - 1.33) * Math.min(1, (-y - 0.6) / (3.8 * h))) * b + 0.03, a = i < 7 ? -2.3 + (k % 3) * 0.45 : -1.25 - (k % 2) * 0.5; return <mesh key={i} geometry={stripeG} position={[0, y - (i < 7 ? 0 : 0.25), 0]} rotation={[Math.PI / 2 + (k % 2 ? 0.14 : -0.12), 0, a]} scale={[r, r, 1]} material={toon('#1E140C')} />; })}</group>}
         {/* neck + head */}
         <mesh geometry={g.cyl} scale={[0.5, 0.9, 0.5]} position={[0, 4.2 * h, 0]} material={L.neckC ? skinMat(L.neckC, '#FFE0C0') : skin} />
-        <group name="HEAD" visible={!L.hideHead} position={[0, 5.3 * h + ((L.headScale ?? 1) - 1) * 0.95 + Math.sin(f / 30) * 0.03, 0]} rotation={[(pose.headTilt ?? 0) * Math.PI / 180, (pose.headTurn ?? 0) * Math.PI / 180, 0]} scale={L.headScale ?? 1}>
+        <group name="HEAD" visible={!L.hideHead} position={[0, 5.3 * h + ((L.headScale ?? 1) - 1) * 0.95 + Math.sin(f / 30) * 0.03, 0]} rotation={[((pose.headTilt ?? 0) + nod) * Math.PI / 180, ((pose.headTurn ?? 0) + look) * Math.PI / 180, Math.sin(f / 61) * 0.02]} scale={L.headScale ?? 1}>
           {L.gaja ? <GajaHead skin={skin} skinD={L.skinD} f={f} blink={blink} /> : <Face fem={L.female} tilakC={L.tilakC} third={L.thirdEye} beardLong={L.beardLong ?? L.head === 'sage'} blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} mustacheUp={L.mustacheUp} look={look2} fangs={L.fangs} eyeC={L.eyeC} tears={tears} f={f} />}
           {L.beak && <Beak c={L.beak} />}
           {L.gaja ? <group position={[0, 0.75, 0.15]} scale={[0.95, 0.72, 0.95]}><Headwear kind={L.head} hair={L.skin} /></group> : (L.crownScale ? <group position={[0, (1 - L.crownScale) * 0.75, 0]} scale={[1, L.crownScale, 1]}><Headwear kind={L.head} hair={L.hair} hoops={L.hoops} open={L.hairOpen ?? L.head === 'sage'} /></group> : <Headwear kind={L.head} hair={L.hair} hoops={L.hoops} open={L.hairOpen ?? L.head === 'sage'} />)}
@@ -825,7 +844,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
             </group>; })}
         </group>
         {/* arms */}
-        {pose.arms.map((a, i) => <Arm key={i} side={i % 2 === 0 ? -1 : 1} at={armAt(i)} pose={walk && i < 2 ? { ...a, sx: (a.sx ?? 0) + Math.sin(wph) * 22 * walk * (i % 2 ? -1 : 1) } : a} skin={skin} f={f} rudra={L.rudraArms} sleeve={L.female ? L.blouse : undefined} len={(four && i >= 2 ? 0.92 : 1) * h} />)}
+        {pose.arms.map((a, i) => <Arm key={i} side={i % 2 === 0 ? -1 : 1} at={armAt(i)} pose={walk && i < 2 ? { ...a, sx: (a.sx ?? 0) + Math.sin(wph) * 22 * walk * (i % 2 ? -1 : 1) } : alive(a, i)} skin={skin} f={f} rudra={L.rudraArms} sleeve={L.female ? L.blouse : undefined} len={(four && i >= 2 ? 0.92 : 1) * h} />)}
       </group>
     </group>
   );

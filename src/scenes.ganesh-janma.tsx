@@ -78,12 +78,12 @@ const Crow: React.FC<{ at: V3; s?: number; rotY?: number }> = ({ at, s = 1, rotY
   <mesh position={[0, 1.4, 1.25]} rotation={[0.6, 0, 0]} scale={[0.45, 0.08, 0.9]}><boxGeometry /><meshToonMaterial color="#1A1A22" /></mesh>
 </group>;
 const VISHNU_AT: V3 = [-10, 0, -7], BRAHMA_AT: V3 = [-19, 0, -1], INDRA_AT: V3 = [-14, 0, 6], SHIVA_AT: V3 = [8, 0, 6];
-const Vishnu: React.FC<{ f: number; t: number; at?: V3; rotY?: number; expr?: Expr; talk?: boolean; arms?: ArmPose[] }> = ({ f, t, at = VISHNU_AT, rotY = -0.45, expr = 'smile', talk, arms = V_ARMS }) =>
-  <Character look={VISHNU} f={f} at={at} rotY={rotY} expr={expr} talk={talk ? mouth('vishnu', t) : 0} blink={blinkAt(f + 31)} pose={{ arms: talk ? V_TALK : arms }} />;
+const Vishnu: React.FC<{ f: number; t: number; at?: V3; rotY?: number; expr?: Expr; talk?: boolean; arms?: ArmPose[]; walk?: number }> = ({ f, t, at = VISHNU_AT, rotY = -0.45, expr = 'smile', talk, arms = V_ARMS, walk = 0 }) =>
+  <Character look={VISHNU} f={f} at={at} rotY={rotY} expr={expr} talk={talk ? mouth('vishnu', t) : 0} blink={blinkAt(f + 31)} pose={{ arms: talk ? V_TALK : arms, walk }} />;
 const Brahma: React.FC<{ f: number; at?: V3; rotY?: number }> = ({ f, at = BRAHMA_AT, rotY = -0.6 }) => <group position={at} rotation={[0, rotY, 0]}>
   <LotusSeat at={[0, 0, 0]} s={1.0} kind="pink" /><Character look={BRAHMA} f={f} at={[0, 2.0, 0]} s={0.85} expr="smile" blink={blinkAt(f + 5)} pose={{ sit: 1, arms: BRAHMA_ARMS }} /><Hamsa at={[-4, 0, -2]} s={0.6} rotY={0.5} f={f} /></group>;
-const Indra: React.FC<{ f: number; at?: V3; rotY?: number; expr?: Expr }> = ({ f, at = INDRA_AT, rotY = -0.7, expr = 'smile' }) =>
-  <Character look={INDRA} f={f} at={at} rotY={rotY} expr={expr} blink={blinkAt(f + 13)} pose={{ arms: I_ARMS }} />;
+const Indra: React.FC<{ f: number; at?: V3; rotY?: number; expr?: Expr; walk?: number }> = ({ f, at = INDRA_AT, rotY = -0.7, expr = 'smile', walk = 0 }) =>
+  <Character look={INDRA} f={f} at={at} rotY={rotY} expr={expr} blink={blinkAt(f + 13)} pose={{ arms: I_ARMS, walk }} />;
 const Shiva: React.FC<{ f: number; at?: V3; rotY?: number; expr?: Expr; arms?: ArmPose[] }> = ({ f, at = SHIVA_AT, rotY = 0.25, expr = 'calm', arms = [BLESS, TRI] }) =>
   <Character look={SHIVA} f={f} at={at} rotY={rotY} expr={expr} blink={blinkAt(f + 47)} pose={{ arms }} />;
 /** palm-leaf scripture on a carved stand, glowing */
@@ -183,9 +183,9 @@ const S17 = SC((f, d, t) => ({ cam: sh(f, d, { pos: [0.4, 9.2, -10.5], look: [0.
 const S18 = SC((f, d) => ({ cam: sh(f, d, { pos: [BRAHMA_AT[0] + 4, 10, BRAHMA_AT[2] - 14], look: [BRAHMA_AT[0], 7.5, BRAHMA_AT[2]], fov: 38 }, { pos: [BRAHMA_AT[0] + 3.5, 9.8, BRAHMA_AT[2] - 12.5], look: [BRAHMA_AT[0], 7.5, BRAHMA_AT[2]], fov: 36 }),
   body: <><KailashSet f={f} /><Brahma f={f} /><Petals3D f={f} centre={BRAHMA_AT} r={8} h={16} n={20} /></>, over: <NameTag f={f} text="ब्रह्मा" x={310} y={270} at={2} /> }));
 const S19 = SC((f, d, t) => ({ cam: sh(f, d, { pos: [VISHNU_AT[0] + 5, 11, VISHNU_AT[2] - 13], look: [VISHNU_AT[0], 9.8, VISHNU_AT[2]], fov: 38 }, { pos: [VISHNU_AT[0] + 4.5, 10.8, VISHNU_AT[2] - 11.5], look: [VISHNU_AT[0], 9.8, VISHNU_AT[2]], fov: 36 }),
-  body: <><KailashSet f={f} /><Vishnu f={f} t={t} /></>, over: <NameTag f={f} text="विष्णु" x={310} y={270} at={2} /> }));
+  body: <><KailashSet f={f} /><Vishnu f={f} t={t} at={[VISHNU_AT[0] + 1.2 - f * 0.04, 0, VISHNU_AT[2] + 3 - f * 0.1]} rotY={-0.4} walk={1} /></>, over: <NameTag f={f} text="विष्णु" x={310} y={270} at={2} /> }));
 const S20 = SC((f, d) => ({ cam: sh(f, d, { pos: [INDRA_AT[0] + 5, 11.5, INDRA_AT[2] - 13], look: [INDRA_AT[0], 10.5, INDRA_AT[2]], fov: 38 }, { pos: [INDRA_AT[0] + 4.5, 11.3, INDRA_AT[2] - 11.5], look: [INDRA_AT[0], 10.5, INDRA_AT[2]], fov: 36 }),
-  body: <><KailashSet f={f} /><Indra f={f} /></>, over: <NameTag f={f} text="देवराज इंद्र" x={300} y={270} at={2} /> }));
+  body: <><KailashSet f={f} /><Indra f={f} at={[INDRA_AT[0] + 1.2 - f * 0.04, 0, INDRA_AT[2] + 3 - f * 0.1]} rotY={-0.4} walk={1} /></>, over: <NameTag f={f} text="देवराज इंद्र" x={300} y={270} at={2} /> }));
 // 21 · 42.44-45.54 all bless the child (from behind the devas)
 const S21 = SC((f, d, t) => ({ cam: sh(f, d, { pos: [-24, 14, 2], look: [0, 8.5, -1], fov: 40 }, { pos: [-21, 13, -2], look: [0, 8.5, -1], fov: 38 }),
   body: <><KailashSet f={f} /><Parvati f={f} t={t} /><Baby f={f} /><Gods f={f} t={t} /><Petals3D f={f} r={14} h={20} n={50} /></> }));
@@ -291,7 +291,7 @@ const S46 = SC((f, d) => ({ sky: SKY_DUSK, fog: FOG_DU,
 // 47 · 117.98-121.25 Vishnu: "this head is right for the child"
 const S47 = SC((f, d, t) => ({ sky: SKY_DUSK, fog: FOG_DU,
   cam: sh(f, d, { pos: [-2, 11, -36], look: [-4, 7.5, -3], fov: 44 }, { pos: [-2, 10.5, -33], look: [-4, 7.8, -3], fov: 42 }),
-  body: <><RiverBank f={f} /><Elephant3D f={f} at={[0, 0, 0]} rotY={1.25} s={1.1} /><Vishnu f={f} t={t} at={[-7, 0, -6]} rotY={0.5} expr="calm" talk /></> }));
+  body: <><RiverBank f={f} /><Elephant3D f={f} at={[0, 0, 0]} rotY={1.25} s={1.1} /><Vishnu f={f} t={t} at={[-7 - Math.max(0, 40 - f) * 0.05, 0, -6 - Math.max(0, 40 - f) * 0.08]} rotY={0.5} expr="calm" talk={f >= 15} walk={f < 40 ? 1 : 0} /></> }));
 // 48 · 121.25-123.03 Sudarshan flies (flash cut, no gore)
 const S48 = SC((f, d, t) => ({ sky: SKY_DUSK, fog: FOG_DU,
   cam: sh(f, d, { pos: [-2, 11, -34], look: [-4, 8.5, -3], fov: 44 }, { pos: [-1, 10.5, -32], look: [-2, 7, 0], fov: 46 }),
