@@ -142,7 +142,10 @@ export const HandItem: React.FC<{ item: Item; f: number }> = ({ item, f }) => {
           <mesh geometry={g.sph} scale={[0.3, 0.3, 0.3]} position={[0, -0.25, 0]} material={toon(GOLD)} />
         </group>
         <group position={[0, 8.0, -0.15]} rotation={[0, 0, Math.PI / 2]}><Damru f={f} /></group>
-        {[0, 1, 2].map((k) => <mesh key={k} geometry={g.box} scale={[0.22, 3.2 - k * 0.6, 0.03]} position={[0.25 + k * 0.18, 6.2 + k * 0.2, 0.05]} rotation={[0, 0, -0.25 - k * 0.12 + Math.sin(f / 8 + k) * 0.12]} material={toon('#C8202A', { side: THREE.DoubleSide })} />)}
+        {/* red cloth wrapped round the shaft below the damru, with three thin ribbon ends fluttering in the wind */}
+        {[0, 1, 2].map((k) => <mesh key={'w' + k} geometry={g.tor} scale={[0.17, 0.17, 1.6]} position={[0, 7.55 - k * 0.2, 0]} rotation={[Math.PI / 2, 0, k * 0.4]} material={toon('#C8202A')} />)}
+        {[0, 1, 2].map((k) => { const pts = Array.from({ length: 7 }, (_, j) => new THREE.Vector3(0.12 + j * 0.28 + Math.sin(f / 6 + j * 0.9 + k) * 0.06 * j, 7.4 - k * 0.15 - j * (0.42 + k * 0.08), Math.sin(f / 5 + j * 1.1 + k * 2) * 0.12 * j));
+          return <mesh key={'r' + k} geometry={new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.045 - k * 0.008, 5)} material={toon('#D8202A')} />; })}
       </group>);
     case 'agni': return ( // fire in a small gold bowl held on the palm
       <group position={[0, -0.75, -0.35]}>
@@ -667,7 +670,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
             {Array.from({ length: 9 }, (_, k) => <mesh key={'dp' + k} geometry={g.box} scale={[0.13, benchH - 0.6, 0.05]} position={[-0.6 + k * 0.15, -0.55 - (benchH - 0.6) / 2, -3.6 - Math.abs(k - 4) * 0.015]} rotation={[-0.08, 0, (k - 4) * 0.025]} material={toon(k % 2 ? L.dhoti : L.dhotiD)} />)}
             <mesh geometry={g.box} scale={[0.22, benchH - 0.4, 0.06]} position={[0.72, -0.55 - (benchH - 0.4) / 2, -3.62]} rotation={[-0.08, 0, 0.06]} material={toon(L.border ?? GOLD)} />
             <mesh geometry={g.tor} scale={[2.0, 1.27, 2.0]} position={[0, (-(benchH + 0.9)) + 0.3, -2.75]} rotation={[Math.PI / 2, 0, 0]} material={toon(L.border ?? GOLD)} />
-            {[-1, 1].map((sd) => <Foot key={sd} at={[sd * 0.45, (-(benchH + 0.9)) + 0.42, -4.05]} skin={skin} yaw={sd * 0.15} alta mirror={sd < 0} />)}
+            {[-1, 1].map((sd) => <Foot key={sd} at={[sd * 0.48, (-(benchH + 0.9)) + 0.42, -4.05]} skin={skin} yaw={sd * -0.1} alta mirror={sd < 0} />)}
           </group>
       : sit ? <group position={[0, hipY, 0]}>{/* padmasana: crossed legs, knees out, feet resting sole-up on the thighs */}
             <Ink geo={g.sph} mat={toon(L.dhoti)} scale={[2.55 * b, 0.75, 1.75]} position={[0, -0.45, -0.85]} w={0.03} />

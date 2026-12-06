@@ -27,7 +27,7 @@ const Couple: React.FC<{ f: number }> = ({ f }) => <>
   <Simhasan h={BH} w={14} />
   <Character look={SHIVA} f={f} at={[3.1, BH + 0.95, 0.0]} rotY={-0.1} expr="smile" pose={{ bench: 'shiva', benchH: BH + 0.95, arms: [{ sx: 18, sz: 20, sy: -30, el: 112 }, { sx: 40, sz: 35, el: 50 }] }} />
   <group position={[6.3, -5.1, -3.3]} rotation={[Math.PI, 0, 0]}><group position={[0, -9.6, 0]}><HandItem item="trishul" f={f} /></group></group>
-  <Character look={PARVATI} f={f} at={[-3.1, BH + 0.95, 0.1]} rotY={0.1} expr="smile" pose={{ bench: 'devi', benchH: BH + 0.95, arms: [{ sx: 30, sz: 30, el: 70, item: 'padma', itemRot: [90, 0, 0] }, { sx: 30, sz: 25, sy: -30, el: 110 }] }} />
+  <Character look={PARVATI} f={f} at={[-3.1, BH + 0.95, 0.1]} rotY={0.1} expr="smile" pose={{ bench: 'devi', benchH: BH + 0.95, arms: [{ sx: 30, sz: 30, el: 70, item: 'padma', itemRot: [90, 0, -30] }, { sx: 30, sz: 25, sy: -30, el: 110 }] }} />
 </>;
 const mk = (cam: V3, look: V3, fov: number, kail = true): React.FC<SP> => () => {
   const f = useCurrentFrame() + 30;
