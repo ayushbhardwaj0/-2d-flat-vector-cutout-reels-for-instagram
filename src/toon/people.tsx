@@ -2,7 +2,7 @@
 // Faces -z (toward the camera, which stays at negative z). Origin = between the feet. A deity is ~12 units tall at s=1.
 import React, { useMemo, useRef, useLayoutEffect } from 'react';
 import * as THREE from 'three';
-import { toon, Ink, V3, glowTex, canvasTex } from './kit3d';
+import { toon, Ink, V3, glowTex, canvasTex , outlineMat } from './kit3d';
 
 const GOLD = '#E9A92E', GOLD_L = '#F7CB55', GOLD_D = '#B07A1A';
 /* ---------- shared geometry ---------- */
@@ -325,6 +325,12 @@ const moustacheHalf = () => extrudeWrapped('mu3', [
   ...curvePts([[0.44, -0.42], [0.35, -0.33], [0.26, -0.23], [0.16, -0.16], [0.07, -0.135], [-0.01, -0.13]]).slice(1),
 ], 0.08, 0.04, 1.1);
 
+/** Rajput-style moustache half: full under the nose, sweeps out past the mouth corner, then the tip curls UP to a point */
+const moustacheUpHalf = () => extrudeWrapped('muUp5', [
+  ...curvePts([[-0.01, 0.0], [0.1, 0.0], [0.2, -0.03], [0.29, -0.07], [0.37, -0.06], [0.43, 0.0], [0.46, 0.09], [0.45, 0.18]]),
+  ...curvePts([[0.45, 0.18], [0.42, 0.08], [0.38, 0.01], [0.32, -0.1], [0.22, -0.15], [0.12, -0.14], [0.05, -0.12], [-0.01, -0.11]]).slice(1),
+], 0.07, 0.03, 0.45);
+
 const Hand: React.FC<{ skin: THREE.Material; side: 1 | -1; len: number; grip: boolean; mudra?: 'gyan' }> = ({ skin, side, len, grip, mudra }) => {
   const g = geo(), c = grip ? 1.1 : mudra ? 0.12 : 0.35; // finger curl
   return (
@@ -347,11 +353,24 @@ const Hand: React.FC<{ skin: THREE.Material; side: 1 | -1; len: number; grip: bo
 
 /* ---------- face ---------- */
 export type Expr = 'calm' | 'angry' | 'sad' | 'anguish' | 'smile' | 'fierce' | 'shock';
+/** Ganesha's trunk: one smooth tapered tube (no beads) - down the face to the chest, then curls up to his left with the tip turned out */
+const TRUNK_P: V3[] = [[0, -0.05, -1.08], [0, -0.6, -1.4], [-0.02, -1.2, -1.52], [-0.1, -1.72, -1.48], [-0.32, -2.05, -1.36], [-0.62, -2.08, -1.24], [-0.84, -1.86, -1.14], [-0.92, -1.56, -1.08], [-0.86, -1.32, -1.06], [-0.72, -1.22, -1.08]];
+const _trunk: Record<string, THREE.BufferGeometry> = {};
+const trunkGeo = (add = 0) => {
+  const k = String(add); if (_trunk[k]) return _trunk[k];
+  const curve = new THREE.CatmullRomCurve3(TRUNK_P.map((q) => new THREE.Vector3(...q)), false, 'centripetal');
+  const N = 90, R = 20, g = new THREE.TubeGeometry(curve, N, 1, R, false), pos = g.attributes.position as THREE.BufferAttribute;
+  const rad = (t: number) => 0.4 - 0.27 * Math.pow(t, 0.85) + add;
+  for (let i = 0; i <= N; i++) { const c = curve.getPointAt(i / N), r = rad(i / N);
+    for (let j = 0; j <= R; j++) { const k2 = i * (R + 1) + j; const v = new THREE.Vector3(pos.getX(k2), pos.getY(k2), pos.getZ(k2)).sub(c).multiplyScalar(r).add(c); pos.setXYZ(k2, v.x, v.y, v.z); } }
+  g.computeVertexNormals(); return (_trunk[k] = g);
+};
+const trunkCurve = new THREE.CatmullRomCurve3(TRUNK_P.map((q) => new THREE.Vector3(...q)), false, 'centripetal');
 /** Ganesha's elephant head: broad skull, big fan ears with pink inner, small kajal eyes, curling trunk (to his left), one full and one broken tusk */
 const GajaHead: React.FC<{ skin: THREE.Material; skinD: string; f: number; blink: boolean; tilakC?: string }> = ({ skin, skinD, f, blink }) => {
   const g = geo();
-  const trunk = useMemo(() => { const P = [[0, -0.1, -1.05], [0, -0.75, -1.35], [-0.05, -1.5, -1.45], [-0.25, -2.15, -1.35], [-0.6, -2.5, -1.15], [-0.85, -2.35, -0.95], [-0.85, -2.05, -0.9]];
-    return P.map((p, i) => ({ p: p as V3, r: 0.36 - i * 0.035 })); }, []);
+  const tipP = trunkCurve.getPointAt(1);
+  const wr = useMemo(() => [0.1, 0.17, 0.24, 0.31, 0.38, 0.45, 0.52].map((t) => { const p = trunkCurve.getPointAt(t), tg = trunkCurve.getTangentAt(t); return { p: [p.x, p.y, p.z] as V3, q: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), tg), r: 0.4 - 0.27 * Math.pow(t, 0.85) }; }), []);
   const ear = Math.sin(f / 18) * 0.12;
   return <group>
     <Ink geo={g.sph} mat={skin} scale={[1.2, 1.18, 1.12]} position={[0, 0.15, 0]} w={0.03} />
@@ -367,8 +386,11 @@ const GajaHead: React.FC<{ skin: THREE.Material; skinD: string; f: number; blink
       {!blink && <mesh geometry={g.sph} scale={0.025} position={[0.03, 0.03, -0.07]} material={toon('#FFFFFF')} />}
       <mesh geometry={g.box} scale={[0.36, 0.035, 0.03]} position={[0, 0.1, -0.04]} rotation={[0, 0, sd * 0.12]} material={toon('#1A1012')} />
     </group>)}
-    {trunk.map(({ p, r }, i) => <Ink key={i} geo={g.sph} mat={skin} position={p} scale={[r, r * 1.25, r]} w={0.02} />)}
-    {[0.35, 0.6, 0.85, 1.1, 1.35].map((y) => <mesh key={y} geometry={g.tor} scale={[0.3, 0.3, 0.3]} position={[0, -0.2 - y, -1.35 - y * 0.05]} rotation={[Math.PI / 2 - 0.2, 0, 0]} material={toon(skinD)} />)}
+    <mesh geometry={trunkGeo()} material={skin} castShadow />
+    <mesh geometry={trunkGeo(0.025)} material={outlineMat} />
+    {/* soft skin folds on the front of the upper trunk (half arcs, no beads) */}
+    {wr.map(({ p, q, r }, i) => <mesh key={i} position={p} quaternion={q} scale={[r * 1.01, r * 1.01, 1]} material={toon(skinD)}><torusGeometry args={[1, 0.035, 5, 20, Math.PI]} /></mesh>)}
+    <mesh position={[tipP.x, tipP.y, tipP.z]} scale={[0.1, 0.1, 0.1]} material={toon('#C88A86')}><sphereGeometry args={[1, 12, 8]} /></mesh>
     <mesh geometry={g.cone} scale={[0.09, 0.75, 0.09]} position={[0.42, -0.62, -1.05]} rotation={[-1.9, 0, -0.25]} material={toon('#FBF6EA')} />
     <mesh geometry={g.cone} scale={[0.09, 0.3, 0.09]} position={[-0.42, -0.5, -1.05]} rotation={[-1.9, 0, 0.25]} material={toon('#FBF6EA')} />
     {/* tripundra + red trishul tilak */}
@@ -376,7 +398,7 @@ const GajaHead: React.FC<{ skin: THREE.Material; skinD: string; f: number; blink
       <mesh geometry={g.box} scale={[0.05, 0.35, 0.02]} position={[0, -0.05, -0.01]} material={toon('#D8141E')} />{[-1, 1].map((sd) => <mesh key={sd} geometry={g.box} scale={[0.04, 0.22, 0.02]} position={[sd * 0.1, 0.0, -0.01]} rotation={[0, 0, sd * -0.3]} material={toon('#D8141E')} />)}</group>
   </group>;
 };
-const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; expr: Expr; talk: number; blink: boolean; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; look?: number; fangs?: boolean; eyeC?: string; tears?: number; f?: number; beardLong?: boolean; third?: boolean; tilakC?: string; fem?: boolean }> = ({ fem, tilakC = '#F4F1EA', third, beardLong, blind, skin, skinD, expr, talk, blink: blink0, tilak, beard, mustache, look = 0, fangs, eyeC = '#1A1210', tears = 0, f = 0 }) => {
+const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; expr: Expr; talk: number; blink: boolean; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; mustacheUp?: boolean; look?: number; fangs?: boolean; eyeC?: string; tears?: number; f?: number; beardLong?: boolean; third?: boolean; tilakC?: string; fem?: boolean }> = ({ fem, tilakC = '#F4F1EA', third, beardLong, blind, skin, skinD, expr, talk, blink: blink0, tilak, beard, mustache, mustacheUp, look = 0, fangs, eyeC = '#1A1210', tears = 0, f = 0 }) => {
   const g = geo();
   const brow = { calm: [0.05, 0], angry: [-0.28, -0.12], fierce: [-0.32, -0.15], sad: [0.3, 0.12], anguish: [0.38, 0.18], smile: [0.1, 0.05], shock: [0.18, 0.2] }[expr];
   const blink = blink0 || !!blind;
@@ -451,9 +473,9 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
         })()}
         {fangs && <>{[-1, 1].map((s) => <mesh key={s} geometry={g.cone} scale={[0.05, 0.16, 0.05]} position={[s * 0.12, -0.1, -0.04]} rotation={[Math.PI, 0, 0]} material={white} />)}</>}
       </group>
-      {mustache && <group position={[0, -0.385, beard ? -1.0 : -0.95]}>{[-1, 1].map((s) => <group key={s} scale={[s, 1, 1]}>
-          <mesh geometry={moustacheHalf()} material={toon(mustache, { side: THREE.DoubleSide } as any)} />
-          {[0, 1, 2].map((k) => <mesh key={k} geometry={g.box} scale={[0.012, 0.16 + k * 0.03, 0.01]} position={[0.1 + k * 0.1, -0.08 - k * 0.05, -0.06 - k * 0.01]} rotation={[0, 0, 0.5 + k * 0.25]} material={toon(beard ? beardD : '#000000')} />)}
+      {mustache && <group position={[0, -0.385, beard ? -1.0 : mustacheUp ? -1.0 : -0.95]}>{[-1, 1].map((s) => <group key={s} scale={[s, 1, 1]}>
+          <mesh geometry={mustacheUp ? moustacheUpHalf() : moustacheHalf()} material={toon(mustache, { side: THREE.DoubleSide } as any)} />
+          {!mustacheUp && [0, 1, 2].map((k) => <mesh key={k} geometry={g.box} scale={[0.012, 0.16 + k * 0.03, 0.01]} position={[0.1 + k * 0.1, -0.08 - k * 0.05, -0.06 - k * 0.01]} rotation={[0, 0, 0.5 + k * 0.25]} material={toon(beard ? beardD : '#000000')} />)}
         </group>)}</group>}
       {beard && <>{/* full wavy beard (reference: rishi): base mass round the jaw + layered tapering locks in 3 shades,
             joined to the sideburns and the moustache, tapering to a point (chest for rishis, short for others) */}
@@ -596,7 +618,7 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
 /* ---------- full character ---------- */
 export type Look = {
   skin: string; skinD: string; build?: number; height?: number;
-  head: Head; hair: string; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; fangs?: boolean; eyeC?: string; blind?: boolean; beardLong?: boolean;
+  head: Head; hair: string; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; mustacheUp?: boolean; fangs?: boolean; eyeC?: string; blind?: boolean; beardLong?: boolean;
   dhoti: string; dhotiD: string; sash?: string; chest?: 'bare' | 'armor' | 'kavach' | 'robe' | 'drape'; robe?: string; drape?: string; quiver?: boolean; janeu?: boolean; mono?: string; malas?: number; heads?: number; hairOpen?: boolean; thirdEye?: boolean; rudraArms?: boolean; print?: 'leopard'; belt?: string; hoops?: boolean; faceSkins?: string[]; tilakC?: string; female?: boolean; blouse?: string; border?: string; gaja?: boolean; belly?: number; neckC?: string; snake?: boolean; tiger?: boolean;
   necklace?: 'gold' | 'rudraksh' | 'vaijayanti' | 'garland' | 'none'; halo?: string; haloStyle?: 'ring' | 'sun' | 'glow';
 };
@@ -775,7 +797,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
         {/* neck + head */}
         <mesh geometry={g.cyl} scale={[0.5, 0.9, 0.5]} position={[0, 4.2 * h, 0]} material={L.neckC ? skinMat(L.neckC, '#FFE0C0') : skin} />
         <group position={[0, 5.3 * h + Math.sin(f / 30) * 0.03, 0]} rotation={[(pose.headTilt ?? 0) * Math.PI / 180, (pose.headTurn ?? 0) * Math.PI / 180, 0]}>
-          {L.gaja ? <GajaHead skin={skin} skinD={L.skinD} f={f} blink={blink} /> : <Face fem={L.female} tilakC={L.tilakC} third={L.thirdEye} beardLong={L.beardLong ?? L.head === 'sage'} blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} look={look2} fangs={L.fangs} eyeC={L.eyeC} tears={tears} f={f} />}
+          {L.gaja ? <GajaHead skin={skin} skinD={L.skinD} f={f} blink={blink} /> : <Face fem={L.female} tilakC={L.tilakC} third={L.thirdEye} beardLong={L.beardLong ?? L.head === 'sage'} blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} mustacheUp={L.mustacheUp} look={look2} fangs={L.fangs} eyeC={L.eyeC} tears={tears} f={f} />}
           {L.gaja ? <group position={[0, 0.75, 0.15]} scale={[0.95, 0.72, 0.95]}><Headwear kind={L.head} hair={L.skin} /></group> : <Headwear kind={L.head} hair={L.hair} hoops={L.hoops} open={L.hairOpen ?? L.head === 'sage'} />}
           {(L.heads ?? 1) >= 3 && (L.heads === 5 ? [[-1, 0], [1, 0], [-1, 1], [1, 1]] : [[-1, 0], [1, 0]]).map(([sd, o], k) => {
             const five = L.heads === 5, fs = five && L.faceSkins ? skinMat(L.faceSkins[k], '#FFE0C0') : skin;
@@ -856,6 +878,6 @@ export const PARVATI: Look = { skin: '#F2C6A2', skinD: '#D8A282', head: 'devi', 
 /** Shri Ganesha: elephant head with curling trunk + broken tusk, pot belly, yellow dhoti, red uttariya, tall gold mukut, tripundra with red trishul tilak, flower garland */
 export const GANESHA: Look = { skin: '#F2B898', skinD: '#D89878', head: 'kirit', hair: '#F2B898', tilak: 'none', gaja: true, belly: 1.0, dhoti: '#F2C020', dhotiD: '#C8961A', chest: 'drape', drape: '#C81E2A', necklace: 'garland', build: 1.2, height: 0.95 };
 /** Shani Dev: deep blue-black skin, gold mukut, dark navy robes, black/gold ornaments, moustache, trishul, gada, abhaya; crow vahan */
-export const SHANI: Look = { skin: '#3A4682', skinD: '#283266', head: 'mukut', hair: '#0E0A14', tilak: 'tripundra', mustache: '#0E0A14', dhoti: '#1E2856', dhotiD: '#141C40', chest: 'drape', drape: '#2A3878', necklace: 'gold', malas: 2, build: 1.08 };
+export const SHANI: Look = { skin: '#3A4682', skinD: '#283266', head: 'mukut', hair: '#0E0A14', tilak: 'tripundra', mustache: '#0E0A14', mustacheUp: true, dhoti: '#1E2856', dhotiD: '#141C40', chest: 'drape', drape: '#2A3878', necklace: 'gold', malas: 2, build: 1.08 };
 /** Devraj Indra: golden skin, fan-shaped gold kirit, royal yellow + red garments, gold kavach and jewels, vajra; Airavata white elephant */
 export const INDRA: Look = { skin: '#EEC48E', skinD: '#D0A26E', head: 'kirit', hair: '#2A1A10', tilak: 'vaishnav', mustache: '#2A1A10', dhoti: '#F2B82A', dhotiD: '#C88A14', sash: '#C81E2A', chest: 'kavach', necklace: 'gold', build: 1.08 };
