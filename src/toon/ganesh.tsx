@@ -12,6 +12,8 @@ export const BABY_ARMS: ArmPose[] = [{ sx: 25, sz: 20, el: 60 }, { sx: 25, sz: 2
 /** Garuda: golden body, white face with a hooked eagle beak, gold mukut, red wings (Silparatna / common iconography) */
 export const GARUDA: Look = { skin: '#E8B040', skinD: '#C08A24', head: 'mukut', crownScale: 0.6, hair: '#2A1A10', tilak: 'vaishnav', beak: '#F4EEDC', dhoti: '#C81E2A', dhotiD: '#981420', chest: 'kavach', necklace: 'gold', build: 1.1 };
 
+/** hands joined in namaskar in front of the chest */
+export const NAMASKAR: ArmPose = { sx: 35, sz: -16, sy: 25, el: 100 };
 /** one flat feather blade (length 1, pointing -y from the root): curved vane with a pointed tip, both sides */
 const featherGeo = (() => { let c: THREE.BufferGeometry | null = null; return () => {
   if (c) return c; const sh = new THREE.Shape();
@@ -77,8 +79,8 @@ export const Wing: React.FC<{ side: 1 | -1; f: number; s?: number; flap?: number
 };
 
 /** Garuda in flight carrying Vishnu on his shoulders. pitch tilts the body forward; rider = element seated on top */
-export const Garuda: React.FC<{ f: number; at?: V3; rotY?: number; s?: number; pitch?: number; rider?: React.ReactNode; flap?: number }> = ({ f, at = [0, 0, 0], rotY = 0, s = 1, pitch = -0.5, rider, flap = 1 }) => {
-  const arms: ArmPose[] = [{ sx: 40, sz: 10, el: 80 }, { sx: 40, sz: 10, el: 80 }];
+export const Garuda: React.FC<{ f: number; at?: V3; rotY?: number; s?: number; pitch?: number; rider?: React.ReactNode; flap?: number; arm?: ArmPose }> = ({ f, at = [0, 0, 0], rotY = 0, s = 1, pitch = -0.5, rider, flap = 1, arm = NAMASKAR }) => {
+  const arms: ArmPose[] = [arm, arm];
   const pose: Pose = { arms, walk: 0 };
   const bob = Math.sin(f / 5) * 0.35 * flap;
   return <group position={[at[0], at[1] + bob, at[2]]} rotation={[0, rotY, 0]} scale={s}>

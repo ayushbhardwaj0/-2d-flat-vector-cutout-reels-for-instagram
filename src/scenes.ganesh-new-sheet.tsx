@@ -51,7 +51,7 @@ const SKY_K = 'linear-gradient(#4A5260 0%,#7A8494 40%,#C8CED8 100%)';
 const BH = 4.4;
 const PARV = (f: number, baby: React.ReactNode) => <><Kailash f={f} /><Simhasan h={BH} w={10} />
   <Character look={PARVATI} f={f} at={[0, BH + 0.95, 0.1]} expr="smile" pose={{ bench: 'devi', benchH: BH + 0.95, arms: [{ sx: 50, sz: 8, el: 70 }, { sx: 50, sz: 8, el: 70 }] }} />{baby}</>;
-const V_ARMS: ArmPose[] = [{ sx: 30, sz: 10, el: 50, item: 'padma' }, { sx: 30, sz: 25, sy: -30, el: 110 }, { sz: 78, sy: 90, el: -105, item: 'shankh' }, { sz: 78, sy: 90, el: -105, item: 'chakra', itemRot: [0, 90, 0] }];
+const V_ARMS: ArmPose[] = [{ sx: 30, sz: 25, sy: -30, el: 110, item: 'padma', itemRot: [0, 0, -30] }, { sx: 30, sz: 25, sy: -30, el: 110 }, { sz: 78, sy: 90, el: -105, item: 'shankh' }, { sz: 78, sy: 90, el: -105, item: 'chakra', itemRot: [0, 90, 0] }];
 const SH_ARMS: ArmPose[] = [{ sx: 12, sz: 30, el: 20 }, { sx: 12, sz: 30, el: 20, item: 'trishul', itemRot: [180, 0, 26] }];
 const LIST: React.FC<SP>[] = [
   mk('महादेव · मौन', 'कैलाश पर शांत खड़े · उत्सव शोक में बदला', SKY_K, ['#C8CED8', 900, 4200], (f) => <><Kailash f={f} /><Character look={SHIVA} f={f} at={[0, 0, 0]} expr="sad" pose={{ arms: SH_ARMS }} /></>, [0, 9, -30], [0, 7.5, 0], 44),
