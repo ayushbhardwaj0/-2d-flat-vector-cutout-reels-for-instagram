@@ -473,22 +473,31 @@ const SnakeNeck: React.FC<{ b: number; h: number; f: number }> = ({ b, h, f }) =
     // tail hangs over the left chest, rises to the neck, one full coil around the neck, head rises on the right side
     pts.push(new THREE.Vector3(-0.55 * b, 2.6 * h, -1.05 * b), new THREE.Vector3(-0.75 * b, 3.2 * h, -0.95 * b));
     for (let i = 0; i <= 30; i++) { const t = i / 30, a = Math.PI * 1.25 + t * Math.PI * 2.05; pts.push(new THREE.Vector3(Math.cos(a) * 0.68, y0 + t * 0.18, Math.sin(a) * 0.66)); }
-    pts.push(new THREE.Vector3(0.78, y0 + 0.5, -0.5), new THREE.Vector3(0.95, y0 + 1.2, -0.55), new THREE.Vector3(1.02, y0 + 1.9, -0.55));
+    pts.push(new THREE.Vector3(1.0, y0 + 0.35, -0.45), new THREE.Vector3(1.38, y0 + 0.75, -0.55), new THREE.Vector3(1.53, y0 + 1.05, -0.6));
     return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, 0.15, 10);
   }, [b, h]);
   const tail = useMemo(() => new THREE.ConeGeometry(0.15, 0.7, 10), []);
   const sway = Math.sin(f / 24) * 0.05;
   return <group>
     <mesh geometry={body} material={toon('#2F6B48')} />
+    {Array.from({ length: 22 }, (_, i) => { const t = i / 22, a = Math.PI * 1.25 + t * Math.PI * 2.05; return <mesh key={'sc' + i} geometry={g.sph} scale={[0.09, 0.05, 0.09]} position={[Math.cos(a) * 0.8, y0 + t * 0.18 + 0.1, Math.sin(a) * 0.78]} material={toon('#1E4A32')} />; })}
     <mesh geometry={tail} position={[-0.5 * b, 2.3 * h, -1.07 * b]} rotation={[0.15, 0, 3.0]} material={toon('#2F6B48')} />
-    {/* hood: upright, facing the viewer, pale belly scales + spectacle mark, small head with yellow eyes and a flicking tongue */}
-    <group position={[1.02, y0 + 2.35, -0.6]} rotation={[0, sway, 0]}>
-      <mesh geometry={g.sph} scale={[0.5, 0.62, 0.14]} material={toon('#2F6B48')} />
-      <mesh geometry={g.sph} scale={[0.3, 0.45, 0.08]} position={[0, -0.08, -0.09]} material={toon('#E2D49A')} />
-      <mesh geometry={g.tor} scale={[0.09, 0.07, 0.4]} position={[0, 0.12, -0.15]} material={toon('#1E3A2A')} />
-      <mesh geometry={g.sph} scale={[0.17, 0.13, 0.24]} position={[0, 0.58, -0.12]} material={toon('#2F6B48')} />
-      {[-1, 1].map((sd) => <mesh key={sd} geometry={g.sph} scale={0.04} position={[sd * 0.08, 0.63, -0.33]} material={toon('#F2C020')} />)}
-      {Math.sin(f / 6) > 0.3 && <mesh geometry={g.box} scale={[0.025, 0.02, 0.22]} position={[0, 0.52, -0.42]} material={toon('#C8202A')} />}
+    {/* hood: upright beside the face (below eye level), cobra hood with dark rim, pale belly scales + spectacle mark; tapered head, yellow slit eyes, forked red tongue */}
+    <group position={[1.55, y0 + 1.45, -0.62]} rotation={[0.08, sway - 0.15, -0.08]}>
+      <mesh geometry={g.sph} scale={[0.5, 0.6, 0.12]} material={toon('#1E4A32')} />
+      <mesh geometry={g.sph} scale={[0.44, 0.55, 0.13]} position={[0, 0, -0.02]} material={toon('#2F6B48')} />
+      <mesh geometry={g.sph} scale={[0.24, 0.46, 0.08]} position={[0, -0.06, -0.1]} material={toon('#E2D49A')} />
+      {[-0.32, -0.2, -0.08, 0.04].map((y) => <mesh key={y} geometry={g.box} scale={[0.4, 0.012, 0.02]} position={[0, y, -0.18]} material={toon('#B8A870')} />)}
+      <mesh geometry={g.tor} scale={[0.08, 0.06, 0.4]} position={[0, 0.2, -0.15]} material={toon('#1E3A2A')} />
+      <group position={[0, 0.58, -0.14]} rotation={[-0.2, 0, 0]} scale={1.35}>
+        <mesh geometry={g.sph} scale={[0.15, 0.11, 0.26]} material={toon('#2F6B48')} />
+        <mesh geometry={g.sph} scale={[0.1, 0.06, 0.12]} position={[0, -0.02, -0.18]} material={toon('#2F6B48')} />
+        {[-1, 1].map((sd) => <group key={sd}><mesh geometry={g.sph} scale={[0.04, 0.035, 0.035]} position={[sd * 0.1, 0.04, -0.1]} material={toon('#F2C020')} /><mesh geometry={g.box} scale={[0.008, 0.03, 0.01]} position={[sd * 0.1, 0.04, -0.13]} material={toon('#111111')} /></group>)}
+        <group position={[0, -0.04, -0.29]} scale={[1.6, 1.6, 1.4 * (0.6 + 0.4 * Math.abs(Math.sin(f / 4)))]}>
+          <mesh geometry={g.box} scale={[0.022, 0.014, 0.16]} position={[0, 0, -0.08]} material={toon('#D81E2A')} />
+          {[-1, 1].map((sd) => <mesh key={sd} geometry={g.box} scale={[0.016, 0.012, 0.09]} position={[sd * 0.025, 0, -0.2]} rotation={[0, sd * 0.45, 0]} material={toon('#D81E2A')} />)}
+        </group>
+      </group>
     </group>
   </group>;
 };
