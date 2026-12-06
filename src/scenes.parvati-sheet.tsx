@@ -21,9 +21,9 @@ const ARMS: ArmPose[] = [{ sx: 30, sz: 14, el: 55, item: 'padma' }, { sx: 35, sz
 const LIST: React.FC<SP>[] = [
   mk('माता पार्वती', 'गौर वर्ण · लाल साड़ी, सुनहरा बॉर्डर · स्वर्ण मुकुट · सिंदूर, बिंदी, नथ, झुमके · कमल + अभय मुद्रा', (f) => <Character look={PARVATI} f={f} expr="smile" blink pose={{ arms: ARMS }} />, [0, 9, -30], [0, 8, 0], 42),
   mk('मुख · क्लोज़अप', 'माँग में सिंदूर · माँग-टीका · लाल बिंदी · नथ · झुमके', (f) => <Character look={PARVATI} f={f} expr="smile" pose={{ arms: ARMS }} />, [0, 10.6, -12], [0, 10.0, 0], 42),
-  mk('शिव-पार्वती · कैलाश', 'बाघंबर पर शिव जी के बाईं ओर विराजमान', (f) => <><Rock at={[0, 0, 0]} s={1.2} /><TigerRug at={[0, 2.2, -0.6]} s={1.5} />
-    <Character look={SHIVA} f={f} at={[2.8, 2.35, 0]} rotY={-0.12} expr="calm" blink pose={{ sit: 1, arms: GYAN }} />
-    <Character look={PARVATI} f={f} at={[-2.9, 2.35, 0.2]} rotY={0.15} expr="smile" blink pose={{ sit: 1, arms: [{ sx: 18, sz: 18, el: 45 }, { sx: 35, sz: 28, el: 78 }] }} /></>, [0, 10, -30], [0, 7.5, 0], 46),
+  mk('शिव-पार्वती · कैलाश', 'दोनों अभय मुद्रा में · माता शिव जी के बाईं ओर', (f) => <>
+    <Character look={SHIVA} f={f} at={[2.6, 0, 0]} rotY={-0.1} expr="calm" blink pose={{ arms: [{ sx: 35, sz: 28, el: 78 }, { sx: 12, sz: 30, el: 20, item: 'trishul', itemRot: [180, 0, 26] }] }} />
+    <Character look={PARVATI} f={f} at={[-2.6, 0, 0.3]} rotY={0.12} expr="smile" pose={{ arms: [{ sx: 15, sz: 12, el: 30 }, { sx: 35, sz: 28, el: 78 }] }} /></>, [0, 10.5, -24], [0, 9.2, 0], 44),
   mk('तीन-चौथाई दृश्य', 'लंबे केश · पल्लू · सुनहरी चोली-बॉर्डर', (f) => <Character look={PARVATI} f={f} rotY={-0.65} expr="smile" blink pose={{ arms: ARMS }} />, [-14, 9, -26], [0, 8, 0], 42),
 ];
 export const SCENES = LIST.map((Cc, i) => ({ s: i, e: i + 1, C: Cc }));
