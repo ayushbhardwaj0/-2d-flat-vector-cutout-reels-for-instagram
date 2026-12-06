@@ -89,6 +89,8 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 
 29. **Caption + title-box placement (reference reel, Dec 2026):** karaoke captions sit LOW at ~77% of the height (`top: 722` of 960), never near a close-up's mouth: Hind 700, 28 px, white with a thick dark-brown outline (`WebkitTextStroke 5px #2A1A0E` + `paintOrder: stroke fill`) and a solid drop shadow, the active word yellow `#FFD23A`, no box. Top title words are separate off-white boxes (`#FBF7EE`) with a 3 px black border and a hard black offset shadow, black Hind 700 text, starting at `top: 132` (about 14% down) so the iPhone notch / Dynamic Island never hides them. Key words get YELLOW boxes (`linear-gradient(#FFE89A,#EFC45A)`) like the reference: mark them `{word}` in the title, or by default the first word and every 4+ letter word except question words (क्यों/किसने/कैसे/क्या/कौन) are yellow; short words (का, को) stay white.
 
+30. **Lord Shiva = the approved `SHIVA` look (user-approved Dec 2026, reference: `skill/mythology-viral-kit/reference/shiva-approved.jpg`, sheet `src/scenes.shiva-sheet.tsx`).** Always use `<Character look={SHIVA} .../>` unchanged: light ash-blue skin with a dark-blue Neelkanth throat; brown jata bun wrapped in a rudraksh spiral with long brown hair down the back; a THIN crescent moon on HIS right side of the bun (screen-left), round back against the jata, horns opening outward; Ganga springing from the top of the jata; tripundra with a realistic vertical third eye in its centre; teal Vasuki coiled 3 times on the neck, hood upright beside the face (not over it) with a forked red tongue; three long rudraksh malas, rudraksh on both upper arms and wrists, gold hoop earrings; leopard-print mrigchhaal dhoti + a slim shoulder drape and a red waist sash; NO halo ring. Trishul (bronze-gold, damru tied crosswise, red ribbons) is ALWAYS in his RIGHT hand (`arms[1]`, `itemRot: [180, 0, 26]` when hanging) or planted beside him when seated. Meditation = padmasana + gyan mudra on a rock with a tiger-skin rug (`TigerRug`, `Rock`); surroundings = `Kailash` (snowy Kailash peak + Himalaya inside the frame). Do not redesign him without the user's approval.
+
 ## Procedure
 0. **Environment:** `node -v` (>=18), `ffmpeg -version`, `python3 -c "import numpy, PIL"` (else `pip install numpy pillow --break-system-packages`), a browser for Remotion: `ls /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell` or `which chromium google-chrome`; else `npx remotion browser ensure`. If no browser can run, tell the user (Hindi) that video cannot be rendered here and stop. Use `--concurrency` = min(`nproc`, 2).
 1. **Get the LATEST kit from GitHub first (always).** The user keeps every update in the GitHub repo `ayushbhardwaj0/-2d-flat-vector-cutout-reels-for-instagram` (code at the repo root, newest rules in `skill/mythology-viral-kit/SKILL.md`), so they never have to re-upload this skill. Clone it:
@@ -4031,7 +4033,7 @@ export const Ink: React.FC<{ geo: THREE.BufferGeometry; mat: THREE.Material; w?:
 
 /* ---------- canvas textures ---------- */
 const texCache: Record<string, THREE.CanvasTexture> = {};
-const canvasTex = (key: string, size: number, draw: (g: CanvasRenderingContext2D, s: number) => void) => {
+export const canvasTex = (key: string, size: number, draw: (g: CanvasRenderingContext2D, s: number) => void) => {
   if (texCache[key]) return texCache[key];
   const c = document.createElement('canvas'); c.width = c.height = size;
   draw(c.getContext('2d')!, size);
@@ -5057,7 +5059,7 @@ export const SCENES = [{ s: 0, e: 5, C: A }, { s: 5, e: 10, C: B }, { s: 10, e: 
 // Faces -z (toward the camera, which stays at negative z). Origin = between the feet. A deity is ~12 units tall at s=1.
 import React, { useMemo, useRef, useLayoutEffect } from 'react';
 import * as THREE from 'three';
-import { toon, Ink, V3, glowTex } from './kit3d';
+import { toon, Ink, V3, glowTex, canvasTex } from './kit3d';
 
 const GOLD = '#E9A92E', GOLD_L = '#F7CB55', GOLD_D = '#B07A1A';
 /* ---------- shared geometry ---------- */
@@ -5076,6 +5078,23 @@ const geo = () => {
   };
   return G;
 };
+/** leopard / mrig-chhaal print: golden tan with dark rosettes */
+export const leopardTex = () => canvasTex('leopard', 256, (c, S) => {
+  c.fillStyle = '#D99A3A'; c.fillRect(0, 0, S, S);
+  let r = 7; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 34; i++) { const x = rnd() * S, y = rnd() * S, w = 9 + rnd() * 9;
+    c.fillStyle = '#B87420'; c.beginPath(); c.ellipse(x, y, w * 1.1, w * 0.9, rnd() * 3, 0, 7); c.fill();
+    c.strokeStyle = '#2A1608'; c.lineWidth = 4; for (let k = 0; k < 3; k++) { const a = rnd() * 6.28; c.beginPath(); c.arc(x, y, w, a, a + 1.4); c.stroke(); } }
+  for (let i = 0; i < 40; i++) { c.fillStyle = '#2A1608'; c.beginPath(); c.arc(rnd() * S, rnd() * S, 2.5 + rnd() * 3, 0, 7); c.fill(); }
+});
+/** tiger hide print: orange with black stripes */
+export const tigerTex = () => canvasTex('tiger', 256, (c, S) => {
+  c.fillStyle = '#E2852A'; c.fillRect(0, 0, S, S);
+  let r = 11; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  c.fillStyle = '#1A0E08';
+  for (let i = 0; i < 22; i++) { const x = (i / 22) * S + rnd() * 6, w = 3 + rnd() * 4; c.beginPath(); c.moveTo(x, 0);
+    for (let y = 0; y <= S * (0.35 + rnd() * 0.3); y += 8) c.lineTo(x + Math.sin(y / 18 + i) * 5 + w * (1 - y / S), y); for (let y = S * 0.6; y >= 0; y -= 8) c.lineTo(x + Math.sin(y / 18 + i) * 5 - w * (1 - y / S) * 0.4, Math.min(y, S)); c.fill(); }
+});
 const lathe = (pts: [number, number][], seg = 28) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 /** lathe with soft cloth folds (radius ripples around the axis, stronger toward the hem) */
 const foldLathe = (pts: [number, number][], folds = 14, amp = 0.045) => {
@@ -5115,12 +5134,13 @@ const ribbon = (pts: V3[], w = 0.45, seg = 60) => {
     P.push(p.x + side.x * ww / 2, p.y + side.y * ww / 2, p.z + side.z * ww / 2, p.x - side.x * ww / 2, p.y - side.y * ww / 2, p.z - side.z * ww / 2);
     if (i < seg) { const a = i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
   }
-  const geom = new THREE.BufferGeometry(); geom.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geom.setIndex(I); geom.computeVertexNormals(); return geom;
+  const UV: number[] = []; for (let i = 0; i <= seg; i++) UV.push(i / seg * 4, 0, i / seg * 4, w / 2);
+  const geom = new THREE.BufferGeometry(); geom.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geom.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); geom.setIndex(I); geom.computeVertexNormals(); return geom;
 };
 const arc = (r: number, tube: number, a: number) => new THREE.TorusGeometry(r, tube, 8, 28, a);
 
 /* ---------- items held in a hand (hand origin, item hangs along -y of the forearm unless rotated) ---------- */
-export type Item = 'spear' | 'shankh' | 'chakra' | 'gada' | 'padma' | 'sword' | 'hammer' | 'chisel' | 'scale' | 'book' | 'danda' | 'pasha' | 'bundle' | 'mala' | 'kamandal' | 'bow' | 'arrow' | 'flute' | 'none';
+export type Item = 'spear' | 'shankh' | 'chakra' | 'gada' | 'padma' | 'sword' | 'hammer' | 'chisel' | 'scale' | 'book' | 'danda' | 'pasha' | 'bundle' | 'mala' | 'kamandal' | 'bow' | 'arrow' | 'flute' | 'trishul' | 'damru' | 'none';
 /** keeps its children flat (horizontal) in WORLD space whatever the arm pose, e.g. Sudarshan chakra spinning on the fingertip */
 const Level: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const r = useRef<THREE.Group>(null);
@@ -5145,12 +5165,36 @@ const BowItem: React.FC = () => {
     </group>
   );
 };
+/** damru: two drum cones meeting at the waist, cord with beads */
+const Damru: React.FC<{ f: number }> = ({ f }) => {
+  const g = geo();
+  return <group scale={0.8}>
+    {[-1, 1].map((sd) => <group key={sd}><mesh geometry={g.cone} scale={[0.55, 0.7, 0.55]} position={[0, sd * 0.35, 0]} rotation={[sd > 0 ? Math.PI : 0, 0, 0]} material={toon('#B07A3A')} />
+      <mesh geometry={g.cyl} scale={[0.56, 0.06, 0.56]} position={[0, sd * 0.7, 0]} material={toon('#F2E6C8')} /></group>)}
+    <mesh geometry={g.tor} scale={[0.14, 0.14, 1.2]} rotation={[Math.PI / 2, 0, 0]} material={toon('#C8202A')} />
+    {[-1, 1].map((sd) => <mesh key={'b' + sd} geometry={g.sph} scale={0.1} position={[sd * (0.45 + Math.sin(f / 3) * 0.1), -0.05, 0]} material={toon('#3A2A1A')} />)}
+  </group>;
+};
 export const HandItem: React.FC<{ item: Item; f: number }> = ({ item, f }) => {
   const g = geo();
   const blade = useMemo(() => { const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(0.9, 1.2, 0, 3.2); s.quadraticCurveTo(-0.9, 1.2, 0, 0); return new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.04, bevelSegments: 1 }); }, []);
   const conch = useMemo(() => lathe([[0.01, -0.9], [0.35, -0.6], [0.6, 0], [0.55, 0.5], [0.3, 0.9], [0.01, 1.1]]), []);
   const bell = useMemo(() => lathe([[0.01, 0], [0.25, 0.3], [0.5, 1.2], [0.6, 1.6], [0.01, 1.7]]), []);
   switch (item) {
+    case 'trishul': return ( // Shiva's trident: bronze-gold, three wavy prongs, damru tied crosswise with long red ribbons
+      <group rotation={[Math.PI, 0, 0]}>
+        <mesh geometry={g.cyl} scale={[0.11, 14, 0.11]} position={[0, 2.5, 0]} material={toon('#7A4E22')} />
+        <group position={[0, 9.4, 0]}>
+          <mesh geometry={g.box} scale={[2.0, 0.22, 0.16]} material={toon(GOLD_D)} />
+          <mesh geometry={g.cone} scale={[0.26, 2.5, 0.12]} position={[0, 1.35, 0]} material={toon(GOLD, { emissive: '#7A4A00', ei: 0.25 })} />
+          <mesh geometry={g.sph} scale={[0.22, 0.32, 0.12]} position={[0, 0.45, 0]} material={toon(GOLD_L)} />
+          {[-1, 1].map((sd) => <group key={sd}><mesh geometry={g.cap} scale={[0.12, 0.6, 0.12]} position={[sd * 0.95, 0.6, 0]} rotation={[0, 0, -sd * 0.2]} material={toon(GOLD_D)} /><mesh geometry={g.cone} scale={[0.22, 1.3, 0.11]} position={[sd * 0.85, 1.65, 0]} rotation={[0, 0, sd * 0.18]} material={toon(GOLD, { emissive: '#7A4A00', ei: 0.25 })} /></group>)}
+          <mesh geometry={g.sph} scale={[0.3, 0.3, 0.3]} position={[0, -0.25, 0]} material={toon(GOLD)} />
+        </group>
+        <group position={[0, 8.0, -0.15]} rotation={[0, 0, Math.PI / 2]}><Damru f={f} /></group>
+        {[0, 1, 2].map((k) => <mesh key={k} geometry={g.box} scale={[0.22, 3.2 - k * 0.6, 0.03]} position={[0.25 + k * 0.18, 6.2 + k * 0.2, 0.05]} rotation={[0, 0, -0.25 - k * 0.12 + Math.sin(f / 8 + k) * 0.12]} material={toon('#C8202A', { side: THREE.DoubleSide })} />)}
+      </group>);
+    case 'damru': return <group position={[0, -0.7, -0.3]}><Damru f={f} /></group>;
     case 'spear': return (
       <group rotation={[Math.PI, 0, 0]}>
         <mesh geometry={g.cyl} scale={[0.09, 13, 0.09]} position={[0, 2, 0]} material={toon('#8A5A2A')} />
@@ -5232,7 +5276,7 @@ export const HandItem: React.FC<{ item: Item; f: number }> = ({ item, f }) => {
 
 /* ---------- arm: shoulder angles (deg): sx = raise forward(-)/back, sz = out to the side; elbow bend (deg) ---------- */
 export type ArmPose = { sx?: number; sz?: number; sy?: number; el?: number; item?: Item; itemRot?: V3; mudra?: 'gyan' }; // sx + = raise forward, sz + = out to the side, el + = bend forward
-const Arm: React.FC<{ side: 1 | -1; at: V3; pose: ArmPose; skin: THREE.Material; f: number; len?: number; band?: boolean }> = ({ side, at, pose, skin, f, len = 1, band = true }) => {
+const Arm: React.FC<{ side: 1 | -1; at: V3; pose: ArmPose; skin: THREE.Material; f: number; len?: number; band?: boolean; rudra?: boolean }> = ({ side, at, pose, skin, f, len = 1, band = true, rudra }) => {
   const g = geo(), d = Math.PI / 180;
   const { sx = 0, sz = 8, sy = 0, el = 10, item = 'none', itemRot = [0, 0, 0], mudra } = pose;
   return (
@@ -5240,12 +5284,13 @@ const Arm: React.FC<{ side: 1 | -1; at: V3; pose: ArmPose; skin: THREE.Material;
       {/* slimmer, natural arms (not body-builder): shoulder ball, tapered upper arm, elbow, tapered forearm */}
       <mesh geometry={g.sph} scale={[0.6 * len, 0.62 * len, 0.6 * len]} material={skin} />
       <Ink geo={g.cap} mat={skin} position={[0, -1.25 * len, 0]} scale={[0.45 * len, 0.98 * len, 0.43 * len]} w={0.045} />
-      {band && <><mesh geometry={g.tor} scale={[0.49 * len, 0.49 * len, 1.3]} position={[0, -0.95 * len, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} />
+      {rudra && [-0.85, -1.05].map((y) => <group key={y} position={[0, y * len, 0]}>{Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2; return <mesh key={i} geometry={g.sph} scale={0.09 * len} position={[Math.cos(a) * 0.47 * len, 0, Math.sin(a) * 0.45 * len]} material={toon('#7A3A1A')} />; })}</group>)}
+      {band && !rudra && <><mesh geometry={g.tor} scale={[0.49 * len, 0.49 * len, 1.3]} position={[0, -0.95 * len, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} />
         <mesh geometry={g.cone} scale={[0.17 * len, 0.3 * len, 0.08]} position={[0, -0.7 * len, -0.47 * len]} material={toon(GOLD_L)} /><mesh geometry={g.sph} scale={0.08 * len} position={[0, -0.78 * len, -0.53 * len]} material={toon('#D3162A')} /></>}
       <group position={[0, -2.45 * len, 0]} rotation={[el * d, 0, 0]}>
         <mesh geometry={g.sph} scale={0.39 * len} material={skin} />
         <Ink geo={g.cap} mat={skin} position={[0, -1.15 * len, 0]} scale={[0.37 * len, 0.92 * len, 0.35 * len]} w={0.045} />
-        <mesh geometry={g.tor} scale={[0.4 * len, 0.4 * len, 1.5]} position={[0, -1.95 * len, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} />
+        {rudra ? [-1.82, -2.0].map((y) => <group key={y} position={[0, y * len, 0]}>{Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return <mesh key={i} geometry={g.sph} scale={0.085 * len} position={[Math.cos(a) * 0.38 * len, 0, Math.sin(a) * 0.37 * len]} material={toon('#7A3A1A')} />; })}</group>) : <mesh geometry={g.tor} scale={[0.4 * len, 0.4 * len, 1.5]} position={[0, -1.95 * len, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} />}
         <group position={[0, -2.35 * len, 0]}>
           <group rotation={mudra ? [-0.5, side * 1.4, 0] : [0, 0, 0]}><Hand skin={skin} side={side} len={len} grip={item !== 'none'} mudra={mudra} /></group>
           <group rotation={itemRot.map((v) => v * d) as unknown as V3}><HandItem item={item} f={f} /></group>
@@ -5309,14 +5354,16 @@ const Hand: React.FC<{ skin: THREE.Material; side: 1 | -1; len: number; grip: bo
 
 /* ---------- face ---------- */
 export type Expr = 'calm' | 'angry' | 'sad' | 'anguish' | 'smile' | 'fierce' | 'shock';
-const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; expr: Expr; talk: number; blink: boolean; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; look?: number; fangs?: boolean; eyeC?: string; tears?: number; f?: number; beardLong?: boolean }> = ({ beardLong, blind, skin, skinD, expr, talk, blink: blink0, tilak, beard, mustache, look = 0, fangs, eyeC = '#1A1210', tears = 0, f = 0 }) => {
+const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; expr: Expr; talk: number; blink: boolean; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; look?: number; fangs?: boolean; eyeC?: string; tears?: number; f?: number; beardLong?: boolean; third?: boolean }> = ({ third, beardLong, blind, skin, skinD, expr, talk, blink: blink0, tilak, beard, mustache, look = 0, fangs, eyeC = '#1A1210', tears = 0, f = 0 }) => {
   const g = geo();
   const brow = { calm: [0.05, 0], angry: [-0.28, -0.12], fierce: [-0.32, -0.15], sad: [0.3, 0.12], anguish: [0.38, 0.18], smile: [0.1, 0.05], shock: [0.18, 0.2] }[expr];
   const blink = blink0 || !!blind;
   const lid = blink ? 0.08 : expr === 'sad' ? 0.55 : expr === 'calm' ? 0.8 : expr === 'shock' ? 1.25 : 1;
   const mo = Math.max(talk, expr === 'anguish' ? 0.75 : expr === 'shock' ? 0.55 : 0);
   const white = toon('#FBF8F2'), dark = toon('#0E0808'), ink = toon('#1A1012'), hi = toon('#FFFFFF', { emissive: '#FFFFFF', ei: 0.6 });
-  const lidArc = useMemo(() => arc(1, 0.11, Math.PI), []), browArc = useMemo(() => arc(1, 0.16, Math.PI * 0.8), []);
+  const lidArc = useMemo(() => arc(1, 0.11, Math.PI), []), browArc = useMemo(() => { const sh = new THREE.Shape(); const top = (t: number) => [-0.3 + t * 0.62, 0.035 + Math.sin(t * Math.PI * 0.9) * 0.075 - t * 0.03], bot = (t: number) => [-0.3 + t * 0.62, -0.03 + Math.sin(t * Math.PI * 0.9) * 0.06 - t * 0.0 + t * 0.03];
+    sh.moveTo(...(bot(0) as [number, number])); for (let i = 1; i <= 16; i++) sh.lineTo(...(bot(i / 16) as [number, number])); for (let i = 16; i >= 0; i--) sh.lineTo(...(top(i / 16) as [number, number]));
+    return new THREE.ExtrudeGeometry(sh, { depth: 0.14, bevelEnabled: false }); }, []);
   const lipC = useMemo(() => '#' + new THREE.Color(skinD).lerp(new THREE.Color('#A8464E'), beard ? 0.6 : 0.5).getHexString(), [skinD, beard]);
   const beardD = useMemo(() => beard ? '#' + new THREE.Color(beard).multiplyScalar(0.78).getHexString() : '#888', [beard]);
   const beardL = useMemo(() => beard ? '#' + new THREE.Color(beard).lerp(new THREE.Color('#FFFFFF'), 0.35).getHexString() : '#AAA', [beard]);
@@ -5343,7 +5390,7 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
           <mesh geometry={g.box} scale={[0.09, 0.03, 0.03]} position={[s * 0.29, 0.03, -0.03]} rotation={[0, 0, s * 0.35]} material={ink} />
           {!blink && <mesh geometry={lidArc} scale={[0.24, -0.11 * lid, 0.25]} position={[0, -0.01, -0.03]} material={toon(skinD)} />}
           {/* arched brow */}
-          <group position={[s * 0.02, 0.34 + brow[1] * 0.4, -0.03]} rotation={[0, 0, s * brow[0]]}><mesh geometry={browArc} scale={[0.27, 0.12, 0.5]} material={ink} /></group>
+          <group position={[s * 0.02, 0.3 + brow[1] * 0.4, -0.06]} rotation={[0, 0, s * brow[0]]}><mesh geometry={browArc} position={[0, 0, -0.1]} scale={[s, 1, 1]} material={toon('#1A1210', { side: THREE.DoubleSide })} /></group>
         </group>
       ))}
       {/* soft cheek blush */}
@@ -5405,24 +5452,36 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
             <mesh geometry={g.cone} material={toon(tint)} scale={[w * 0.85, L * 0.35, 0.2]} position={[0, -L * 0.88, 0]} rotation={[Math.PI, 0, Math.sin(i * 2.3) * 0.15]} />
           </group>;
         })}</>}
+      {third && <group position={[0, 0.62, -1.0]} rotation={[0.08, 0, 0]}>{/* third eye: vertical almond eye over the tripundra */}
+        <mesh geometry={g.sph} scale={[0.085, 0.17, 0.03]} material={toon('#1A1210')} />
+        <mesh geometry={g.sph} scale={[0.068, 0.15, 0.035]} position={[0, 0, -0.005]} material={toon('#FBF6EE')} />
+        <mesh geometry={g.sph} scale={[0.05, 0.06, 0.03]} position={[0, 0, -0.02]} material={toon('#7A2A14', { emissive: '#C83A10', ei: 0.35 })} />
+        <mesh geometry={g.sph} scale={[0.026, 0.032, 0.03]} position={[0, 0, -0.03]} material={toon('#0E0806')} />
+        <mesh geometry={g.sph} scale={0.012} position={[0.014, 0.018, -0.045]} material={toon('#FFFFFF')} />
+        {[-1, 1].map((sd) => <mesh key={sd} geometry={g.cone} scale={[0.012, 0.05, 0.012]} position={[0, sd * 0.19, -0.01]} rotation={[0, 0, sd > 0 ? 0 : Math.PI]} material={toon('#1A1210')} />)}</group>}
       {/* tilak */}
       {tilak === 'vaishnav' && <group position={[0, 0.62, -0.94]}>{[-1, 1].map((s) => <mesh key={s} geometry={g.box} scale={[0.05, 0.38, 0.02]} position={[s * 0.09, 0, 0]} rotation={[0, 0, s * -0.12]} material={toon('#FFFFFF')} />)}<mesh geometry={g.box} scale={[0.05, 0.3, 0.02]} material={toon('#E01E2A')} /></group>}
-      {tilak === 'tripundra' && <group position={[0, 0.62, -0.92]}>{[0, 1, 2].map((i) => <mesh key={i} geometry={g.box} scale={[0.6, 0.045, 0.02]} position={[0, i * 0.09 - 0.09, 0]} material={toon('#F4F1EA')} />)}<mesh geometry={g.sph} scale={0.06} position={[0, 0, -0.02]} material={toon('#E01E2A')} /></group>}
+      {tilak === 'tripundra' && <group position={[0, 0.62, -0.92]}>{[0, 1, 2].map((i) => <mesh key={i} geometry={g.box} scale={[0.6, 0.045, 0.02]} position={[0, i * 0.09 - 0.09, 0]} material={toon('#F4F1EA')} />)}{!third && <mesh geometry={g.sph} scale={0.06} position={[0, 0, -0.02]} material={toon('#E01E2A')} />}</group>}
       {tilak === 'red' && <mesh geometry={g.box} scale={[0.07, 0.34, 0.02]} position={[0, 0.62, -0.95]} material={toon('#E01E2A')} />}
     </group>
   );
 };
 
 /* ---------- headwear ---------- */
-export type Head = 'kirit' | 'mukut' | 'asura' | 'sage' | 'deva' | 'helmet' | 'scarf' | 'band' | 'yama' | 'feather' | 'locks';
-const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean }> = ({ kind, hair, open }) => {
+export type Head = 'kirit' | 'mukut' | 'asura' | 'sage' | 'deva' | 'helmet' | 'scarf' | 'band' | 'yama' | 'feather' | 'locks' | 'jata';
+const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boolean }> = ({ kind, hair, open, hoops }) => {
   const g = geo();
   const hairM = toon(hair);
+  const moonG = useMemo(() => { const R = 0.6, r = 0.56, d = 0.18, xi = (d * d + R * R - r * r) / (2 * d), yi = Math.sqrt(R * R - xi * xi), t0 = Math.atan2(yi, xi), t1 = Math.atan2(yi, xi - d);
+    const sh = new THREE.Shape(); const N = 40; for (let i = 0; i <= N; i++) { const t = t0 + (i / N) * (Math.PI * 2 - 2 * t0); i ? sh.lineTo(R * Math.cos(t), R * Math.sin(t)) : sh.moveTo(R * Math.cos(t), R * Math.sin(t)); }
+    for (let i = N; i >= 0; i--) { const t = t1 + (i / N) * (Math.PI * 2 - 2 * t1); sh.lineTo(d + r * Math.cos(t), r * Math.sin(t)); }
+    return new THREE.ExtrudeGeometry(sh, { depth: 0.08, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2 }); }, []);
+  const gangaG = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.55, 0), new THREE.Vector3(0.12, 0.95, 0), new THREE.Vector3(0.45, 1.05, 0), new THREE.Vector3(0.78, 0.8, 0), new THREE.Vector3(1.0, 0.25, 0), new THREE.Vector3(1.12, -0.4, 0)]), 40, 0.07, 8), []);
   const kirit = useMemo(() => lathe([[1.08, 0], [1.12, 0.35], [0.95, 1.2], [0.75, 2.1], [0.45, 2.8], [0.2, 3.2], [0.01, 3.4]]), []);
   const dome = useMemo(() => lathe([[1.08, 0], [1.14, 0.4], [1.0, 1.0], [0.6, 1.5], [0.25, 1.75], [0.01, 2.2]]), []);
   return (
     <group>
-      {kind !== 'sage' && kind !== 'band' && kind !== 'scarf' && kind !== 'locks' && <mesh geometry={g.halfS} scale={[1.07, 0.95, 1.05]} position={[0, 0.3, 0.2]} rotation={[-0.5, 0, 0]} material={hairM} />}
+      {kind !== 'sage' && kind !== 'band' && kind !== 'scarf' && kind !== 'locks' && kind !== 'jata' && <mesh geometry={g.halfS} scale={[1.07, 0.95, 1.05]} position={[0, 0.3, 0.2]} rotation={[-0.5, 0, 0]} material={hairM} />}
       {(kind === 'kirit' || kind === 'mukut' || kind === 'deva' || kind === 'asura') && <mesh geometry={g.sph} scale={[1.05, 1.3, 0.8]} position={[0, -0.4, 0.45]} material={hairM} />}
       {kind === 'kirit' && <group position={[0, 0.55, 0]}><Ink geo={kirit} mat={toon(GOLD)} w={0.03} />
         {[0.25, 1.0, 1.9, 2.7].map((y, i) => <mesh key={i} geometry={g.tor} scale={[[1.13, 0.97, 0.77, 0.47][i], [1.13, 0.97, 0.77, 0.47][i], 1.2]} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />)}
@@ -5447,6 +5506,19 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean }> = ({ kind
         {Array.from({ length: 9 }, (_, k) => { const a = (k / 8) * Math.PI - Math.PI / 2; return <mesh key={k} geometry={g.cap} scale={[0.2, 0.9 + (k % 3) * 0.2, 0.2]} position={[Math.sin(a) * 0.95, -0.9 - (k % 2) * 0.2, 0.45 + Math.cos(a) * 0.5]} rotation={[0.15, 0, -Math.sin(a) * 0.2]} material={hairM} />; })}
         <mesh geometry={g.tor} scale={[1.08, 1.08, 1.6]} position={[0, 0.42, 0.05]} rotation={[Math.PI / 2 - 0.12, 0, 0]} material={toon('#B8281E')} />
         <group position={[0.75, 1.0, 0.6]} rotation={[0.3, 0, -0.5]}><mesh geometry={g.sph} scale={[0.14, 0.75, 0.05]} material={toon('#F2E8D8')} /><mesh geometry={g.box} scale={[0.02, 1.3, 0.02]} material={toon('#5A3A1A')} /></group></>}
+      {kind === 'jata' && <>{/* Shiva: tall coiled matted-hair bun (jata-mukut) with rudraksh band, crescent moon, Ganga springing from the top, long locks on back and shoulders */}
+        <mesh geometry={g.halfS} scale={[1.06, 0.92, 1.06]} position={[0, 0.34, 0.2]} rotation={[-0.62, 0, 0]} material={hairM} />
+        {[0, 1, 2, 3].map((k) => <mesh key={k} geometry={g.tor} scale={[0.78 - k * 0.13, 0.78 - k * 0.13, 1.9]} position={[0, 1.15 + k * 0.42, 0.25]} rotation={[Math.PI / 2, 0, k * 0.6]} material={hairM} />)}
+        <mesh geometry={g.sph} scale={[0.62, 1.0, 0.6]} position={[0, 1.6, 0.25]} material={hairM} />
+        <mesh geometry={g.sph} scale={[0.32, 0.4, 0.32]} position={[0, 2.75, 0.25]} material={hairM} />
+        {Array.from({ length: 46 }, (_, i) => { const t = i / 46, a = t * Math.PI * 2 * 2.6, rr = 0.8 - t * 0.42; return <mesh key={'r' + i} geometry={g.sph} scale={0.1} position={[Math.cos(a) * rr, 1.05 + t * 1.5, 0.25 + Math.sin(a) * rr]} material={toon('#7A3A1A')} />; })}
+        <group position={[1.05, 1.5, -0.62]} rotation={[0, -0.35, 0]} scale={[-1.15, 1.15, 1.15]}><mesh geometry={moonG} rotation={[0, 0, 3.3]} material={toon('#F4F6FF', { emissive: '#C8D8FF', ei: 0.5 })} /></group>
+        <group position={[0, 2.95, 0.25]}>{[0].map((k) => <mesh key={k} geometry={gangaG} scale={[-0.85, 0.9, 0.85]} rotation={[0, 0.5, 0]} material={toon('#9CD8FF', { emissive: '#5AB0F0', ei: 0.45 })} />)}
+          <mesh geometry={g.sph} scale={[0.2, 0.14, 0.2]} material={toon('#E4F4FF', { emissive: '#9AD0F8', ei: 0.5 })} />
+          {Array.from({ length: 7 }, (_, i) => <mesh key={'d' + i} geometry={g.sph} scale={0.05 + (i % 3) * 0.015} position={[Math.cos(i * 0.9) * 0.28, 0.55 + (i % 4) * 0.14, Math.sin(i * 0.9) * 0.2]} material={toon('#E4F4FF', { emissive: '#9AD0F8', ei: 0.5 })} />)}</group>
+        <mesh geometry={g.sph} scale={[1.35, 3.4, 0.7]} position={[0, -2.6, 0.85]} material={hairM} />
+        {[-1, 1].map((sd) => <group key={sd}>{[0, 1, 2, 3].map((k) => <mesh key={k} geometry={g.cap} scale={[0.22, 1.9 + k * 0.35, 0.22]} position={[sd * (1.05 + k * 0.17), -2.4 - k * 0.3, 0.45 + k * 0.2]} rotation={[0.12, 0, sd * (0.1 + k * 0.08)]} material={hairM} />)}</group>)}
+      </>}
       {kind === 'helmet' && <group position={[0, 0.35, 0]}><mesh geometry={g.halfS} scale={[1.16, 1.1, 1.16]} material={toon('#8A6A3A')} /><mesh geometry={g.tor} scale={[1.16, 1.16, 2]} rotation={[Math.PI / 2, 0, 0]} material={toon('#5A4022')} /><mesh geometry={g.cone} scale={[0.18, 0.7, 0.18]} position={[0, 1.4, 0]} material={toon('#5A4022')} /><mesh geometry={g.box} scale={[0.14, 0.9, 0.12]} position={[0, -0.25, -1.12]} material={toon('#5A4022')} /></group>}
       {kind === 'scarf' && <group><mesh geometry={g.halfS} scale={[1.12, 1.05, 1.1]} position={[0, 0.25, 0.1]} rotation={[-0.3, 0, 0]} material={hairM} /><mesh geometry={g.sph} scale={[1.08, 1.0, 0.95]} position={[0, -0.75, 0.15]} material={hairM} /><mesh geometry={g.sph} scale={[0.4, 0.3, 0.8]} position={[0.8, 0.6, 0.8]} rotation={[0.3, 0.3, 0.5]} material={hairM} /></group>}
       {kind === 'band' && <><mesh geometry={g.halfS} scale={[1.07, 0.9, 1.05]} position={[0, 0.3, 0.2]} rotation={[-0.5, 0, 0]} material={hairM} /><mesh geometry={g.sph} scale={[0.55, 0.62, 0.55]} position={[0, 1.2, 0.25]} material={hairM} /><mesh geometry={g.tor} scale={[0.5, 0.5, 1.5]} position={[0, 1.0, 0.25]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} /><mesh geometry={g.tor} scale={[1.1, 1.1, 1.3]} position={[0, 0.45, 0.05]} rotation={[Math.PI / 2 - 0.15, 0, 0]} material={toon(GOLD)} /><mesh geometry={g.sph} scale={0.13} position={[0, 0.5, -1.1]} material={toon('#1E9A52')} /><mesh geometry={g.sph} scale={[1.05, 1.2, 0.75]} position={[0, -0.6, 0.5]} material={hairM} /></>}
@@ -5461,7 +5533,7 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean }> = ({ kind
           <mesh geometry={g.sph} scale={[1.12, 2.0, 0.62]} position={[0, -1.55, 0.72]} material={hairM} />
           {[-1, 1].map((sd) => <group key={sd}><mesh geometry={g.cap} scale={[0.26, 1.25, 0.24]} position={[sd * 1.05, -1.75, -0.05]} rotation={[0.12, 0, sd * 0.12]} material={hairM} /><mesh geometry={g.cap} scale={[0.2, 1.05, 0.2]} position={[sd * 1.3, -1.85, 0.15]} rotation={[0.1, 0, sd * 0.22]} material={hairM} /></group>)}</>}</>}
       {/* earrings */}
-      {[-1, 1].map((s) => <mesh key={s} geometry={g.tor} scale={[0.22, 0.22, 2]} position={[s * 1.02, -0.45, 0.05]} rotation={[0, Math.PI / 2, 0]} material={toon(GOLD)} />)}
+      {[-1, 1].map((s) => hoops ? <mesh key={s} geometry={g.tor} scale={[0.22, 0.26, 0.55]} position={[s * 1.0, -0.72, -0.1]} rotation={[0, s * 0.5, 0]} material={toon(GOLD)} /> : <mesh key={s} geometry={g.tor} scale={[0.22, 0.22, 2]} position={[s * 1.02, -0.45, 0.05]} rotation={[0, Math.PI / 2, 0]} material={toon(GOLD)} />)}
     </group>
   );
 };
@@ -5470,10 +5542,47 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean }> = ({ kind
 export type Look = {
   skin: string; skinD: string; build?: number; height?: number;
   head: Head; hair: string; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; fangs?: boolean; eyeC?: string; blind?: boolean; beardLong?: boolean;
-  dhoti: string; dhotiD: string; sash?: string; chest?: 'bare' | 'armor' | 'kavach' | 'robe' | 'drape'; robe?: string; drape?: string; quiver?: boolean; janeu?: boolean; mono?: string; malas?: number; heads?: number; hairOpen?: boolean;
-  necklace?: 'gold' | 'rudraksh' | 'vaijayanti' | 'garland' | 'none'; halo?: string; haloStyle?: 'ring' | 'sun';
+  dhoti: string; dhotiD: string; sash?: string; chest?: 'bare' | 'armor' | 'kavach' | 'robe' | 'drape'; robe?: string; drape?: string; quiver?: boolean; janeu?: boolean; mono?: string; malas?: number; heads?: number; hairOpen?: boolean; thirdEye?: boolean; rudraArms?: boolean; print?: 'leopard'; belt?: string; hoops?: boolean; neckC?: string; snake?: boolean; tiger?: boolean;
+  necklace?: 'gold' | 'rudraksh' | 'vaijayanti' | 'garland' | 'none'; halo?: string; haloStyle?: 'ring' | 'sun' | 'glow';
 };
 export type Pose = { arms: ArmPose[]; kneel?: number; sit?: number; walk?: number; lean?: number; headTilt?: number; headTurn?: number; bob?: number };
+/** Vasuki: a cobra coiled around the neck, hood raised over the right shoulder */
+const SnakeNeck: React.FC<{ b: number; h: number; f: number }> = ({ b, h, f }) => {
+  const g = geo();
+  const y0 = 3.95 * h;
+  const body = useMemo(() => {
+    const pts: THREE.Vector3[] = [];
+    // tail hangs over the left chest, rises to the neck, one full coil around the neck, head rises on the right side
+    pts.push(new THREE.Vector3(-0.55 * b, 2.6 * h, -1.05 * b), new THREE.Vector3(-0.75 * b, 3.2 * h, -0.95 * b));
+    for (let i = 0; i <= 80; i++) { const t = i / 80, a = Math.PI * 1.25 + t * Math.PI * 6.05; pts.push(new THREE.Vector3(Math.cos(a) * (0.66 + t * 0.12), y0 - 0.15 + t * 0.42, Math.sin(a) * (0.64 + t * 0.12))); }
+    pts.push(new THREE.Vector3(1.0, y0 + 0.35, -0.45), new THREE.Vector3(1.38, y0 + 0.75, -0.55), new THREE.Vector3(1.53, y0 + 1.05, -0.6));
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 260, 0.12, 10);
+  }, [b, h]);
+  const tail = useMemo(() => new THREE.ConeGeometry(0.15, 0.7, 10), []);
+  const sway = Math.sin(f / 24) * 0.05;
+  return <group>
+    <mesh geometry={body} material={toon('#1F7A5E')} />
+    {Array.from({ length: 60 }, (_, i) => { const t = i / 60, a = Math.PI * 1.25 + t * Math.PI * 6.05; return <mesh key={'sc' + i} geometry={g.sph} scale={[0.07, 0.035, 0.07]} position={[Math.cos(a) * (0.77 + t * 0.12), y0 - 0.12 + t * 0.42 + 0.06, Math.sin(a) * (0.75 + t * 0.12)]} material={toon(i % 2 ? '#A8D84A' : '#0E3A2A')} />; })}
+    <mesh geometry={tail} position={[-0.5 * b, 2.3 * h, -1.07 * b]} rotation={[0.15, 0, 3.0]} material={toon('#1F7A5E')} />
+    {/* hood: upright beside the face (below eye level), cobra hood with dark rim, pale belly scales + spectacle mark; tapered head, yellow slit eyes, forked red tongue */}
+    <group position={[1.55, y0 + 1.45, -0.62]} rotation={[0.08, sway - 0.15, -0.08]}>
+      <mesh geometry={g.sph} scale={[0.36, 0.55, 0.1]} material={toon('#0E3A2A')} />
+      <mesh geometry={g.sph} scale={[0.31, 0.5, 0.11]} position={[0, 0, -0.02]} material={toon('#1F7A5E')} />
+      <mesh geometry={g.sph} scale={[0.18, 0.42, 0.07]} position={[0, -0.06, -0.08]} material={toon('#E2D49A')} />
+      {[-0.32, -0.2, -0.08, 0.04].map((y) => <mesh key={y} geometry={g.box} scale={[0.3, 0.012, 0.02]} position={[0, y, -0.18]} material={toon('#B8A870')} />)}
+      <mesh geometry={g.tor} scale={[0.08, 0.06, 0.4]} position={[0, 0.2, -0.15]} material={toon('#1E3A2A')} />
+      <group position={[0, 0.58, -0.14]} rotation={[-0.2, 0, 0]} scale={1.35}>
+        <mesh geometry={g.sph} scale={[0.15, 0.11, 0.26]} material={toon('#1F7A5E')} />
+        <mesh geometry={g.sph} scale={[0.1, 0.06, 0.12]} position={[0, -0.02, -0.18]} material={toon('#1F7A5E')} />
+        {[-1, 1].map((sd) => <group key={sd}><mesh geometry={g.sph} scale={[0.04, 0.035, 0.035]} position={[sd * 0.1, 0.04, -0.1]} material={toon('#F2C020')} /><mesh geometry={g.box} scale={[0.008, 0.03, 0.01]} position={[sd * 0.1, 0.04, -0.13]} material={toon('#111111')} /></group>)}
+        <group position={[0, -0.04, -0.29]} scale={[1.6, 1.6, 1.4 * (0.6 + 0.4 * Math.abs(Math.sin(f / 4)))]}>
+          <mesh geometry={g.box} scale={[0.022, 0.014, 0.16]} position={[0, 0, -0.08]} material={toon('#D81E2A')} />
+          {[-1, 1].map((sd) => <mesh key={sd} geometry={g.box} scale={[0.016, 0.012, 0.09]} position={[sd * 0.025, 0, -0.2]} rotation={[0, sd * 0.45, 0]} material={toon('#D81E2A')} />)}
+        </group>
+      </group>
+    </group>
+  </group>;
+};
 export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; rotY?: number; s?: number; expr?: Expr; talk?: number; blink?: boolean; look2?: number; tears?: number }> = ({ look: L, pose, f, at = [0, 0, 0], rotY = 0, s = 1, expr = 'calm', talk = 0, blink = false, look2 = 0, tears = 0 }) => {
   const g = geo();
   const skin = skinMat(L.skin, L.halo ? '#FFF2C8' : '#FFE0C0'), b = L.build ?? 1, h = L.height ?? 1;
@@ -5483,8 +5592,10 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
   const hipY = sit ? 1.15 : 5.2 * h - kneel * 2.4;
   const dhoti = useMemo(() => foldLathe(([[1.25 * b, 0], [1.32 * b, -0.6], [1.45 * b, -2.5 * h], [1.52 * b, -4.4 * h], [1.32 * b, -4.75 * h], [0.01, -4.75 * h]] as [number, number][]).reverse()), [b, h]);
   const scarf = useMemo(() => ribbon([[-2.7 * b, -2.2, 0.2], [-2.5 * b, 0.3, 0.6], [-2.1 * b, 2.4, 1.0], [-1.2 * b, 3.6 * h, 1.2], [0, 3.9 * h, 1.25], [1.2 * b, 3.6 * h, 1.2], [2.1 * b, 2.4, 1.0], [2.5 * b, 0.3, 0.6], [2.7 * b, -2.2, 0.2]], 0.55), [b, h]);
-  const drapeF = useMemo(() => ribbon([[-1.65 * b, 3.75 * h, 0.2], [-1.3 * b, 3.75 * h, -0.65], [-0.55 * b, 2.9 * h, -1.2 * b], [0.35 * b, 1.7 * h, -1.25 * b], [1.15 * b, 0.55, -1.05 * b], [1.35 * b, -0.1, -0.6]], 1.9), [b, h]);
-  const drapeB = useMemo(() => ribbon([[-1.65 * b, 3.75 * h, 0.2], [-1.0 * b, 3.3 * h, 1.05 * b], [0.2 * b, 1.9 * h, 1.15 * b], [1.2 * b, 0.4, 0.9 * b]], 1.9), [b, h]);
+  const clothM = L.print === 'leopard' ? (() => { const t = leopardTex(); t.repeat.set(2.2, 1.4); return toon('#FFFFFF', { map: t, key: 'leo' }); })() : toon(L.dhoti);
+  const stripeG = useMemo(() => arc(1.0, 0.045, 0.45), []);
+  const drapeF = useMemo(() => ribbon([[-1.65 * b, 3.75 * h, 0.2], [-1.3 * b, 3.75 * h, -0.65], [-0.55 * b, 2.9 * h, -1.2 * b], [0.35 * b, 1.7 * h, -1.25 * b], [1.15 * b, 0.55, -1.05 * b], [1.35 * b, -0.1, -0.6]], L.print ? 0.95 : 1.9), [b, h, L.print]);
+  const drapeB = useMemo(() => ribbon([[-1.65 * b, 3.75 * h, 0.2], [-1.0 * b, 3.3 * h, 1.05 * b], [0.2 * b, 1.9 * h, 1.15 * b], [1.2 * b, 0.4, 0.9 * b]], L.print ? 0.95 : 1.9), [b, h, L.print]);
   const janeuG = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-1.3 * b, 3.75 * h, -0.2), new THREE.Vector3(-0.6 * b, 3.0 * h, -1.22 * b), new THREE.Vector3(0.4 * b, 1.6 * h, -1.25 * b), new THREE.Vector3(1.25 * b, 0.6, -0.95 * b), new THREE.Vector3(1.4 * b, 0.4, 0.4), new THREE.Vector3(0.4 * b, 2.0 * h, 1.15 * b), new THREE.Vector3(-1.3 * b, 3.75 * h, 0.4)], true), 80, 0.05, 6, true), [b, h]);
   const walk = pose.walk ?? 0, wph = f * 0.32;
   const four = pose.arms.length > 2;
@@ -5496,8 +5607,8 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
     <group position={[at[0], at[1] + bob, at[2]]} rotation={[0, rotY, sway]} scale={s}>
       {L.halo && <group position={[0, hipY + 6.3 * h, 1.0]}>
         <sprite scale={[7.5, 7.5, 1]}><spriteMaterial map={glowTex()} color={L.halo} transparent opacity={0.55} depthWrite={false} /></sprite>
-        <mesh geometry={g.tor} scale={[2.5, 2.5, 0.6]} material={toon(GOLD_L, { emissive: '#FFC040', ei: 0.45 })} />
-        {L.haloStyle === 'sun'
+        {L.haloStyle !== 'glow' && <mesh geometry={g.tor} scale={[2.5, 2.5, 0.6]} material={toon(GOLD_L, { emissive: '#FFC040', ei: 0.45 })} />}
+        {L.haloStyle === 'glow' ? <mesh geometry={g.tor} scale={[3.1, 3.1, 0.06]} material={toon('#FFFFFF', { emissive: '#FFFFFF', ei: 0.6 })} /> : L.haloStyle === 'sun'
           ? <>{Array.from({ length: 16 }, (_, i) => { const a = i * 0.3927 + f * 0.004; return <mesh key={i} geometry={g.cone} scale={[0.42, 1.9, 0.08]} position={[Math.cos(a) * 3.6, Math.sin(a) * 3.6, 0.05]} rotation={[0, 0, a - Math.PI / 2]} material={toon(GOLD_L, { emissive: '#FFB020', ei: 0.35 })} />; })}
               {Array.from({ length: 16 }, (_, i) => { const a = i * 0.3927 + 0.196 - f * 0.003; return <mesh key={'b' + i} geometry={g.cone} scale={[0.3, 1.1, 0.06]} position={[Math.cos(a) * 3.1, Math.sin(a) * 3.1, 0.1]} rotation={[0, 0, a - Math.PI / 2]} material={toon('#D3162A')} />; })}
               <mesh geometry={g.tor} scale={[3.0, 3.0, 0.8]} material={toon(GOLD)} /></>
@@ -5512,7 +5623,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
             <mesh geometry={g.box} scale={[0.14, 0.12, 2.6]} position={[0.5, -0.05, -1.4]} material={toon(GOLD)} />
           </group>
       : kneel < 0.5
-        ? <group position={[0, hipY, 0]}><Ink geo={dhoti} mat={toon(L.dhoti)} w={0.02} />{[-1, 1].map((sd) => <Ink key={sd} geo={g.sph} mat={skin} scale={[0.45, 0.28, 0.8]} position={[sd * 0.6, -4.85 * h + (walk ? Math.max(0, Math.sin(wph) * sd) * 0.35 * walk : 0), -0.35 - (walk ? Math.sin(wph) * sd * 0.9 * walk : 0)]} w={0.04} />)}
+        ? <group position={[0, hipY, 0]}><Ink geo={dhoti} mat={clothM} w={0.02} />{[-1, 1].map((sd) => <Ink key={sd} geo={g.sph} mat={skin} scale={[0.45, 0.28, 0.8]} position={[sd * 0.6, -4.85 * h + (walk ? Math.max(0, Math.sin(wph) * sd) * 0.35 * walk : 0), -0.35 - (walk ? Math.sin(wph) * sd * 0.9 * walk : 0)]} w={0.04} />)}
             <mesh geometry={g.box} scale={[0.9, 3.6 * h, 0.1]} position={[0, -2.4 * h, -1.42 * b]} material={toon(L.dhotiD)} />
             <mesh geometry={g.box} scale={[0.14, 3.6 * h, 0.12]} position={[0.45, -2.4 * h, -1.44 * b]} material={toon(GOLD)} />
             <mesh geometry={g.tor} scale={[1.42 * b, 1.42 * b, 2.2]} position={[0, -4.55 * h, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} />
@@ -5521,14 +5632,14 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
             <Ink geo={g.cap} mat={toon(L.dhoti)} position={[sd * 0.75, -2.0, -2.4]} scale={[0.75, 0.9, 0.75]} w={0.03} /></group>)}</group>}
       {/* torso */}
       <group position={[0, hipY + breathe * 0.3, 0]} rotation={[(pose.lean ?? 0) * Math.PI / 180, 0, 0]}>
-        <mesh geometry={g.tor} scale={[1.3 * b, 1.3 * b, 3]} rotation={[Math.PI / 2, 0, 0]} position={[0, 0.05, 0]} material={toon(GOLD)} />
-        <mesh geometry={g.sph} scale={[0.32, 0.26, 0.14]} position={[0, 0.05, -1.36 * b]} material={toon(GOLD_L)} /><mesh geometry={g.sph} scale={0.14} position={[0, 0.05, -1.46 * b]} material={toon('#1E9A52')} />
+        <mesh geometry={g.tor} scale={[1.3 * b, 1.3 * b, 3]} rotation={[Math.PI / 2, 0, 0]} position={[0, 0.05, 0]} material={toon(L.belt ?? GOLD)} />
+        {L.belt ? <mesh geometry={g.box} scale={[0.35, 1.6, 0.08]} position={[0.4, -0.7, -1.38 * b]} rotation={[0, 0, 0.15]} material={toon(L.belt)} /> : <><mesh geometry={g.sph} scale={[0.32, 0.26, 0.14]} position={[0, 0.05, -1.36 * b]} material={toon(GOLD_L)} /><mesh geometry={g.sph} scale={0.14} position={[0, 0.05, -1.46 * b]} material={toon('#1E9A52')} /></>}
         <Ink geo={g.sph} mat={skin} scale={[1.2 * b, 1.1, 0.95 * b]} position={[0, 0.7, 0]} w={0.03} />
         <Ink geo={g.sph} mat={L.chest === 'robe' ? toon(L.robe ?? L.dhoti) : skin} scale={[1.6 * b, 1.75 * h, 1.15 * b]} position={[0, 2.35 * h, 0]} w={0.03} />
         {L.chest === 'armor' && <mesh geometry={g.sph} scale={[1.65 * b, 1.6 * h, 1.2 * b]} position={[0, 2.5 * h, -0.02]} material={toon('#3E3A4A')} />}
         {L.chest === 'kavach' && <><mesh geometry={g.sph} scale={[1.64 * b, 1.55 * h, 1.19 * b]} position={[0, 2.5 * h, -0.02]} material={toon(GOLD)} /><mesh geometry={g.sph} scale={[0.45, 0.45, 0.2]} position={[0, 2.7 * h, -1.15 * b]} material={toon('#D3162A')} /></>}
-        {L.chest === 'drape' && <><mesh geometry={drapeF} material={toon(L.drape ?? L.dhoti, { side: THREE.DoubleSide })} /><mesh geometry={drapeB} material={toon(L.drape ?? L.dhoti, { side: THREE.DoubleSide })} />
-          <Ink geo={g.sph} mat={toon(L.drape ?? L.dhoti)} scale={[0.75, 0.95, 0.75]} position={[-1.55 * b, 3.05 * h, 0]} w={0.03} /></>}
+        {L.chest === 'drape' && <><mesh geometry={drapeF} material={L.print ? toon('#FFFFFF', { map: leopardTex(), side: THREE.DoubleSide, key: 'leoD' }) : toon(L.drape ?? L.dhoti, { side: THREE.DoubleSide })} /><mesh geometry={drapeB} material={L.print ? toon('#FFFFFF', { map: leopardTex(), side: THREE.DoubleSide, key: 'leoD' }) : toon(L.drape ?? L.dhoti, { side: THREE.DoubleSide })} />
+          <Ink geo={g.sph} mat={L.print ? toon('#FFFFFF', { map: leopardTex(), key: 'leoD' }) : toon(L.drape ?? L.dhoti)} scale={L.print ? [0.5, 0.6, 0.5] : [0.75, 0.95, 0.75]} position={[-1.55 * b, 3.05 * h, 0]} w={0.03} /></>}
         {L.quiver && <group position={[0.7 * b, 2.6 * h, 1.15 * b]} rotation={[0.15, 0, -0.5]}>
           <mesh geometry={g.cyl} scale={[0.55, 4.4, 0.55]} material={toon('#6A3A1E')} />
           {[-1.9, 1.9].map((y) => <mesh key={y} geometry={g.cyl} scale={[0.6, 0.25, 0.6]} position={[0, y, 0]} material={toon(GOLD)} />)}
@@ -5536,16 +5647,18 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
           <mesh geometry={g.box} scale={[0.12, 5.2, 0.06]} position={[0.1, 0, -0.62]} rotation={[0, 0, 0.9]} material={toon('#4A2A14')} />
         </group>}
         {L.janeu && <mesh geometry={janeuG} material={toon('#FBF6EA')} />}
-        {(L.malas ?? 0) > 1 && <group position={[0, 3.25 * h, -0.2]}>{Array.from({ length: 23 }, (_, i) => { const t = (i / 22) * Math.PI; return <mesh key={i} geometry={g.sph} scale={0.14} position={[Math.cos(t) * 0.95 * b, -Math.sin(t) * 2.3, -Math.sin(t) * 0.85 * b - 0.4]} material={toon('#5A2E16')} />; })}</group>}
+        {(L.malas ?? 0) > 1 && Array.from({ length: (L.malas ?? 2) - 1 }, (_, m) => <group key={'ml' + m} position={[0, 3.25 * h, -0.2]}>{Array.from({ length: 23 + m * 6 }, (_, i, ) => { const t = (i / (22 + m * 6)) * Math.PI, dep = 2.3 + m * 0.75; return <mesh key={i} geometry={g.sph} scale={0.13} position={[Math.cos(t) * (0.95 - m * 0.05) * b, -Math.sin(t) * dep, -Math.sin(t) * (0.85 + m * 0.12) * b - 0.4 - m * 0.05]} material={toon('#4A2412')} />; })}</group>)}
         {L.sash && L.chest !== 'robe' && L.chest !== 'drape' && <mesh geometry={scarf} material={toon(L.sash, { side: THREE.DoubleSide })} />}
         {L.sash && L.chest !== 'drape' && <mesh geometry={g.box} scale={[0.5, 4.2 * h, 0.12]} position={[0, 2.3 * h, -1.05 * b]} rotation={[0, 0, 0.62]} material={toon(L.sash)} />}
         {/* necklace */}
         {L.necklace !== 'none' && <group position={[0, 3.2 * h, -0.25]}>{Array.from({ length: L.necklace === 'garland' ? 25 : 13 }, (_, i) => { const t = (i / (L.necklace === 'garland' ? 24 : 12)) * Math.PI; const c = L.necklace === 'rudraksh' ? '#6E3A1E' : L.necklace === 'vaijayanti' ? ['#E8402A', '#F4EEE2', '#E8A020', '#3AA04A'][i % 4] : L.necklace === 'garland' ? ['#F27AA6', '#FFFFFF', '#E8508A', '#FFE0EA'][i % 4] : GOLD; return <mesh key={i} geometry={g.sph} scale={L.necklace === 'garland' ? 0.24 : 0.17} position={[Math.cos(t) * 1.0 * b, -Math.sin(t) * (L.necklace === 'vaijayanti' ? 2.4 : L.necklace === 'garland' ? 2.7 : 1.0), -Math.sin(t) * 0.75 * b - 0.35]} material={toon(c)} />; })}</group>}
+        {L.snake && <SnakeNeck b={b} h={h} f={f} />}
+        {L.tiger && <group>{Array.from({ length: 14 }, (_, i) => { const k = i % 7, y = -0.9 - k * 0.47 * h, r = (1.33 + (1.52 - 1.33) * Math.min(1, (-y - 0.6) / (3.8 * h))) * b + 0.03, a = i < 7 ? -2.3 + (k % 3) * 0.45 : -1.25 - (k % 2) * 0.5; return <mesh key={i} geometry={stripeG} position={[0, y - (i < 7 ? 0 : 0.25), 0]} rotation={[Math.PI / 2 + (k % 2 ? 0.14 : -0.12), 0, a]} scale={[r, r, 1]} material={toon('#1E140C')} />; })}</group>}
         {/* neck + head */}
-        <mesh geometry={g.cyl} scale={[0.5, 0.9, 0.5]} position={[0, 4.2 * h, 0]} material={skin} />
+        <mesh geometry={g.cyl} scale={[0.5, 0.9, 0.5]} position={[0, 4.2 * h, 0]} material={L.neckC ? skinMat(L.neckC, '#FFE0C0') : skin} />
         <group position={[0, 5.3 * h + Math.sin(f / 30) * 0.03, 0]} rotation={[(pose.headTilt ?? 0) * Math.PI / 180, (pose.headTurn ?? 0) * Math.PI / 180, 0]}>
-          <Face beardLong={L.beardLong ?? L.head === 'sage'} blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} look={look2} fangs={L.fangs} eyeC={L.eyeC} tears={tears} f={f} />
-          <Headwear kind={L.head} hair={L.hair} open={L.hairOpen ?? L.head === 'sage'} />
+          <Face third={L.thirdEye} beardLong={L.beardLong ?? L.head === 'sage'} blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} look={look2} fangs={L.fangs} eyeC={L.eyeC} tears={tears} f={f} />
+          <Headwear kind={L.head} hair={L.hair} hoops={L.hoops} open={L.hairOpen ?? L.head === 'sage'} />
           {(L.heads ?? 1) >= 3 && [-1, 1].map((sd) => (
             <group key={'hd' + sd} position={[sd * 1.7, -0.15, 0.55]} rotation={[0, -sd * 0.85, 0]} scale={0.82}>
               <Face beardLong={L.beardLong} skin={skin} skinD={L.skinD} expr={expr} talk={0} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} eyeC={L.eyeC} f={f} />
@@ -5553,7 +5666,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
             </group>))}
         </group>
         {/* arms */}
-        {pose.arms.map((a, i) => <Arm key={i} side={i % 2 === 0 ? -1 : 1} at={armAt(i)} pose={walk && i < 2 ? { ...a, sx: (a.sx ?? 0) + Math.sin(wph) * 22 * walk * (i % 2 ? -1 : 1) } : a} skin={skin} f={f} len={(four && i >= 2 ? 0.92 : 1) * h} />)}
+        {pose.arms.map((a, i) => <Arm key={i} side={i % 2 === 0 ? -1 : 1} at={armAt(i)} pose={walk && i < 2 ? { ...a, sx: (a.sx ?? 0) + Math.sin(wph) * 22 * walk * (i % 2 ? -1 : 1) } : a} skin={skin} f={f} rudra={L.rudraArms} len={(four && i >= 2 ? 0.92 : 1) * h} />)}
       </group>
     </group>
   );
@@ -5610,6 +5723,9 @@ export const KRISHNA: Look = { skin: '#3E5AA8', skinD: '#2E4488', head: 'feather
 export const DRONA_CLAY: Look = { ...DRONA, skin: '#B8743E', skinD: '#9A5E30', hair: '#A8683A', beard: '#A8683A', mustache: '#A8683A', dhoti: '#B07040', dhotiD: '#8E5A32', drape: '#B87A44', tilak: 'none', necklace: 'none', quiver: false, janeu: false };
 /** Ekalavya's murti in the Khandsa temple (stone/bronze) */
 export const EKALAVYA_MURTI: Look = { ...EKALAVYA, skin: '#5A4A3E', skinD: '#463A30', hair: '#3A3028', dhoti: '#E8822A', dhotiD: '#C8641A', drape: '#E8822A' };
+
+/** Lord Shiva: light ash-blue skin, Neelkanth throat, jata with crescent moon + Ganga, third eye + tripundra, Vasuki, rudraksh, tiger-skin dhoti, trishul + damru */
+export const SHIVA: Look = { skin: '#7FA4D8', skinD: '#5E84BC', neckC: '#3E5AA8', head: 'jata', hair: '#4A2C1A', tilak: 'tripundra', thirdEye: true, snake: true, rudraArms: true, print: 'leopard', belt: '#C8202A', hoops: true, chest: 'drape', dhoti: '#D99A3A', dhotiD: '#B87420', necklace: 'rudraksh', malas: 4, build: 1.05 };
 ```
 
 <!-- FILE: src/toon/vidura.tsx -->
