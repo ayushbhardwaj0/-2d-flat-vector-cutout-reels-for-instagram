@@ -23,11 +23,11 @@ export const Kailash: React.FC<{ f: number }> = ({ f }) => {
     <mesh position={[0, -1, 40]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[4000, 1800]} /><meshToonMaterial color="#E8ECF4" /></mesh>
   </>;
 };
-const Rock: React.FC<{ at: V3; s?: number }> = ({ at, s = 1 }) => <group position={at} scale={s}>
+export const Rock: React.FC<{ at: V3; s?: number }> = ({ at, s = 1 }) => <group position={at} scale={s}>
   <mesh scale={[7.5, 1.9, 5.5]} position={[0, 0, 0]}><dodecahedronGeometry args={[1, 1]} /><meshToonMaterial color="#3A3C44" /></mesh>
   <mesh scale={[5, 1.2, 4]} position={[2, -0.8, -1]}><dodecahedronGeometry args={[1, 0]} /><meshToonMaterial color="#2E3038" /></mesh></group>;
 /** tiger-skin rug: striped hide with white fur edge, four leg flaps and the tiger's head at the front */
-const TigerRug: React.FC<{ at: V3; s?: number }> = ({ at, s = 1 }) => {
+export const TigerRug: React.FC<{ at: V3; s?: number }> = ({ at, s = 1 }) => {
   const shape = (k: number) => { const p: [number, number][] = [[0, 3.6], [1.0, 3.0], [2.2, 3.4], [3.9, 3.3], [3.2, 2.0], [3.0, 0], [3.2, -1.8], [4.0, -3.0], [2.4, -3.0], [1.2, -3.4], [0, -3.4], [-1.2, -3.4], [-2.4, -3.0], [-4.0, -3.0], [-3.2, -1.8], [-3.0, 0], [-3.2, 2.0], [-3.9, 3.3], [-2.2, 3.4], [-1.0, 3.0]];
     const sh = new THREE.Shape(); p.forEach(([x, y], i) => i ? sh.lineTo(x * k, y * k) : sh.moveTo(x * k, y * k)); sh.closePath(); return new THREE.ExtrudeGeometry(sh, { depth: 0.1, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.04, bevelSegments: 2 }); };
   const hide = React.useMemo(() => shape(1), []), fur = React.useMemo(() => shape(1.07), []);
