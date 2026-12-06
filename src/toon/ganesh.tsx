@@ -38,7 +38,7 @@ const GoldWing: React.FC<{ side: 1 | -1; f: number; s?: number; flap?: number }>
   const a = Math.sin(f / 5) * 0.4 * flap, sh = '#FFF4C8';
   const P = (k: string, n: number, x0: number, dx: number, y0: number, dy: number, z: number, r0: number, dr: number, len0: number, dl: number, w: number, cs: string[], tip: string, dk: string) =>
     Array.from({ length: n }, (_, i) => <Feather key={k + i} pos={[x0 + i * dx, y0 + i * dy, z + i * 0.002]} rot={r0 + i * dr} len={len0 + i * dl} w={w} c={cs[i % cs.length]} tip={tip} shaft={sh} dk={dk} />);
-  return <group scale={[side * s, s, s]} rotation={[0, 0, a]}>
+  return <group scale={[side * s, s, s]} rotation={[0, 0, side * a]}>
     <mesh position={[2.4, 0.55, 0]} rotation={[0, 0, 0.18]} scale={[2.6, 0.42, 0.3]} material={toon('#E0A41C')}><sphereGeometry args={[1, 16, 10]} /></mesh>
     <mesh position={[5.3, 1.0, 0]} rotation={[0, 0, 0.12]} scale={[1.6, 0.32, 0.24]} material={toon('#D8981A')}><sphereGeometry args={[1, 14, 10]} /></mesh>
     {/* inner root: feathers hanging right beside the body so no gap shows between wing and torso */}
@@ -63,7 +63,7 @@ export const Wing: React.FC<{ side: 1 | -1; f: number; s?: number; flap?: number
   const E = pal === 'eagle';
   if (pal === 'gold') return <GoldWing side={side} f={f} s={s} flap={flap} />;
   const a = Math.sin(f / 5) * 0.4 * flap;
-  return <group scale={[side * s, s, s]} rotation={[0, 0, a]}>
+  return <group scale={[side * s, s, s]} rotation={[0, 0, side * a]}>
     {/* wing bone: smooth leading edge */}
     <mesh position={[2.4, 0.55, 0]} rotation={[0, 0, 0.18]} scale={[2.6, 0.42, 0.3]} material={toon(E ? '#4A3424' : '#B8141E')}><sphereGeometry args={[1, 16, 10]} /></mesh>
     <mesh position={[5.3, 1.0, 0]} rotation={[0, 0, 0.12]} scale={[1.6, 0.32, 0.24]} material={toon(E ? '#3E2C1E' : '#A8121A')}><sphereGeometry args={[1, 14, 10]} /></mesh>
