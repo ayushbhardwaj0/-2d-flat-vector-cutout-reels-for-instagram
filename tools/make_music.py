@@ -5,6 +5,7 @@ krodh = Shiva's anger: fast damru rolls, pounding dhol, dhapli slaps, tanpura dr
 dhyan = calm meditation: slow tanpura (Pa-Sa-Sa-Sa), soft temple bell every 8 s."""
 import sys, numpy as np, wave
 SR = 44100
+SA = 146.83  # D3 tonic (defined early for defaults)
 def env(n, a, d):  # attack/decay envelope (samples)
     e = np.ones(n); a = max(1, min(int(a), n // 2)); d = max(1, min(int(d), n // 2))
     e[:a] = np.linspace(0, 1, a); e[-d:] *= np.linspace(1, 0, d); return e
@@ -147,6 +148,43 @@ def krodh3(D):
         tb += beat * 4; k += 1
     return reverb(hp(lp(buf, 10000), 60), 1.4, 0.22)
 
+
+# ---------- tabla (dayan = right high drum tuned to Sa, bayan = left bass drum with pitch glide) ----------
+def tabla_na(f=SA * 2, hard=1.0, seed=0):  # dayan "na/ta": bright ringing stroke with the syahi's harmonic overtones
+    n = int(0.6 * SR); t = np.arange(n) / SR; rng = np.random.default_rng(seed)
+    tone = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * d) for a, r, d in [(1, 1, 6), (0.55, 2, 8), (0.35, 3, 10), (0.25, 4, 12), (0.15, 5, 14)])
+    snap = bp(rng.normal(0, 1, n), 1500, 6000) * np.exp(-t * 120) * 0.5
+    return (tone * 0.6 + snap) * hard
+def tabla_tin(f=SA * 2, hard=1.0): n = int(0.35 * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * f * t) * np.exp(-t * 10) * 0.55 * hard
+def tabla_te(hard=1.0, seed=0):  # closed dry stroke
+    n = int(0.12 * SR); t = np.arange(n) / SR; return bp(np.random.default_rng(seed).normal(0, 1, n), 600, 3000) * np.exp(-t * 60) * 0.5 * hard
+def tabla_ge(hard=1.0, glide=1.0):  # bayan: deep 'ge' with the palm-press pitch glide
+    n = int(0.9 * SR); t = np.arange(n) / SR; f = 85 * (1 + 0.35 * glide * (1 - np.exp(-t * 4)))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 3.5) * (1 - np.exp(-t * 300)) * hard
+def tabla_bol(b, hard=1.0, seed=0):
+    if b == 'dha': x = tabla_ge(hard); y = tabla_na(hard=hard, seed=seed); x[:len(y)] += y; return x
+    if b == 'dhin': x = tabla_ge(hard); y = tabla_tin(hard=hard); x[:len(y)] += y; return x
+    if b == 'na': return tabla_na(hard=hard, seed=seed)
+    if b == 'tin': return tabla_tin(hard=hard)
+    if b == 'ge': return tabla_ge(hard)
+    if b == 'te': return tabla_te(hard, seed)
+    return tabla_te(hard * 0.6, seed)
+THEKA = {  # bols per beat
+    'keherwa': ['dha', 'ge', 'na', 'ti', 'na', 'ka', 'dhin', 'na'],
+    'dadra': ['dha', 'dhin', 'na', 'dha', 'tin', 'na'],
+    'teentaal': ['dha', 'dhin', 'dhin', 'dha', 'dha', 'dhin', 'dhin', 'dha', 'dha', 'tin', 'tin', 'na', 'na', 'dhin', 'dhin', 'dha'],
+}
+def tabla_track(D, bpm, theka='keherwa', sub=2, hard=0.9, fill_every=4):
+    buf = np.zeros(int(D * SR)); bols = THEKA[theka]; step = 60 / bpm / sub * (2 if theka == 'teentaal' else 1); t = 0.0; i = 0; cyc = 0
+    while t < D:
+        b = bols[i % len(bols)]; h = hard * (1.0 if i % len(bols) == 0 else 0.75)
+        mix_at(buf, tabla_bol(b, h, seed=i), t, 0.55)
+        if fill_every and cyc % fill_every == fill_every - 1 and i % len(bols) >= len(bols) - 2:  # tirakita fill at the cycle end
+            for j in range(4): mix_at(buf, tabla_te(0.7, i * 7 + j), t + j * step / 4, 0.5)
+        t += step; i += 1
+        if i % len(bols) == 0: cyc += 1
+    return buf
+
 # NOTE (user): no synthetic shankh / horn tones - they sound like an electric 'beam' hum.
 # ---------- mood library (matched to the two Puran-Paper-style references: tonic D, melody on D-F#-A, 140-160 bpm) ----------
 SA = 146.83  # D3
@@ -190,21 +228,22 @@ def utsav(D):  # happy / celebration: dholak keherwa + manjira + bansuri tune in
         k = patt[i % 8]; mix_at(buf, dholak('dha' if k in ('dha', 'dhi') else 'na' if k in ('na', 'ti') else 'ge', 1.0 if i % 8 == 0 else 0.75), t, 0.55)
         if i % 2 == 0: mix_at(buf, manjira(0.8), t, 0.6)
         t += beat / 2; i += 1
+    buf += tabla_track(D, bpm, 'keherwa', sub=2, hard=0.9) * 0.9
     buf += melody(D, SCALE_MAJ, bpm, 11, density=0.8)
     return reverb(hp(buf, 50), 1.3, 0.2)
 def rahasya(D):  # mystery / hook / question: dark drone, slow heartbeat drum, sparse santoor in bhairav
     buf = tanpura_cycle(SA, D, 1.8) * 0.4; beat = 60 / 72; t = 0.0  # no synth drone
     while t < D:
         mix_at(buf, hp(dhol_bass(0.8), 60), t, 0.5); mix_at(buf, hp(dhol_bass(0.5), 60), t + 0.28, 0.35); t += beat * 2
-    buf += melody(D, SCALE_MIN, 72, 23, base=SA * 2, density=0.45, voice='santoor') * 0.8
+    buf += melody(D, SCALE_MIN, 72, 23, base=SA * 2, density=0.45, voice='santoor') * 0.8 + tabla_track(D, 72, 'keherwa', sub=1, hard=0.5, fill_every=0) * 0.45
     return reverb(buf, 2.2, 0.35)
 def karuna(D):  # sorrow / tears: slow bansuri in bhairav over tanpura, no drums
-    buf = tanpura_cycle(SA, D, 2.0) * 0.45 + melody(D, SCALE_MIN, 60, 31, density=0.85) * 0.9
+    buf = tanpura_cycle(SA, D, 2.0) * 0.45 + melody(D, SCALE_MIN, 60, 31, density=0.85) * 0.9 + tabla_track(D, 60, 'dadra', sub=1, hard=0.55, fill_every=0) * 0.6
     return reverb(buf, 2.4, 0.38)
 def darshan(D):  # divine appearance / blessing: shankh, temple bells, choir pad, tanpura in D major
     buf = tanpura_cycle(SA, D, 1.6) * 0.35 + choir(SA * 2, D) * 0.8 + choir(SA * 2 * 1.5, D) * 0.5
     for s0 in np.arange(0.3, D, 2.5): mix_at(buf, bell(3.5, 880 if int(s0) % 2 else 660), s0, 0.18)
-    buf += melody(D, SCALE_MAJ, 80, 41, base=SA * 4, density=0.4, voice='santoor') * 0.5
+    buf += melody(D, SCALE_MAJ, 80, 41, base=SA * 4, density=0.4, voice='santoor') * 0.5 + tabla_track(D, 80, 'teentaal', sub=1, hard=0.5, fill_every=0) * 0.45
     return reverb(buf, 2.6, 0.4)
 def yuddh(D):  # battle: krodh groove + war horn (narsingha) calls
     buf = krodh3(D)
@@ -212,7 +251,8 @@ def yuddh(D):  # battle: krodh groove + war horn (narsingha) calls
     for s0 in np.arange(0, D, beat * 8):  # nagada thunder: heavy double hits instead of horns
         mix_at(buf, hp(dhol_bass(1.0), 45), s0, 0.7); mix_at(buf, hp(dhol_bass(0.9), 45), s0 + beat * 0.5, 0.55)
     return buf
-MOODS = {'krodh': krodh3, 'dhyan': dhyan, 'utsav': utsav, 'rahasya': rahasya, 'karuna': karuna, 'darshan': darshan, 'yuddh': yuddh}
+def tabla_solo(D): return reverb(tanpura_cycle(SA, D, 1.6) * 0.35 + tabla_track(D, 120, 'teentaal', sub=2, hard=1.0), 1.2, 0.18)
+MOODS = {'tabla': tabla_solo, 'krodh': krodh3, 'dhyan': dhyan, 'utsav': utsav, 'rahasya': rahasya, 'karuna': karuna, 'darshan': darshan, 'yuddh': yuddh}
 
 if __name__ == '__main__':
     mood, D, out = sys.argv[1], float(sys.argv[2]), sys.argv[3]
