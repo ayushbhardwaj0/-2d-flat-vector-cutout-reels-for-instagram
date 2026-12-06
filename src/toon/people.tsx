@@ -66,6 +66,13 @@ export const skinMat = (color: string, rim = '#FFE6C0', rs = 0.45) => {
   m.customProgramCacheKey = () => 'skinrim' + rs;
   return (skinCache[k] = m);
 };
+/** gold border tube along one edge (sign ±1) of a ribbon() path */
+const ribbonEdge = (pts: V3[], w: number, sign: number, r = 0.06, seg = 60) => {
+  const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))); const E: THREE.Vector3[] = [];
+  for (let i = 0; i <= seg; i++) { const t = i / seg, p = c.getPoint(t), tg = c.getTangent(t), side = new THREE.Vector3().crossVectors(tg, new THREE.Vector3(0, 0, 1)).normalize(); if (side.lengthSq() < 0.01) side.set(1, 0, 0);
+    const ww = w * (0.8 + 0.2 * Math.sin(t * 9)); E.push(p.clone().addScaledVector(side, sign * ww / 2)); }
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(E), seg * 2, r, 6);
+};
 /** flat cloth ribbon along a 3D path (uttariya / scarf / sash) */
 const ribbon = (pts: V3[], w = 0.45, seg = 60) => {
   const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
@@ -408,7 +415,8 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
           </group>;
         })}</>}
       {fem && <><mesh geometry={g.sph} scale={[0.065, 0.075, 0.03]} position={[0, 0.5, -1.0]} material={toon('#D8141E')} />
-        <mesh geometry={g.tor} scale={[0.07, 0.07, 0.4]} position={[0.13, -0.33, -0.95]} rotation={[0, 0.6, 0]} material={toon(GOLD)} />
+        <group position={[0.14, -0.4, -0.98]} rotation={[0, 0.45, 0]}><mesh geometry={g.tor} scale={[0.17, 0.17, 0.35]} material={toon(GOLD)} />{Array.from({ length: 5 }, (_, i) => { const a = -0.6 - i * 0.45; return <mesh key={i} geometry={g.sph} scale={0.035} position={[Math.cos(a) * 0.17, Math.sin(a) * 0.17, -0.02]} material={toon(i === 2 ? '#D3162A' : '#FFF8EA')} />; })}</group>
+        <mesh geometry={useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0.28, -0.42, -0.95), new THREE.Vector3(0.6, -0.5, -0.75), new THREE.Vector3(0.9, -0.35, -0.35), new THREE.Vector3(1.0, 0.05, -0.05)]), 20, 0.012, 4), [])} material={toon(GOLD)} />
         {[-1, 1].map((s) => <mesh key={'lash' + s} geometry={g.box} scale={[0.11, 0.035, 0.03]} position={[s * 0.68, 0.18, -0.92]} rotation={[0, 0, s * 0.45]} material={toon('#1A1012')} />)}</>}
       {third && <group position={[0, 0.62, -1.0]} rotation={[0.08, 0, 0]}>{/* third eye: vertical almond eye over the tripundra */}
         <mesh geometry={g.sph} scale={[0.085, 0.17, 0.03]} material={toon('#1A1210')} />
@@ -481,12 +489,16 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
         <mesh geometry={g.halfS} scale={[1.07, 0.97, 1.07]} position={[0, 0.28, 0.12]} rotation={[-0.5, 0, 0]} material={hairM} />
         <mesh geometry={g.box} scale={[0.06, 0.02, 0.3]} position={[0, 0.98, -0.82]} rotation={[-1.0, 0, 0]} material={toon('#D8141E')} />
         <mesh geometry={g.sph} scale={[1.2, 2.9, 0.62]} position={[0, -2.1, 0.8]} material={hairM} />
-        {[-1, 1].map((sd) => <mesh key={sd} geometry={g.cap} scale={[0.24, 1.6, 0.22]} position={[sd * 1.02, -1.7, 0.4]} rotation={[0.1, 0, sd * 0.08]} material={hairM} />)}
-        <group position={[0, 0.85, 0.2]} rotation={[-0.25, 0, 0]}>
-          <mesh geometry={g.tor} scale={[1.02, 1.02, 1.4]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} />
-          {Array.from({ length: 7 }, (_, i) => { const a = (i - 3) * 0.32; return <mesh key={i} geometry={g.cone} scale={[0.17, 0.55 - Math.abs(i - 3) * 0.08, 0.08]} position={[Math.sin(a) * 1.0, 0.3, -Math.cos(a) * 1.0]} rotation={[-0.2, 0, -a * 0.3]} material={toon(GOLD_L)} />; })}
-          <mesh geometry={g.sph} scale={0.15} position={[0, 0.25, -1.06]} material={toon('#D3162A')} />
-          {[-1, 1].map((sd) => <mesh key={sd} geometry={g.sph} scale={0.09} position={[sd * 0.45, 0.2, -0.95]} material={toon('#1E9A52')} />)}
+        {[-1, 1].map((sd) => <mesh key={sd} geometry={g.cap} scale={[0.24, 1.6, 0.22]} position={[sd * 0.98, -1.75, 0.65]} rotation={[0.1, 0, sd * 0.08]} material={hairM} />)}
+        <group position={[0, 0.5, 0.05]}>{/* tall jewelled Devi mukut with a fan-shaped front crest */}
+          <Ink geo={kirit} mat={toon(GOLD)} w={0.03} />
+          {[0.25, 1.0, 1.9].map((y, i) => <mesh key={i} geometry={g.tor} scale={[[1.13, 0.97, 0.77][i], [1.13, 0.97, 0.77][i], 1.2]} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />)}
+          {Array.from({ length: 9 }, (_, i) => { const a = (i - 4) * 0.3; return <mesh key={'c' + i} geometry={g.cone} scale={[0.22, 1.1 - Math.abs(i - 4) * 0.15, 0.08]} position={[Math.sin(a) * 1.1, 1.2 + (4 - Math.abs(i - 4)) * 0.12, -Math.cos(a) * 1.1]} rotation={[-0.25, 0, -a * 0.5]} material={toon(GOLD_L)} />; })}
+          {Array.from({ length: 9 }, (_, i) => { const a = (i - 4) * 0.28; return <mesh key={'p' + i} geometry={g.sph} scale={0.09} position={[Math.sin(a) * 1.15, 0.28, -Math.cos(a) * 1.15]} material={toon('#FFF8EA')} />; })}
+          <mesh geometry={g.sph} scale={0.24} position={[0, 0.85, -1.06]} material={toon('#D3162A')} /><mesh geometry={g.sph} scale={0.14} position={[0, 1.75, -0.8]} material={toon('#1E9A52')} />
+          {[-1, 1].map((sd) => <mesh key={sd} geometry={g.sph} scale={0.13} position={[sd * 0.62, 0.7, -0.92]} material={toon('#1E9A52')} />)}
+          <mesh geometry={g.sph} scale={0.17} position={[0, 3.4, 0]} material={toon('#D3162A')} />
+          {[-1, 1].map((sd) => <mesh key={'w' + sd} geometry={g.cone} scale={[0.35, 1.0, 0.1]} position={[sd * 1.05, 0.7, -0.2]} rotation={[0, 0, sd * -0.4]} material={toon(GOLD_L)} />)}
         </group>
         <mesh geometry={g.box} scale={[0.03, 0.4, 0.03]} position={[0, 0.88, -0.98]} rotation={[0.35, 0, 0]} material={toon(GOLD)} />
         <mesh geometry={g.sph} scale={[0.1, 0.12, 0.06]} position={[0, 0.66, -1.03]} material={toon(GOLD_L)} /><mesh geometry={g.sph} scale={0.05} position={[0, 0.66, -1.09]} material={toon('#D3162A')} />
@@ -505,7 +517,7 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
           <mesh geometry={g.sph} scale={[1.12, 2.0, 0.62]} position={[0, -1.55, 0.72]} material={hairM} />
           {[-1, 1].map((sd) => <group key={sd}><mesh geometry={g.cap} scale={[0.26, 1.25, 0.24]} position={[sd * 1.05, -1.75, -0.05]} rotation={[0.12, 0, sd * 0.12]} material={hairM} /><mesh geometry={g.cap} scale={[0.2, 1.05, 0.2]} position={[sd * 1.3, -1.85, 0.15]} rotation={[0.1, 0, sd * 0.22]} material={hairM} /></group>)}</>}</>}
       {/* earrings */}
-      {[-1, 1].map((s) => kind === 'devi' ? <group key={s} position={[s * 1.0, -0.6, -0.05]}><mesh geometry={g.sph} scale={0.09} material={toon(GOLD_L)} /><mesh geometry={g.cone} scale={[0.17, 0.25, 0.17]} position={[0, -0.25, 0]} rotation={[Math.PI, 0, 0]} material={toon(GOLD)} />{Array.from({ length: 6 }, (_, i) => <mesh key={i} geometry={g.sph} scale={0.035} position={[Math.cos(i) * 0.17, -0.4, Math.sin(i) * 0.17]} material={toon('#FFF8EA')} />)}</group> : hoops ? <mesh key={s} geometry={g.tor} scale={[0.22, 0.26, 0.55]} position={[s * 1.0, -0.72, -0.1]} rotation={[0, s * 0.5, 0]} material={toon(GOLD)} /> : <mesh key={s} geometry={g.tor} scale={[0.22, 0.22, 2]} position={[s * 1.02, -0.45, 0.05]} rotation={[0, Math.PI / 2, 0]} material={toon(GOLD)} />)}
+      {[-1, 1].map((s) => kind === 'devi' ? <group key={s} position={[s * 1.06, -0.3, 0.05]}><mesh geometry={g.sph} scale={0.09} material={toon(GOLD_L)} /><mesh geometry={g.cone} scale={[0.17, 0.25, 0.17]} position={[0, -0.25, 0]} rotation={[Math.PI, 0, 0]} material={toon(GOLD)} />{Array.from({ length: 6 }, (_, i) => <mesh key={i} geometry={g.sph} scale={0.035} position={[Math.cos(i) * 0.17, -0.4, Math.sin(i) * 0.17]} material={toon('#FFF8EA')} />)}</group> : hoops ? <mesh key={s} geometry={g.tor} scale={[0.22, 0.26, 0.55]} position={[s * 1.0, -0.72, -0.1]} rotation={[0, s * 0.5, 0]} material={toon(GOLD)} /> : <mesh key={s} geometry={g.tor} scale={[0.22, 0.22, 2]} position={[s * 1.02, -0.45, 0.05]} rotation={[0, Math.PI / 2, 0]} material={toon(GOLD)} />)}
     </group>
   );
 };
@@ -566,6 +578,8 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
   const scarf = useMemo(() => ribbon([[-2.7 * b, -2.2, 0.2], [-2.5 * b, 0.3, 0.6], [-2.1 * b, 2.4, 1.0], [-1.2 * b, 3.6 * h, 1.2], [0, 3.9 * h, 1.25], [1.2 * b, 3.6 * h, 1.2], [2.1 * b, 2.4, 1.0], [2.5 * b, 0.3, 0.6], [2.7 * b, -2.2, 0.2]], 0.55), [b, h]);
   const clothM = L.print === 'leopard' ? (() => { const t = leopardTex(); t.repeat.set(2.2, 1.4); return toon('#FFFFFF', { map: t, key: 'leo' }); })() : toon(L.dhoti);
   const stripeG = useMemo(() => arc(1.0, 0.045, 0.45), []);
+  const PALLU: V3[] = [[1.25 * b, 0.1, -1.18 * b], [0.6 * b, 1.5 * h, -1.32 * b], [-0.3 * b, 2.7 * h, -1.28 * b], [-1.1 * b, 3.6 * h, -0.75 * b], [-1.45 * b, 3.95 * h, 0.1], [-1.5 * b, 3.3 * h, 0.95 * b], [-1.55 * b, 0.5, 1.15 * b], [-1.6 * b, -2.6, 1.15 * b]];
+  const sareeG = useMemo(() => L.female ? { f: ribbon(PALLU, 2.3, 80), e1: ribbonEdge(PALLU, 2.3, 1), e2: ribbonEdge(PALLU, 2.3, -1) } : null, [b, h, L.female]);
   const drapeF = useMemo(() => ribbon([[-1.65 * b, 3.75 * h, 0.2], [-1.3 * b, 3.75 * h, -0.65], [-0.55 * b, 2.9 * h, -1.2 * b], [0.35 * b, 1.7 * h, -1.25 * b], [1.15 * b, 0.55, -1.05 * b], [1.35 * b, -0.1, -0.6]], L.print ? 0.95 : 1.9), [b, h, L.print]);
   const drapeB = useMemo(() => ribbon([[-1.65 * b, 3.75 * h, 0.2], [-1.0 * b, 3.3 * h, 1.05 * b], [0.2 * b, 1.9 * h, 1.15 * b], [1.2 * b, 0.4, 0.9 * b]], L.print ? 0.95 : 1.9), [b, h, L.print]);
   const janeuG = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-1.3 * b, 3.75 * h, -0.2), new THREE.Vector3(-0.6 * b, 3.0 * h, -1.22 * b), new THREE.Vector3(0.4 * b, 1.6 * h, -1.25 * b), new THREE.Vector3(1.25 * b, 0.6, -0.95 * b), new THREE.Vector3(1.4 * b, 0.4, 0.4), new THREE.Vector3(0.4 * b, 2.0 * h, 1.15 * b), new THREE.Vector3(-1.3 * b, 3.75 * h, 0.4)], true), 80, 0.05, 6, true), [b, h]);
@@ -595,7 +609,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
             <mesh geometry={g.box} scale={[0.14, 0.12, 2.6]} position={[0.5, -0.05, -1.4]} material={toon(GOLD)} />
           </group>
       : kneel < 0.5
-        ? <group position={[0, hipY, 0]}><Ink geo={dhoti} mat={clothM} w={0.02} />{L.border && <mesh geometry={g.tor} scale={[1.48 * b, 1.48 * b, 2.2]} position={[0, -4.55 * h, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(L.border)} />}{[-1, 1].map((sd) => <Ink key={sd} geo={g.sph} mat={skin} scale={[0.45, 0.28, 0.8]} position={[sd * 0.6, -4.85 * h + (walk ? Math.max(0, Math.sin(wph) * sd) * 0.35 * walk : 0), -0.35 - (walk ? Math.sin(wph) * sd * 0.9 * walk : 0)]} w={0.04} />)}
+        ? <group position={[0, hipY, 0]}><Ink geo={dhoti} mat={clothM} w={0.02} />{L.border && <mesh geometry={g.tor} scale={[1.48 * b, 1.48 * b, 2.2]} position={[0, -4.55 * h, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(L.border)} />}{L.female && Array.from({ length: 7 }, (_, k) => { const x = (k - 3) * 0.16; return <group key={'pl' + k}><mesh geometry={g.box} scale={[0.13, 4.0 * h, 0.06]} position={[x - 0.25, -2.55 * h, -1.42 * b - 0.04 * (k % 2) - (2.55 / 4.4) * 0.2]} rotation={[-0.045, 0, 0]} material={toon(k % 2 ? L.dhoti : L.dhotiD)} /><mesh geometry={g.box} scale={[0.14, 0.22, 0.07]} position={[x - 0.25, -4.45 * h, -1.53 * b - 0.04 * (k % 2)]} material={toon(L.border ?? GOLD)} /></group>; })}{[-1, 1].map((sd) => <Ink key={sd} geo={g.sph} mat={skin} scale={[0.45, 0.28, 0.8]} position={[sd * 0.6, -4.85 * h + (walk ? Math.max(0, Math.sin(wph) * sd) * 0.35 * walk : 0), -0.35 - (walk ? Math.sin(wph) * sd * 0.9 * walk : 0)]} w={0.04} />)}
             <mesh geometry={g.box} scale={[0.9, 3.6 * h, 0.1]} position={[0, -2.4 * h, -1.42 * b]} material={toon(L.dhotiD)} />
             <mesh geometry={g.box} scale={[0.14, 3.6 * h, 0.12]} position={[0.45, -2.4 * h, -1.44 * b]} material={toon(GOLD)} />
             <mesh geometry={g.tor} scale={[1.42 * b, 1.42 * b, 2.2]} position={[0, -4.55 * h, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} />
@@ -609,11 +623,11 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
         <Ink geo={g.sph} mat={skin} scale={[1.2 * b, 1.1, 0.95 * b]} position={[0, 0.7, 0]} w={0.03} />
         <Ink geo={g.sph} mat={L.chest === 'robe' ? toon(L.robe ?? L.dhoti) : skin} scale={[1.6 * b, 1.75 * h, 1.15 * b]} position={[0, 2.35 * h, 0]} w={0.03} />
         {L.female && <><mesh geometry={g.sph} scale={[1.5 * b, 0.95, 1.12 * b]} position={[0, 3.05 * h, 0]} material={toon(L.blouse ?? '#C8202A')} />
-          {[-1, 1].map((sd) => <mesh key={'bu' + sd} geometry={g.sph} scale={[0.5, 0.42, 0.32]} position={[sd * 0.5 * b, 2.8 * h, -0.86 * b]} material={toon(L.blouse ?? '#C8202A')} />)}
           <mesh geometry={g.tor} scale={[1.38 * b, 1.38 * b, 1.2]} position={[0, 2.2 * h, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} /></>}
         {L.chest === 'armor' && <mesh geometry={g.sph} scale={[1.65 * b, 1.6 * h, 1.2 * b]} position={[0, 2.5 * h, -0.02]} material={toon('#3E3A4A')} />}
         {L.chest === 'kavach' && <><mesh geometry={g.sph} scale={[1.64 * b, 1.55 * h, 1.19 * b]} position={[0, 2.5 * h, -0.02]} material={toon(GOLD)} /><mesh geometry={g.sph} scale={[0.45, 0.45, 0.2]} position={[0, 2.7 * h, -1.15 * b]} material={toon('#D3162A')} /></>}
-        {L.chest === 'drape' && <><mesh geometry={drapeF} material={L.print ? toon('#FFFFFF', { map: leopardTex(), side: THREE.DoubleSide, key: 'leoD' }) : toon(L.drape ?? L.dhoti, { side: THREE.DoubleSide })} /><mesh geometry={drapeB} material={L.print ? toon('#FFFFFF', { map: leopardTex(), side: THREE.DoubleSide, key: 'leoD' }) : toon(L.drape ?? L.dhoti, { side: THREE.DoubleSide })} />
+        {sareeG && <><mesh geometry={sareeG.f} material={toon(L.drape ?? L.dhoti, { side: THREE.DoubleSide })} /><mesh geometry={sareeG.e1} material={toon(L.border ?? GOLD)} /><mesh geometry={sareeG.e2} material={toon(L.border ?? GOLD)} /></>}
+        {L.chest === 'drape' && !L.female && <><mesh geometry={drapeF} material={L.print ? toon('#FFFFFF', { map: leopardTex(), side: THREE.DoubleSide, key: 'leoD' }) : toon(L.drape ?? L.dhoti, { side: THREE.DoubleSide })} /><mesh geometry={drapeB} material={L.print ? toon('#FFFFFF', { map: leopardTex(), side: THREE.DoubleSide, key: 'leoD' }) : toon(L.drape ?? L.dhoti, { side: THREE.DoubleSide })} />
           <Ink geo={g.sph} mat={L.print ? toon('#FFFFFF', { map: leopardTex(), key: 'leoD' }) : toon(L.drape ?? L.dhoti)} scale={L.print ? [0.5, 0.6, 0.5] : [0.75, 0.95, 0.75]} position={[-1.55 * b, 3.05 * h, 0]} w={0.03} /></>}
         {L.quiver && <group position={[0.7 * b, 2.6 * h, 1.15 * b]} rotation={[0.15, 0, -0.5]}>
           <mesh geometry={g.cyl} scale={[0.55, 4.4, 0.55]} material={toon('#6A3A1E')} />
