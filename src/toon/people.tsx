@@ -572,7 +572,7 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
         <mesh geometry={g.box} scale={[0.06, 0.02, 0.3]} position={[0, 0.98, -0.82]} rotation={[-1.0, 0, 0]} material={toon('#D8141E')} />
         <mesh geometry={g.sph} scale={[1.2, 2.9, 0.62]} position={[0, -2.1, 0.8]} material={hairM} />
         {[-1, 1].map((sd) => <group key={sd}><mesh geometry={g.cap} scale={[0.26, 1.7, 0.24]} position={[sd * 0.98, -1.75, 0.65]} rotation={[0.1, 0, sd * 0.08]} material={hairM} /><mesh geometry={g.cap} scale={[0.3, 1.5, 0.22]} position={[sd * 1.25, -2.4, 0.25]} rotation={[0.2, 0, sd * 0.2]} material={hairM} /></group>)}
-        <group position={[0, 0.55, 0.1]}>{/* Devi mukut: rounded gold cap with a tall arched front crest (prabha), red centre jewel, pearls, small finial */}
+        <group position={[0, 0.5, 0.1]} scale={0.8}>{/* Devi mukut (user: 20% smaller): rounded gold cap with a tall arched front crest (prabha), red centre jewel, pearls, small finial */}
           <Ink geo={dome} mat={toon(GOLD)} w={0.03} />
           <mesh geometry={g.tor} scale={[1.12, 1.12, 1.4]} position={[0, 0.2, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />
           <group position={[0, 0.45, -0.85]} rotation={[-0.2, 0, 0]} scale={0.78}>
@@ -694,7 +694,6 @@ const Beak: React.FC<{ c: string }> = ({ c }) => {
   return <group position={[0, -0.12, -1.0]} scale={1.5}>
     {/* upper mandible: broad at the face, narrowing forward and down, hooked tip */}
     <mesh geometry={g.cone} position={[0, -0.12, -0.32]} rotation={[-Math.PI / 2 - 0.55, 0, 0]} scale={[0.3, 0.75, 0.24]} material={toon(c)} />
-    <mesh geometry={g.sph} position={[0, -0.42, -0.6]} scale={[0.09, 0.13, 0.09]} material={toon(c)} />
     <mesh geometry={g.sph} position={[0, -0.05, -0.05]} scale={[0.34, 0.24, 0.22]} material={toon(c)} />
     {/* lower jaw + gape line */}
     <mesh geometry={g.cone} position={[0, -0.32, -0.2]} rotation={[-Math.PI / 2 - 0.15, 0, 0]} scale={[0.2, 0.45, 0.12]} material={toon('#E2CFA0')} />

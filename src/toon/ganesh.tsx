@@ -12,20 +12,33 @@ export const BABY_ARMS: ArmPose[] = [{ sx: 25, sz: 20, el: 60 }, { sx: 25, sz: 2
 /** Garuda: golden body, white face with a hooked eagle beak, gold mukut, red wings (Silparatna / common iconography) */
 export const GARUDA: Look = { skin: '#E8B040', skinD: '#C08A24', head: 'mukut', hair: '#2A1A10', tilak: 'vaishnav', beak: '#F4EEDC', dhoti: '#C81E2A', dhotiD: '#981420', chest: 'kavach', necklace: 'gold', build: 1.1 };
 
-/** one big feathered wing (built along +x), red coverts with gold-tipped primaries; flap = 0..1 */
+/** one flat feather blade (length 1, pointing -y from the root): curved vane with a pointed tip, both sides */
+const featherGeo = (() => { let c: THREE.BufferGeometry | null = null; return () => {
+  if (c) return c; const sh = new THREE.Shape();
+  sh.moveTo(0, 0); sh.bezierCurveTo(0.16, -0.15, 0.2, -0.6, 0.1, -0.92); sh.quadraticCurveTo(0.03, -1.0, 0, -1.02); sh.quadraticCurveTo(-0.07, -0.95, -0.12, -0.85); sh.bezierCurveTo(-0.16, -0.55, -0.12, -0.15, 0, 0);
+  return (c = new THREE.ShapeGeometry(sh, 12)); }; })();
+const Feather: React.FC<{ len: number; w: number; c: string; tip: string; pos: V3; rot: number; z?: number }> = ({ len, w, c, tip, pos, rot }) => <group position={pos} rotation={[0, 0, rot]} scale={[w, len, 1]}>
+  <mesh geometry={featherGeo()} material={toon(c, { side: THREE.DoubleSide })} />
+  <mesh geometry={featherGeo()} position={[0, -0.78, -0.005]} scale={[0.8, 0.24, 1]} material={toon(tip, { side: THREE.DoubleSide })} />
+  {/* rachis (shaft) + a few barb lines */}
+  <mesh position={[0, -0.48, -0.01]} scale={[0.012, 0.96, 0.01]} material={toon('#F4E6C0')}><boxGeometry /></mesh>
+  {[0.25, 0.45, 0.65].map((y) => [-1, 1].map((sd) => <mesh key={y + '' + sd} position={[sd * 0.05, -y, -0.012]} rotation={[0, 0, sd * 0.9]} scale={[0.006, 0.12, 0.01]} material={toon('#7A0E14')}><boxGeometry /></mesh>))}
+</group>;
+/** realistic layered eagle wing (built along +x): marginal + covert rows, secondaries, long fingered primaries; red with gold tips; flap 0..1 */
 export const Wing: React.FC<{ side: 1 | -1; f: number; s?: number; flap?: number }> = ({ side, f, s = 1, flap = 1 }) => {
-  const a = Math.sin(f / 5) * 0.45 * flap;
-  const feathers = useMemo(() => Array.from({ length: 11 }, (_, i) => i), []);
+  const a = Math.sin(f / 5) * 0.4 * flap;
   return <group scale={[side * s, s, s]} rotation={[0, 0, a]}>
-    {/* arm of the wing */}
-    <mesh position={[2.2, 0.6, 0]} rotation={[0, 0, 0.25]} scale={[2.4, 0.55, 0.35]} material={toon('#C81E2A')}><sphereGeometry args={[1, 16, 10]} /></mesh>
-    <mesh position={[4.6, 1.2, 0]} rotation={[0, 0, 0.1]} scale={[1.8, 0.45, 0.3]} material={toon('#B01822')}><sphereGeometry args={[1, 14, 10]} /></mesh>
-    {/* coverts row */}
-    {Array.from({ length: 8 }, (_, i) => <mesh key={'c' + i} position={[1.0 + i * 0.72, 0.2 + i * 0.08, -0.08]} rotation={[0, 0, -0.35 + i * 0.03]} scale={[0.42, 0.95, 0.12]} material={toon(i % 2 ? '#D8262E' : '#E8402E')}><sphereGeometry args={[1, 10, 8]} /></mesh>)}
-    {/* long flight feathers fanning down/out, gold tips */}
-    {feathers.map((i) => { const x = 0.9 + i * 0.62, len = 1.8 + i * 0.22, r = -0.55 + i * 0.07; return <group key={i} position={[x, -0.2, 0.02 + i * 0.01]} rotation={[0, 0, r]}>
-      <mesh position={[0, -len / 2, 0]} scale={[0.3, len / 2, 0.08]} material={toon(i % 2 ? '#C81E2A' : '#A8141E')}><sphereGeometry args={[1, 10, 8]} /></mesh>
-      <mesh position={[0, -len + 0.15, -0.01]} scale={[0.24, 0.35, 0.07]} material={toon('#F2B82A')}><sphereGeometry args={[1, 8, 6]} /></mesh></group>; })}
+    {/* wing bone: smooth leading edge */}
+    <mesh position={[2.4, 0.55, 0]} rotation={[0, 0, 0.18]} scale={[2.6, 0.42, 0.3]} material={toon('#B8141E')}><sphereGeometry args={[1, 16, 10]} /></mesh>
+    <mesh position={[5.3, 1.0, 0]} rotation={[0, 0, 0.12]} scale={[1.6, 0.32, 0.24]} material={toon('#A8121A')}><sphereGeometry args={[1, 14, 10]} /></mesh>
+    {/* primaries: long separated "finger" feathers at the tip */}
+    {Array.from({ length: 9 }, (_, i) => <Feather key={'p' + i} pos={[4.6 + i * 0.32, 1.0 - i * 0.02, 0.06 + i * 0.01]} rot={0.35 + i * 0.12} len={4.4 - i * 0.12} w={1.3} c={i % 2 ? '#A8121A' : '#B8141E'} tip="#2A0A0C" />)}
+    {/* secondaries along the arm */}
+    {Array.from({ length: 10 }, (_, i) => <Feather key={'s' + i} pos={[0.6 + i * 0.42, 0.45 + i * 0.05, 0.04]} rot={-0.05 + i * 0.04} len={3.4 - i * 0.04} w={1.6} c={i % 2 ? '#C81E2A' : '#B8141E'} tip="#6A0A10" />)}
+    {/* greater coverts */}
+    {Array.from({ length: 13 }, (_, i) => <Feather key={'g' + i} pos={[0.5 + i * 0.42, 0.62 + i * 0.04, -0.03]} rot={-0.1 + i * 0.01} len={1.8} w={1.35} c={i % 2 ? '#D8282E' : '#E03A2E'} tip="#A8141E" />)}
+    {/* lesser coverts / marginals near the leading edge (scale-like, golden) */}
+    {Array.from({ length: 16 }, (_, i) => <Feather key={'l' + i} pos={[0.4 + i * 0.36, 0.78 + i * 0.03, -0.08]} rot={0} len={0.95} w={1.0} c={i % 2 ? '#E8A020' : '#F2B82A'} tip="#E06A1A" />)}
   </group>;
 };
 
@@ -38,7 +51,7 @@ export const Garuda: React.FC<{ f: number; at?: V3; rotY?: number; s?: number; p
     <group rotation={[pitch, 0, 0]}>
       <Character look={GARUDA} f={f} pose={pose} expr="fierce" />
       {/* wings from the upper back */}
-      <group position={[0, 8.0, 1.0]}>{[-1, 1].map((sd) => <group key={sd} position={[sd * 0.8, 0, 0]}><Wing side={sd as 1 | -1} f={f} flap={flap} s={1.15} /></group>)}</group>
+      <group position={[0, 8.0, 1.0]} rotation={[-pitch * 0.8, 0, 0]}>{[-1, 1].map((sd) => <group key={sd} position={[sd * 0.8, 0, 0]}><Wing side={sd as 1 | -1} f={f} flap={flap} s={1.2} /></group>)}</group>
       {/* tail feathers */}
       {Array.from({ length: 5 }, (_, i) => <mesh key={i} position={[(i - 2) * 0.45, 4.2, 1.6]} rotation={[0.9, 0, (i - 2) * 0.25]} scale={[0.3, 1.6, 0.08]} material={toon(i % 2 ? '#C81E2A' : '#F2B82A')}><sphereGeometry args={[1, 8, 6]} /></mesh>)}
       {rider && <group position={[0, 7.6, 2.4]} rotation={[-pitch, 0, 0]}>{rider}</group>}
