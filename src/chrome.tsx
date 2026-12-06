@@ -94,7 +94,7 @@ const KaraokeCaption: React.FC<{ cap: Cap; len: number }> = ({ cap, len }) => {
 /** tag title: each word in its own paper tag (beige / white boxes with dark border), last word on a second row, pops in */
 const TagTitle: React.FC<{ title: string; len: number }> = ({ title, len }) => {
   const f = useCurrentFrame();
-  const raw = title.split(/\s+/), braced = /\{/.test(title);
+  const raw = title.split(/\s+/).slice(0, 4), braced = /\{/.test(title);
   const Q = ['क्यों?', 'क्यों', 'किसने', 'कैसे', 'क्या', 'कौन', 'कब', 'कहाँ'];
   const hi = raw.map((w, i) => braced ? w.startsWith('{') : (i === 0 || w.length >= 4) && !Q.includes(w) && w.length > 2);
   const words = raw.map((w) => w.replace(/[{}]/g, '')), rows = words.length > 1 ? [words.slice(0, -1), words.slice(-1)] : [words];
@@ -106,7 +106,7 @@ const TagTitle: React.FC<{ title: string; len: number }> = ({ title, len }) => {
         <div key={ri} style={{ display: 'flex', gap: 6 }}>
           {r.map((w) => { const i = n++; const k = Math.min(1.2, spring({ frame: f - i * 3, fps: FPS, config: { damping: 9, stiffness: 200, mass: 0.6 } }));
             const small = w.length <= 2, yel = hi[i];
-            return <div key={i} style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: small ? 27 : 32, padding: '2px 11px 0', lineHeight: 1.35, color: '#161616', background: yel ? 'linear-gradient(#FFE89A,#EFC45A)' : '#FBF7EE', border: '3px solid #161616', borderRadius: 5, boxShadow: '3px 4px 0 #161616, 0 6px 12px rgba(0,0,0,0.3)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
+            return <div key={i} style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: small ? 27 : 32, padding: '2px 11px 0', lineHeight: 1.35, color: '#161616', background: yel ? 'linear-gradient(#FFE070,#F0B830)' : '#FBF7EE', border: '3px solid #161616', borderRadius: 5, boxShadow: '3px 4px 0 #161616, 0 6px 12px rgba(0,0,0,0.3)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
         </div>
       ))}
     </div>

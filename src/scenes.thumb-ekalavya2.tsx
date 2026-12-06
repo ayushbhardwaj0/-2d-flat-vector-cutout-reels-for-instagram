@@ -19,12 +19,11 @@ const Cover: React.FC<SP> = () => {
   return (
     <Scene3D fadeIn={0} sky={SKY.day} fog={[SKY_FOG.day, 300, 1400]}
       overlay={<>
-        <defs><linearGradient id="yb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#FFE89A" /><stop offset="1" stopColor="#EFC45A" /></linearGradient></defs>
-        <Box x={185} y={118} text="कृष्ण" yel size={54} rot={-2} />
-        <Box x={345} y={118} text="का भाई" size={46} rot={1.5} />
-        <Box x={270} y={210} text="एकलव्य!" yel size={64} rot={-1} />
-        <Box x={170} y={302} text="फिर" size={46} rot={2} />
-        <Box x={340} y={302} text="क्यों मारा?" yel size={50} rot={-2} />
+        <defs><linearGradient id="yb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#FFE070" /><stop offset="1" stopColor="#F0B830" /></linearGradient></defs>
+        <Box x={185} y={130} text="कृष्ण" yel size={56} rot={-2} />
+        <Box x={350} y={130} text="का भाई" size={48} rot={1.5} />
+        <Box x={270} y={228} text="एकलव्य!" yel size={64} rot={-1} />
+        <Box x={270} y={322} text="क्यों मारा?" yel size={54} rot={1.5} />
       </>}>
       <CamRig pullback={false} float={0} shot={{ pos: [0, 10.5, -22], look: [0, 10.4, 3], fov: 54 }} />
       <hemisphereLight args={['#FFFFFF', '#88A070', 1.4]} /><directionalLight position={[-40, 80, -100]} intensity={2.4} color="#FFF8EC" /><ambientLight intensity={0.45} />
