@@ -3,7 +3,7 @@ import React from 'react';
 import * as THREE from 'three';
 import { useCurrentFrame } from 'remotion';
 import { Scene3D, CamRig, V3, toon } from './toon/kit3d';
-import { Character, GANESHA, SHANI, INDRA, ArmPose, PARVATI, VISHNU } from './toon/people';
+import { Character, GANESHA, SHANI, INDRA, ArmPose, PARVATI, VISHNU, SHIVA } from './toon/people';
 import { BALAK, BALAK_GAJA, BABY_ARMS, Garuda, Elephant3D, RiverBank, LightOrb } from './toon/ganesh';
 import { Simhasan } from './scenes.shivparvati-throne';
 import { Kailash } from './scenes.shiva-sheet';
@@ -52,7 +52,9 @@ const BH = 4.4;
 const PARV = (f: number, baby: React.ReactNode) => <><Kailash f={f} /><Simhasan h={BH} w={10} />
   <Character look={PARVATI} f={f} at={[0, BH + 0.95, 0.1]} expr="smile" pose={{ bench: 'devi', benchH: BH + 0.95, arms: [{ sx: 50, sz: 8, el: 70 }, { sx: 50, sz: 8, el: 70 }] }} />{baby}</>;
 const V_ARMS: ArmPose[] = [{ sx: 30, sz: 10, el: 50, item: 'padma' }, { sx: 30, sz: 25, sy: -30, el: 110 }, { sz: 78, sy: 90, el: -105, item: 'shankh' }, { sz: 78, sy: 90, el: -105, item: 'chakra', itemRot: [0, 90, 0] }];
+const SH_ARMS: ArmPose[] = [{ sx: 12, sz: 30, el: 20 }, { sx: 12, sz: 30, el: 20, item: 'trishul', itemRot: [180, 0, 26] }];
 const LIST: React.FC<SP>[] = [
+  mk('महादेव · मौन', 'कैलाश पर शांत खड़े · उत्सव शोक में बदला', SKY_K, ['#C8CED8', 900, 4200], (f) => <><Kailash f={f} /><Character look={SHIVA} f={f} at={[0, 0, 0]} expr="sad" pose={{ arms: SH_ARMS }} /></>, [0, 9, -30], [0, 7.5, 0], 44),
   mk('बाल गणेश · माता की गोद', 'पुण्यक व्रत का फल · कैलाश पर उत्सव', SKY_K, ['#C8CED8', 900, 4200], (f) => PARV(f, <Character look={BALAK} f={f} at={[0.3, BH + 1.6, -2.4]} s={0.55} expr="smile" pose={{ sit: 1, arms: BABY_ARMS }} />), [0, 12, -30], [0, 9, 0], 44),
   mk('बाल गणेश · क्लोज़अप', 'मानव मुख वाला दिव्य बालक', SKY_K, ['#C8CED8', 900, 4200], (f) => PARV(f, <Character look={BALAK} f={f} at={[0.3, BH + 1.6, -2.4]} s={0.55} expr="smile" pose={{ sit: 1, arms: BABY_ARMS }} />), [0, 11.5, -16], [0, 10.5, 0], 40),
   mk('गरुड़ पर भगवान विष्णु', 'स्वर्ण देह · लाल पंख · चोंच · मुकुट', 'linear-gradient(#5A9AE0 0%,#9CC8F0 60%,#E8F2FA 100%)', ['#E8F2FA', 300, 1400], (f) => <Garuda f={f} at={[0, 2, 0]} pitch={-0.55} rider={<Character look={VISHNU} f={f} at={[0, 0, 0]} s={0.75} expr="calm" pose={{ sit: 1, arms: V_ARMS }} />} />, [0, 12, -42], [0, 10, 0], 46),

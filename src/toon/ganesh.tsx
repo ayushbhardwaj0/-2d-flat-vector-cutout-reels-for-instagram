@@ -10,7 +10,7 @@ export const BALAK: Look = { skin: '#F4C8A6', skinD: '#DCA684', head: 'band', ha
 export const BALAK_GAJA: Look = { skin: '#F2B898', skinD: '#D89878', head: 'mukut', hair: '#F2B898', tilak: 'none', gaja: true, dhoti: '#F2C020', dhotiD: '#C8961A', chest: 'bare', necklace: 'gold', belly: 0.6, headScale: 1.1, build: 0.85, height: 0.6 };
 export const BABY_ARMS: ArmPose[] = [{ sx: 25, sz: 20, el: 60 }, { sx: 25, sz: 20, el: 60 }];
 /** Garuda: golden body, white face with a hooked eagle beak, gold mukut, red wings (Silparatna / common iconography) */
-export const GARUDA: Look = { skin: '#E8B040', skinD: '#C08A24', head: 'mukut', hair: '#2A1A10', tilak: 'vaishnav', beak: '#F4EEDC', dhoti: '#C81E2A', dhotiD: '#981420', chest: 'kavach', necklace: 'gold', build: 1.1 };
+export const GARUDA: Look = { skin: '#E8B040', skinD: '#C08A24', head: 'mukut', crownScale: 0.6, hair: '#2A1A10', tilak: 'vaishnav', beak: '#F4EEDC', dhoti: '#C81E2A', dhotiD: '#981420', chest: 'kavach', necklace: 'gold', build: 1.1 };
 
 /** one flat feather blade (length 1, pointing -y from the root): curved vane with a pointed tip, both sides */
 const featherGeo = (() => { let c: THREE.BufferGeometry | null = null; return () => {
