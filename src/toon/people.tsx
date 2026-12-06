@@ -194,7 +194,8 @@ export const HandItem: React.FC<{ item: Item; f: number }> = ({ item, f }) => {
         <mesh geometry={g.cyl} scale={[0.07, 2.2, 0.07]} position={[0, 0.6, 0]} material={toon('#2E8A3A')} />
         <group position={[0, 1.75, 0]}>
           <mesh geometry={g.halfS} scale={[0.5, 0.2, 0.5]} rotation={[Math.PI, 0, 0]} material={toon('#3A9A4A')} />
-          {Array.from({ length: 8 }, (_, i) => { const a = i * 0.785; return <mesh key={i} geometry={g.sph} scale={[0.2, 0.55, 0.12]} position={[Math.cos(a) * 0.32, 0.35, Math.sin(a) * 0.32]} rotation={[Math.sin(a) * 0.65, 0, -Math.cos(a) * 0.65]} material={toon('#F48AB0')} />; })}
+          {Array.from({ length: 10 }, (_, i) => { const a = i * 0.628; return <mesh key={i} geometry={g.sph} scale={[0.22, 0.6, 0.1]} position={[Math.cos(a) * 0.5, 0.2, Math.sin(a) * 0.5]} rotation={[Math.sin(a) * 1.15, 0, -Math.cos(a) * 1.15]} material={toon('#F48AB0')} />; })}
+          {Array.from({ length: 8 }, (_, i) => { const a = i * 0.785 + 0.3; return <mesh key={'m' + i} geometry={g.sph} scale={[0.18, 0.5, 0.1]} position={[Math.cos(a) * 0.32, 0.32, Math.sin(a) * 0.32]} rotation={[Math.sin(a) * 0.75, 0, -Math.cos(a) * 0.75]} material={toon('#F79CBC')} />; })}
           {Array.from({ length: 6 }, (_, i) => { const a = i * 1.047 + 0.4; return <mesh key={'in' + i} geometry={g.sph} scale={[0.15, 0.42, 0.1]} position={[Math.cos(a) * 0.16, 0.42, Math.sin(a) * 0.16]} rotation={[Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3]} material={toon('#FBC2D6')} />; })}
           <mesh geometry={g.cyl} scale={[0.15, 0.08, 0.15]} position={[0, 0.4, 0]} material={toon(GOLD_L)} />
         </group>
@@ -606,7 +607,8 @@ const Foot: React.FC<{ at: V3; skin: THREE.Material; yaw?: number; pitch?: numbe
     {/* big toe (inner side) + four smaller toes, with pale nails */}
     {[[-0.24, 0.13, 0.11, 0.17], [-0.06, 0.09, 0.085, 0.13], [0.07, 0.085, 0.08, 0.12], [0.19, 0.078, 0.072, 0.1], [0.29, 0.07, 0.065, 0.09]].map(([x, r, ry, rz], i) => <group key={i}>
       <Ink geo={g.sph} mat={skin} position={[x as number, -0.26, -1.2 + (i === 0 ? -0.04 : i * 0.06)]} scale={[r as number, ry as number, rz as number]} w={0.02} />
-      <mesh geometry={g.sph} position={[x as number, -0.2, -1.2 + (i === 0 ? -0.08 : i * 0.06 - 0.05)]} scale={[(r as number) * 0.6, 0.03, (rz as number) * 0.45]} material={toon('#F4C8C0')} /></group>)}
+      <mesh geometry={g.sph} position={[x as number, -0.2, -1.2 + (i === 0 ? -0.08 : i * 0.06 - 0.05)]} scale={[(r as number) * 0.6, 0.03, (rz as number) * 0.45]} material={toon('#F4C8C0')} />
+      {alta && i === 1 && <mesh geometry={g.tor} position={[x as number, -0.26, -1.1]} scale={[0.1, 0.1, 0.5]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />}</group>)}
     {alta && <mesh geometry={g.sph} position={[0, -0.36, -0.4]} scale={[0.35, 0.04, 0.75]} material={toon('#C8141E')} />}
     {anklet && <mesh geometry={g.tor} scale={[0.36, 0.36, 1.6]} position={[0, 0.12, 0.08]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />}
   </group>;
@@ -648,14 +650,16 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
       {/* legs: dhoti skirt (standing) or kneeling thighs */}
       {bench === 'shiva' ? <group position={[0, hipY, 0]}>{/* seated on a bench: right leg (+x) over the front edge down to a flat foot on the floor; left leg folded on the seat with the foot resting on the right thigh; mrigchhaal wrap with fur edge */}
             <Ink geo={g.sph} mat={clothM} scale={[1.75 * b, 0.7, 1.45]} position={[0, -0.45, -0.35]} w={0.03} />
-            <Limb a={[0.78, -0.5, -0.3]} b={[0.85, -0.55, -3.25]} r={0.8} r1={0.62} mat={clothM} />
-            <mesh geometry={g.tor} scale={[0.72, 0.72, 1.4]} position={[0.83, -0.55, -2.6]} material={toon('#F6F2EA')} />
-            <Limb a={[0.85, -0.6, -3.3]} b={[0.85, (-(benchH + 0.9)) + 0.62, -3.45]} r={0.5} r1={0.36} mat={skin} />
-            <Foot at={[0.85, (-(benchH + 0.9)) + 0.52, -3.45]} skin={skin} />
-            <Limb a={[-0.78, -0.5, -0.3]} b={[-2.15, -0.7, -2.45]} r={0.8} r1={0.6} mat={clothM} />
-            <mesh geometry={g.tor} scale={[0.7, 0.7, 1.4]} position={[-1.75, -0.65, -1.85]} rotation={[0, -0.55, 0]} material={toon('#F6F2EA')} />
-            <Limb a={[-2.15, -0.75, -2.6]} b={[0.45, -0.1, -3.75]} r={0.46} r1={0.34} mat={skin} />
-            <Foot at={[0.6, -0.05, -3.8]} skin={skin} yaw={-Math.PI / 2 - 0.3} pitch={0.2} roll={-1.2} />
+            {/* right leg: thigh over the front edge, knee a little out to the side, shin slanting in toward the centre down to the floor */}
+            <Limb a={[0.78, -0.5, -0.3]} b={[1.3, -0.3, -2.95]} r={0.8} r1={0.62} mat={clothM} />
+            <mesh geometry={g.tor} scale={[0.72, 0.72, 1.4]} position={[1.2, -0.33, -2.4]} rotation={[0, 0.2, 0]} material={toon('#F6F2EA')} />
+            <Limb a={[1.3, -0.35, -3.05]} b={[0.35, (-(benchH + 0.9)) + 0.65, -3.75]} r={0.5} r1={0.36} mat={skin} />
+            <Foot at={[0.3, (-(benchH + 0.9)) + 0.52, -3.8]} skin={skin} yaw={-0.25} />
+            {/* left leg folded on the seat: thigh out to the side, shin along the front of the seat, sole resting just below the right knee */}
+            <Limb a={[-0.78, -0.5, -0.3]} b={[-2.0, -0.8, -2.3]} r={0.8} r1={0.6} mat={clothM} />
+            <mesh geometry={g.tor} scale={[0.7, 0.7, 1.4]} position={[-1.65, -0.72, -1.7]} rotation={[0, -0.55, 0]} material={toon('#F6F2EA')} />
+            <Limb a={[-2.0, -0.95, -2.4]} b={[0.45, -1.0, -3.05]} r={0.46} r1={0.34} mat={skin} />
+            <Foot at={[0.7, -0.95, -3.15]} skin={skin} yaw={-Math.PI / 2 - 0.15} pitch={0.1} roll={-1.35} anklet={false} />
           </group>
       : bench === 'devi' ? <group position={[0, hipY, 0]}>{/* seated on a bench in a saree: thighs together under the saree, smooth knees at the edge, saree falling in pleats to the floor with a gold border, feet with anklets and alta peeping out */}
             <Ink geo={g.cap} mat={clothM} position={[0, -0.5, -1.45]} rotation={[Math.PI / 2, 0, 0]} scale={[1.5 * b, 1.3, 0.72]} w={0.02} />
