@@ -37,7 +37,7 @@ export const Valley: React.FC = () => {
   }, []);
   return <mesh geometry={geo} material={toon('#ffffff', { vc: true, flat: true })} receiveShadow />;
 };
-const peakGeo = (r: number, h: number, seed: number, snowLine: number) => {
+export const peakGeo = (r: number, h: number, seed: number, snowLine: number) => {
   const g = new THREE.ConeGeometry(r, h, 40, 22, true); const p = g.attributes.position as THREE.BufferAttribute; const col: number[] = [];
   const rock = new THREE.Color('#77799A'), rockD = new THREE.Color('#5E6084'), snow = new THREE.Color('#F4F5FB');
   for (let i = 0; i < p.count; i++) {

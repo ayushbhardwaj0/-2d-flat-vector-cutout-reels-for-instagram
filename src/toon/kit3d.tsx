@@ -77,7 +77,7 @@ export const Ink: React.FC<{ geo: THREE.BufferGeometry; mat: THREE.Material; w?:
 
 /* ---------- canvas textures ---------- */
 const texCache: Record<string, THREE.CanvasTexture> = {};
-const canvasTex = (key: string, size: number, draw: (g: CanvasRenderingContext2D, s: number) => void) => {
+export const canvasTex = (key: string, size: number, draw: (g: CanvasRenderingContext2D, s: number) => void) => {
   if (texCache[key]) return texCache[key];
   const c = document.createElement('canvas'); c.width = c.height = size;
   draw(c.getContext('2d')!, size);
