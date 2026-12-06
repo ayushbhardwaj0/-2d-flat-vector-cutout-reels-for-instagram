@@ -182,14 +182,15 @@ const Arm: React.FC<{ side: 1 | -1; at: V3; pose: ArmPose; skin: THREE.Material;
   const { sx = 0, sz = 8, sy = 0, el = 10, item = 'none', itemRot = [0, 0, 0], mudra } = pose;
   return (
     <group position={at} rotation={[sx * d, sy * d * side, side * sz * d, 'ZYX'] as any}>
-      <mesh geometry={g.sph} scale={0.78 * len} material={skin} />
-      <Ink geo={g.cap} mat={skin} position={[0, -1.25 * len, 0]} scale={[0.6 * len, 0.95 * len, 0.6 * len]} w={0.05} />
-      {band && <><mesh geometry={g.tor} scale={[0.66 * len, 0.66 * len, 1.4]} position={[0, -0.9 * len, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} />
-        <mesh geometry={g.cone} scale={[0.22 * len, 0.38 * len, 0.1]} position={[0, -0.62 * len, -0.62 * len]} material={toon(GOLD_L)} /><mesh geometry={g.sph} scale={0.1 * len} position={[0, -0.72 * len, -0.7 * len]} material={toon('#D3162A')} /></>}
+      {/* slimmer, natural arms (not body-builder): shoulder ball, tapered upper arm, elbow, tapered forearm */}
+      <mesh geometry={g.sph} scale={[0.6 * len, 0.62 * len, 0.6 * len]} material={skin} />
+      <Ink geo={g.cap} mat={skin} position={[0, -1.25 * len, 0]} scale={[0.45 * len, 0.98 * len, 0.43 * len]} w={0.045} />
+      {band && <><mesh geometry={g.tor} scale={[0.49 * len, 0.49 * len, 1.3]} position={[0, -0.95 * len, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} />
+        <mesh geometry={g.cone} scale={[0.17 * len, 0.3 * len, 0.08]} position={[0, -0.7 * len, -0.47 * len]} material={toon(GOLD_L)} /><mesh geometry={g.sph} scale={0.08 * len} position={[0, -0.78 * len, -0.53 * len]} material={toon('#D3162A')} /></>}
       <group position={[0, -2.45 * len, 0]} rotation={[el * d, 0, 0]}>
-        <mesh geometry={g.sph} scale={0.52 * len} material={skin} />
-        <Ink geo={g.cap} mat={skin} position={[0, -1.15 * len, 0]} scale={[0.5 * len, 0.9 * len, 0.5 * len]} w={0.05} />
-        <mesh geometry={g.tor} scale={[0.55 * len, 0.55 * len, 1.6]} position={[0, -1.9 * len, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} />
+        <mesh geometry={g.sph} scale={0.39 * len} material={skin} />
+        <Ink geo={g.cap} mat={skin} position={[0, -1.15 * len, 0]} scale={[0.37 * len, 0.92 * len, 0.35 * len]} w={0.045} />
+        <mesh geometry={g.tor} scale={[0.4 * len, 0.4 * len, 1.5]} position={[0, -1.95 * len, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} />
         <group position={[0, -2.35 * len, 0]}>
           <group rotation={mudra ? [-0.5, side * 1.4, 0] : [0, 0, 0]}><Hand skin={skin} side={side} len={len} grip={item !== 'none'} mudra={mudra} /></group>
           <group rotation={itemRot.map((v) => v * d) as unknown as V3}><HandItem item={item} f={f} /></group>
@@ -235,7 +236,7 @@ const Hand: React.FC<{ skin: THREE.Material; side: 1 | -1; len: number; grip: bo
   const g = geo(), c = grip ? 1.1 : mudra ? 0.12 : 0.35; // finger curl
   return (
     <group scale={len}>
-      <Ink geo={g.sph} mat={skin} scale={[0.26, 0.42, 0.4]} position={[0, -0.05, 0]} w={0.05} />
+      <Ink geo={g.sph} mat={skin} scale={[0.22, 0.4, 0.36]} position={[0, -0.05, 0]} w={0.05} />
       {mudra === 'gyan' && <>{/* gyan mudra: index finger tip touches the thumb tip -> a clear ring */}
         <mesh geometry={g.tor} scale={[0.2, 0.2, 0.7]} position={[0, -0.5, -0.36]} rotation={[0, Math.PI / 2, 0]} material={skin} />
         <mesh geometry={g.sph} scale={0.1} position={[0, -0.68, -0.38]} material={skin} /></>}
@@ -246,7 +247,7 @@ const Hand: React.FC<{ skin: THREE.Material; side: 1 | -1; len: number; grip: bo
         </group>
       ))}
       {mudra !== 'gyan' && <group position={[0, -0.05, -0.36]} rotation={[0.7, 0, -side * 0.4]}><mesh geometry={g.cap} scale={[0.1, 0.16, 0.1]} position={[0, -0.18, 0]} material={skin} /></group>}
-      <mesh geometry={g.tor} scale={[0.33, 0.45, 1.4]} position={[0, 0.33, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />
+      <mesh geometry={g.tor} scale={[0.3, 0.4, 1.4]} position={[0, 0.33, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />
     </group>
   );
 };

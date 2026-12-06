@@ -7,6 +7,7 @@ import { toon, Ink, V3, hash } from './kit3d';
 import { Clouds, SunGlow } from './sky';
 import { Tree } from './vidura';
 import { Pilgrim } from './kedar';
+import { Birds3D } from './fx';
 
 const GOLD = '#E9A92E', GOLD_L = '#F7CB55';
 
@@ -75,6 +76,7 @@ export const SwargLok: React.FC<{ f: number }> = ({ f }) => (
     <Island at={[-50, 64, 170]} r={10} seed={5} f={f} fall><Tree at={[0, 0.7, 0]} s={0.9} seed={9} /></Island>
     <Island at={[-110, 10, -20]} r={9} seed={6} f={f}><Tree at={[0, 0.7, 0]} s={0.7} seed={3} /></Island>
     <Island at={[112, 6, -10]} r={8} seed={7} f={f} fall />
+    <Birds3D f={f} centre={[0, 10, 10]} n={14} r={26} h={13} />
     {/* birds */}
     {Array.from({ length: 6 }, (_, i) => { const a = f / 80 + i; return <mesh key={i} position={[Math.cos(a) * 50, 40 + i * 3, 40 + Math.sin(a) * 50]} rotation={[0, -a, Math.sin(f / 4 + i) * 0.5]} material={toon('#FFFFFF')}><boxGeometry args={[2, 0.1, 0.5]} /></mesh>; })}
   </group>

@@ -4,6 +4,7 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { toon, Ink, brickTex, tileTex, Flame, V3, fbm, hash, glowTex, worldBox } from './kit3d';
 import { Clouds, SunGlow, SkyTime } from './sky';
+import { Birds3D } from './fx';
 
 const GOLD = '#E9A92E', GOLD_L = '#F7CB55';
 
@@ -90,6 +91,7 @@ export const Ashram: React.FC<{ f: number; time?: SkyTime; chest?: boolean; bare
     <group>
       <DayLights time={time} />
       <Clouds f={f} time={time} radius={620} height={150} />
+      <Birds3D f={f} centre={[0, 0, 25]} n={14} r={26} h={13} />
       <mesh geometry={ground} material={toon('#ffffff', { vc: true, flat: true })} receiveShadow />
       <mesh position={[0, 0.05, 6]} rotation={[-Math.PI / 2, 0, 0]} material={toon('#B89A6A')} receiveShadow><circleGeometry args={[18, 40]} /></mesh>
       {!bare && <><Hut at={[16, 0, 26]} rotY={-0.5} />
@@ -270,6 +272,7 @@ export const DeepForest: React.FC<{ f: number }> = ({ f }) => {
       <DayLights time="sunset" />
       <Clouds f={f} time="sunset" radius={600} height={160} />
       <mesh geometry={ground} material={toon('#ffffff', { vc: true, flat: true })} receiveShadow />
+      <Birds3D f={f} centre={[0, 0, 10]} n={14} r={26} h={13} />
       <Tree at={[0, 0, 4]} s={1.5} seed={11} kind="banyan" />
       {Array.from({ length: 34 }, (_, i) => { const a = hash(i, 9) * 6.28, r = 22 + hash(i, 8) * 110; const x = Math.cos(a) * r, z = Math.sin(a) * r + 20; if (Math.hypot(x, z) < 26 || (z < 0 && Math.abs(x) < 30)) return null; return <Tree key={i} at={[x, 0, z]} s={1.1 + hash(i, 7)} seed={i + 50} kind={i % 3 ? 'round' : 'pine'} dark={i % 2 === 0} />; })}
       {Array.from({ length: 30 }, (_, i) => <mesh key={i} position={[(hash(i, 1) - 0.5) * 40, 2 + hash(i, 2) * 10 + Math.sin(f / 40 + i) * 1.5, (hash(i, 3) - 0.5) * 40]}><sphereGeometry args={[0.12, 6, 6]} /><meshBasicMaterial color="#FFF0B0" /></mesh>)}

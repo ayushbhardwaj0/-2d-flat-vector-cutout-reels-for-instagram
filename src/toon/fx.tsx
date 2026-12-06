@@ -99,3 +99,40 @@ export const Petals3D: React.FC<{ f: number; centre?: V3; r?: number; h?: number
     </group>
   );
 };
+
+/** realistic 3D birds flying overhead: green parrots (long tail, red beak) and sparrows, flapping wings, circling.
+ *  Put in every grass / forest / garden / village set. centre = middle of the flight area. */
+export const Birds3D: React.FC<{ f: number; centre?: V3; n?: number; r?: number; h?: number }> = ({ f, centre = [0, 0, 20], n = 9, r = 40, h = 22 }) => {
+  const sph = useMemo(() => new THREE.SphereGeometry(1, 16, 12), []);
+  const mats = useMemo(() => ({
+    parrot: new THREE.MeshToonMaterial({ color: '#3AB04A' }), parrotD: new THREE.MeshToonMaterial({ color: '#2A8A3A' }), ring: new THREE.MeshToonMaterial({ color: '#E8506A' }),
+    beak: new THREE.MeshToonMaterial({ color: '#D8282A' }), sparrow: new THREE.MeshToonMaterial({ color: '#8A6A4A' }), sparrowL: new THREE.MeshToonMaterial({ color: '#D8C0A0' }),
+    sbeak: new THREE.MeshToonMaterial({ color: '#E89A2A' }), eye: new THREE.MeshBasicMaterial({ color: '#111111' }),
+  }), []);
+  return (
+    <group position={centre}>
+      {Array.from({ length: n }, (_, i) => {
+        const parrot = i % 3 !== 2, sp = (0.006 + hash(i, 1) * 0.006) * (i % 2 ? 1 : -1);
+        const a = f * sp + hash(i, 2) * 6.28, R = r * (0.5 + hash(i, 3) * 0.7);
+        const x = Math.cos(a) * R, z = Math.sin(a) * R * 0.7 - 6, y = h * (0.6 + hash(i, 4) * 0.8) + Math.sin(f / 25 + i) * 2;
+        const dx = -Math.sin(a) * Math.sign(sp), dz = Math.cos(a) * Math.sign(sp);
+        const flap = Math.sin(f * (parrot ? 0.75 : 1.1) + i * 1.3) * (parrot ? 0.9 : 1.1);
+        const s = parrot ? 1.6 : 1.0;
+        const body = parrot ? mats.parrot : mats.sparrow, wing = parrot ? mats.parrotD : mats.sparrow;
+        return (
+          <group key={i} position={[x, y, z]} rotation={[0, Math.atan2(-dx, -dz), Math.sin(f / 30 + i) * 0.2]} scale={s}>
+            <mesh geometry={sph} material={body} scale={[0.26, 0.26, 0.6]} />
+            {!parrot && <mesh geometry={sph} material={mats.sparrowL} scale={[0.22, 0.18, 0.45]} position={[0, -0.09, -0.05]} />}
+            <mesh geometry={sph} material={body} scale={0.21} position={[0, 0.12, -0.55]} />
+            {parrot && <mesh geometry={sph} material={mats.ring} scale={[0.22, 0.05, 0.1]} position={[0, 0.02, -0.42]} />}
+            <mesh position={[0, 0.07, -0.8]} rotation={[-Math.PI / 2 - (parrot ? 0.4 : 0), 0, 0]} material={parrot ? mats.beak : mats.sbeak}><coneGeometry args={[0.08, 0.22, 8]} /></mesh>
+            {[-1, 1].map((sd) => <mesh key={'e' + sd} geometry={sph} material={mats.eye} scale={0.035} position={[sd * 0.15, 0.18, -0.66]} />)}
+            <mesh geometry={sph} material={wing} scale={[0.09, 0.04, parrot ? 0.75 : 0.42]} position={[0, 0, parrot ? 0.95 : 0.6]} rotation={[0.08, 0, 0]} />
+            {[-1, 1].map((sd) => <group key={sd} position={[sd * 0.18, 0.08, -0.05]} rotation={[0, 0, sd * flap]}>
+              <mesh geometry={sph} material={wing} scale={[0.6, 0.04, 0.26]} position={[sd * 0.55, 0, 0.05]} /></group>)}
+          </group>
+        );
+      })}
+    </group>
+  );
+};

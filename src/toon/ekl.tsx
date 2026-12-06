@@ -7,6 +7,7 @@ import { Clouds, SunGlow, SkyTime } from './sky';
 import { Tree } from './vidura';
 import { Pavilion } from './lok';
 import { Flag } from './kedar';
+import { Birds3D } from './fx';
 
 const GOLD = '#E9A92E';
 
@@ -47,6 +48,7 @@ export const ArcheryGround: React.FC<{ f: number; time?: SkyTime }> = ({ f, time
     <group>
       <Sun time={time} /><Clouds f={f} time={time} radius={620} height={150} />
       <mesh geometry={ground} material={toon('#ffffff', { vc: true, flat: true })} receiveShadow />
+      <Birds3D f={f} centre={[0, 0, 30]} n={14} r={26} h={13} />
       <mesh position={[0, 0.05, 20]} rotation={[-Math.PI / 2, 0, 0]} material={toon('#C8A878')} receiveShadow><planeGeometry args={[30, 70]} /></mesh>
       {[-8, 0, 8].map((x, i) => <Target key={i} at={[x, 0, 46]} />)}
       {[-1, 1].map((sd) => [0, 1, 2, 3].map((k) => <Flag key={sd + '' + k} at={[sd * 17, 10, 4 + k * 14]} f={f + k * 7} w={5} h={3} c={k % 2 ? '#C8202A' : '#F2A020'} />))}
@@ -62,29 +64,74 @@ export const ArcheryGround: React.FC<{ f: number; time?: SkyTime }> = ({ f, time
   );
 };
 
-/** hunting dog (Pandavas'), facing -z. bark 0..1 opens the jaw; arrows = show the 7 arrows filling its mouth */
-export const Dog: React.FC<{ at: V3; f: number; rotY?: number; s?: number; bark?: number; arrows?: boolean }> = ({ at, f, rotY = 0, s = 1, bark = 0, arrows }) => {
-  const sph = useMemo(() => new THREE.SphereGeometry(1, 20, 14), []);
-  const leg = useMemo(() => new THREE.CapsuleGeometry(0.28, 1.6, 4, 8), []);
-  const c = toon('#A8703A'), cl = toon('#E8D0A8'), dark = toon('#3A2418');
-  const jaw = arrows ? 0.35 : bark * Math.abs(Math.sin(f / 3)) * 0.5;
+/** realistic hunting dog (Indian pariah type): deep chest, tucked waist, articulated legs with real joints and paws,
+ *  long muzzle, erect ears, curled tail, tan coat with pale chest/belly and darker saddle. Faces -z.
+ *  walk = walking cycle; bark 0..1 opens the jaw; arrows = seven arrows packed across the mouth, keeping it shut. */
+export const Dog: React.FC<{ at: V3; f: number; rotY?: number; s?: number; bark?: number; arrows?: boolean; walk?: boolean }> = ({ at, f, rotY = 0, s = 1, bark = 0, arrows, walk }) => {
+  const sph = useMemo(() => new THREE.SphereGeometry(1, 28, 20), []);
+  const tan = toon('#B07A44'), pale = toon('#EAD3AE'), saddle = toon('#7A4E28'), dark = toon('#1E1410');
+  const tube = (pts: [number, number, number][], r: number) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q))), 24, r, 10);
+  const tail = useMemo(() => tube([[0, 0, 0], [0, 0.6, 0.6], [0, 1.6, 0.9], [0, 2.3, 0.5], [0, 2.4, -0.1]], 0.2), []);
+  const neck = useMemo(() => tube([[0, -0.3, 0.3], [0, 0.35, -0.35], [0, 0.8, -0.95]], 0.46), []);
+  const jaw = arrows ? 0 : bark * Math.abs(Math.sin(f / 2.5)) * 0.45;
+  const ph = f / 4;
+  /* one leg: thigh (thick, tapered) -> lower leg -> pastern -> paw. front legs nearly straight, hind legs with a hock */
+  const Leg: React.FC<{ x: number; z: number; hind?: boolean; phase: number }> = ({ x, z, hind, phase }) => {
+    const sw = walk ? Math.sin(ph + phase) * 0.35 : 0;
+    // one continuous limb: hip -> knee/elbow -> hock/wrist -> paw (no separate balloon segments)
+    const geoL = useMemo(() => tube(hind
+      ? [[0, 0, 0], [0, -0.9, -0.35], [0, -1.7, 0.25], [0, -2.5, 0.35], [0, -2.95, 0.2]]
+      : [[0, 0, 0], [0, -1.0, 0.05], [0, -2.0, 0.0], [0, -2.7, -0.05], [0, -2.95, -0.15]], 0.17), [hind]);
+    return (
+      <group position={[x, 3.0, z]} rotation={[sw, 0, 0]}>
+        <mesh geometry={sph} material={tan} scale={hind ? [0.38, 0.9, 0.62] : [0.3, 0.8, 0.45]} position={[0, -0.45, hind ? -0.05 : 0]} />
+        <mesh geometry={geoL} material={tan} />
+        <mesh geometry={sph} material={pale} scale={[0.22, 0.12, 0.32]} position={[0, -2.98, hind ? 0.05 : -0.3]} />
+      </group>
+    );
+  };
   return (
     <group position={at} rotation={[0, rotY, 0]} scale={s}>
-      <Ink geo={sph} mat={c} scale={[1.2, 1.15, 2.4]} position={[0, 2.9, 0]} w={0.04} />
-      <Ink geo={sph} mat={cl} scale={[0.9, 0.85, 1.2]} position={[0, 2.7, -1.6]} w={0.04} />
-      <group position={[0, 3.8, -2.6]}>
-        <Ink geo={sph} mat={c} scale={[0.85, 0.85, 0.95]} w={0.04} />
-        <mesh geometry={sph} material={cl} scale={[0.5, 0.36, 0.8]} position={[0, -0.2, -0.95]} />
-        <group position={[0, -0.45, -0.7]} rotation={[jaw, 0, 0]}><mesh geometry={sph} material={cl} scale={[0.42, 0.16, 0.7]} position={[0, -0.05, -0.3]} /></group>
-        <mesh geometry={sph} material={dark} scale={0.14} position={[0, -0.1, -1.72]} />
-        {[-1, 1].map((sd) => <mesh key={sd} geometry={sph} material={dark} scale={0.1} position={[sd * 0.38, 0.22, -0.78]} />)}
-        {[-1, 1].map((sd) => <mesh key={'e' + sd} geometry={sph} material={toon('#7A4A22')} scale={[0.22, 0.55, 0.1]} position={[sd * 0.62, 0.55, 0.05]} rotation={[0, 0, sd * 0.4]} />)}
-        {arrows && Array.from({ length: 7 }, (_, k) => <group key={k} position={[(k - 3) * 0.09, -0.32 + (k % 2) * 0.08, -1.2]} rotation={[Math.PI / 2 - 0.1, (k - 3) * 0.12, 0]}>
-          <mesh material={toon('#8A6A3A')}><cylinderGeometry args={[0.03, 0.03, 2.2, 4]} /></mesh>
-          <mesh position={[0, -1.1, 0]} material={toon('#E8E0D0')}><boxGeometry args={[0.02, 0.5, 0.2]} /></mesh></group>)}
+      {/* torso: deep chest + tucked waist + rump */}
+      <Ink geo={sph} mat={tan} scale={[0.82, 0.98, 1.3]} position={[0, 3.45, -1.05]} w={0.03} />
+      <Ink geo={sph} mat={tan} scale={[0.7, 0.72, 2.3]} position={[0, 3.55, 0.05]} w={0.03} />
+      <Ink geo={sph} mat={tan} scale={[0.72, 0.82, 1.1]} position={[0, 3.6, 1.15]} w={0.03} />
+      <mesh geometry={sph} material={saddle} scale={[0.62, 0.36, 2.1]} position={[0, 4.12, 0.1]} />
+      <mesh geometry={sph} material={pale} scale={[0.56, 0.72, 0.6]} position={[0, 3.2, -1.9]} />
+      <mesh geometry={sph} material={pale} scale={[0.5, 0.3, 1.3]} position={[0, 2.82, -0.2]} />
+      {/* neck + head */}
+      <group position={[0, 4.0, -1.75]}>
+        <mesh geometry={neck} material={tan} />
+        <group position={[0, 1.0, -1.3]} rotation={[-0.1 + (walk ? Math.sin(ph * 2) * 0.03 : 0), 0, 0]}>
+          <Ink geo={sph} mat={tan} scale={[0.72, 0.68, 0.82]} w={0.03} />
+          {/* muzzle (upper) */}
+          <mesh geometry={sph} material={tan} scale={[0.4, 0.32, 0.78]} position={[0, -0.18, -0.95]} />
+          <mesh geometry={sph} material={pale} scale={[0.36, 0.22, 0.62]} position={[0, -0.3, -1.08]} />
+          <mesh geometry={sph} material={dark} scale={[0.17, 0.13, 0.12]} position={[0, -0.08, -1.7]} />
+          {/* lower jaw */}
+          <group position={[0, -0.38, -0.55]} rotation={[jaw, 0, 0]}><mesh geometry={sph} material={pale} scale={[0.3, 0.13, 0.62]} position={[0, -0.04, -0.5]} />
+            {jaw > 0.05 && <mesh geometry={sph} material={toon('#C8505A')} scale={[0.2, 0.06, 0.4]} position={[0, 0.06, -0.55]} />}</group>
+          {/* eyes with catch-light, brows */}
+          {[-1, 1].map((sd) => <group key={sd} position={[sd * 0.34, 0.12, -0.62]}>
+            <mesh geometry={sph} material={toon('#3A220E')} scale={[0.11, 0.1, 0.06]} />
+            <mesh geometry={sph} material={toon('#FFFFFF')} scale={0.03} position={[0.03, 0.03, -0.05]} />
+            <mesh geometry={sph} material={saddle} scale={[0.14, 0.04, 0.05]} position={[0, 0.13, 0.01]} rotation={[0, 0, sd * 0.2]} /></group>)}
+          {/* erect ears */}
+          {[-1, 1].map((sd) => <group key={'e' + sd} position={[sd * 0.42, 0.55, 0.05]} rotation={[0.15, 0, sd * -0.25]}>
+            <mesh material={tan}><coneGeometry args={[0.28, 0.75, 4]} /></mesh>
+            <mesh position={[0, -0.05, -0.06]} material={toon('#E8B898')}><coneGeometry args={[0.16, 0.5, 4]} /></mesh></group>)}
+          {/* seven arrows packed across the mouth (shut) */}
+          {arrows && Array.from({ length: 7 }, (_, k) => <group key={k} position={[0, -0.34 + (k % 2) * 0.07, -0.72 - k * 0.12]} rotation={[0, 0, Math.PI / 2 + (k - 3) * 0.09]}>
+            <mesh material={toon('#8A6A3A')}><cylinderGeometry args={[0.035, 0.035, 2.6, 5]} /></mesh>
+            <mesh position={[0, 1.38, 0]} material={toon('#B8B8C0')}><coneGeometry args={[0.07, 0.22, 6]} /></mesh>
+            <mesh position={[0, -1.2, 0]} material={toon(k % 2 ? '#E8E0D0' : '#C8202A')}><boxGeometry args={[0.02, 0.4, 0.18]} /></mesh></group>)}
+        </group>
       </group>
-      {[[-0.7, -1.4], [0.7, -1.4], [-0.7, 1.5], [0.7, 1.5]].map(([x, z], i) => <mesh key={i} geometry={leg} material={c} position={[x, 1.1, z]} rotation={[Math.sin(f / 4 + i * 1.6) * 0.15, 0, 0]} />)}
-      <mesh geometry={leg} material={c} position={[0, 3.6, 2.6]} rotation={[-0.9 + Math.sin(f / 3) * 0.3, 0, 0]} scale={[0.7, 0.8, 0.7]} />
+      {/* legs */}
+      <Leg x={-0.5} z={-1.45} phase={0} /><Leg x={0.5} z={-1.45} phase={Math.PI} />
+      <Leg x={-0.5} z={1.4} hind phase={Math.PI} /><Leg x={0.5} z={1.4} hind phase={0} />
+      {/* curled tail */}
+      <group position={[0, 3.95, 2.15]} rotation={[0.2 + (walk ? Math.sin(ph * 2) * 0.15 : Math.sin(f / 6) * 0.1), 0, 0]}><mesh geometry={tail} material={tan} /><mesh geometry={sph} material={pale} scale={0.24} position={[0, 2.4, -0.1]} /></group>
     </group>
   );
 };
@@ -125,6 +172,7 @@ export const KhandsaTemple: React.FC<{ f: number; children?: React.ReactNode }> 
   return (
     <group>
       <Sun time="day" /><Clouds f={f} time="day" radius={600} height={150} /><SunGlow at={[-300, 260, 1200]} time="day" size={60} />
+      <Birds3D f={f} centre={[0, 0, 25]} n={14} r={26} h={13} />
       <mesh geometry={ground} material={toon('#ffffff', { vc: true, flat: true })} receiveShadow />
       <group position={[0, 0, 14]}>
         <mesh position={[0, 0.6, 0]} material={toon('#E8E2D6')} receiveShadow castShadow><boxGeometry args={[14, 1.2, 12]} /></mesh>
