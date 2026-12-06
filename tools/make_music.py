@@ -62,10 +62,67 @@ def dhyan(D):
     buf = tanpura_cycle(130.8, D, pluck=1.8) * 0.8
     for s in np.arange(0.5, D, 8): mix_at(buf, bell(), s, 0.25)
     return buf
+
+# ---------- krodh v2: cinematic tandav (more natural drums, reverb, dark drone, build-ups) ----------
+from scipy.signal import butter, lfilter, fftconvolve
+def lp(x, fc, o=2): b, a = butter(o, fc / (SR / 2)); return lfilter(b, a, x)
+def hp(x, fc, o=2): b, a = butter(o, fc / (SR / 2), 'high'); return lfilter(b, a, x)
+def bp(x, lo, hi, o=2): b, a = butter(o, [lo / (SR / 2), hi / (SR / 2)], 'band'); return lfilter(b, a, x)
+def reverb(x, sec=1.8, wet=0.28, seed=5):
+    n = int(sec * SR); rng = np.random.default_rng(seed); ir = rng.normal(0, 1, n) * np.exp(-np.arange(n) / SR * 3.2)
+    ir = lp(ir, 5000); ir /= np.abs(ir).sum() ** 0.5 * 20
+    return x * (1 - wet) + fftconvolve(x, ir)[:len(x)] * wet * 4
+def dhol_bass(hard=1.0):  # dagga side: deep boom with pitch glide + skin slap
+    n = int(0.7 * SR); t = np.arange(n) / SR; f = 55 + 70 * np.exp(-t * 18)
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 5.5)
+    slap = bp(np.random.default_rng(3).normal(0, 1, n), 150, 900) * np.exp(-t * 60) * 0.6
+    return (body + slap) * hard
+def dhol_tilli(hard=1.0):  # thin stick side: sharp crack
+    n = int(0.25 * SR); t = np.arange(n) / SR
+    tone = np.sin(2 * np.pi * 310 * t) * np.exp(-t * 26) * 0.5
+    crack = bp(np.random.default_rng(4).normal(0, 1, n), 1200, 5000) * np.exp(-t * 70)
+    return (tone + crack) * hard
+def damru_hit(f=520, seed=0):  # small two-headed drum struck by beads: pitched knock + rattle
+    n = int(0.12 * SR); t = np.arange(n) / SR
+    knock = np.sin(2 * np.pi * (f * (1 + 0.35 * np.exp(-t * 60))) * t) * np.exp(-t * 38)
+    rattle = bp(np.random.default_rng(seed).normal(0, 1, n), 2000, 6000) * np.exp(-t * 45) * 0.35
+    return knock + rattle
+def damru_roll2(dur, rate=16):
+    n = int(dur * SR); out = np.zeros(n); step = SR / rate
+    for j in range(int(n / step)):
+        p = int(j * step); h = damru_hit(470 if j % 2 else 560, seed=j); m = min(len(h), n - p)
+        out[p:p + m] += h[:m] * (0.6 + 0.4 * (j / max(1, n / step)))  # crescendo
+    return out
+def drone(f0, D):  # dark sustained drone: detuned saws through a slowly opening low-pass
+    t = np.arange(int(D * SR)) / SR
+    saw = sum((np.mod(f0 * d * t, 1) * 2 - 1) for d in (1, 1.004, 0.996, 2.003))
+    sub = np.sin(2 * np.pi * f0 / 2 * t) * 0.8
+    out = lp(saw * 0.25, 600) + sub
+    return out * (0.6 + 0.4 * np.minimum(1, t / max(1, D * 0.6)))
+def swell(dur=2.0):  # reverse-cymbal style riser
+    n = int(dur * SR); x = hp(np.random.default_rng(9).normal(0, 1, n), 3000)
+    return x * np.linspace(0, 1, n) ** 3
+def krodh2(D):
+    buf = np.zeros(int(D * SR)); bpm = 132; beat = 60 / bpm; bar = beat * 4
+    buf += drone(69.3, D) * 0.35 + tanpura_cycle(138.6, D, pluck=1.4) * 0.35
+    # tandav groove: DHA . ge DHA | na ti DHA ka   (B = bass, T = tilli)
+    patt = [('B', 0), ('T', 0.75), ('B', 1), ('T', 1.5), ('T', 2), ('B', 2.5), ('B', 3), ('T', 3.5)]
+    k = 0; t0 = 0.0
+    while t0 < D:
+        inten = min(1.0, 0.55 + t0 / D)
+        for kind, off in patt:
+            tt = t0 + off * beat
+            mix_at(buf, dhol_bass(1.0 if off == 0 else 0.75) if kind == 'B' else dhol_tilli(0.8), tt, 0.85 * inten)
+        if k % 2 == 1: mix_at(buf, damru_roll2(bar * 0.5), t0 + bar * 0.5, 0.55 * inten)
+        if k % 4 == 3: mix_at(buf, swell(bar), t0, 0.18)
+        if k % 4 == 0: mix_at(buf, shankh(min(2.5, D - t0), f=207.6), t0, 0.22)
+        t0 += bar; k += 1
+    return reverb(buf, 1.6, 0.25)
+
 if __name__ == '__main__':
     mood, D, out = sys.argv[1], float(sys.argv[2]), sys.argv[3]
-    x = {'krodh': krodh, 'dhyan': dhyan}[mood](D)
-    x = np.tanh(x * 1.2); x /= np.abs(x).max() + 1e-9; x *= 0.89
+    x = {'krodh': krodh2, 'krodh_old': krodh, 'dhyan': dhyan}[mood](D)
+    x = hp(x, 35); x /= np.abs(x).max() + 1e-9; x = np.tanh(x * 1.05) / np.tanh(1.05); x *= 0.89
     fade = int(SR * 1.0); x[-fade:] *= np.linspace(1, 0, fade)
     st = np.stack([x, np.roll(x, 220)], 1)  # light stereo width
     with wave.open(out, 'wb') as w:
