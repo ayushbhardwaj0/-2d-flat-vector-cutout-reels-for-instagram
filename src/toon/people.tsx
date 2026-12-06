@@ -415,7 +415,7 @@ export type Head = 'kirit' | 'mukut' | 'asura' | 'sage' | 'deva' | 'helmet' | 's
 const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boolean }> = ({ kind, hair, open, hoops }) => {
   const g = geo();
   const hairM = toon(hair);
-  const moonG = useMemo(() => { const R = 0.6, r = 0.52, d = 0.26, xi = (d * d + R * R - r * r) / (2 * d), yi = Math.sqrt(R * R - xi * xi), t0 = Math.atan2(yi, xi), t1 = Math.atan2(yi, xi - d);
+  const moonG = useMemo(() => { const R = 0.6, r = 0.56, d = 0.18, xi = (d * d + R * R - r * r) / (2 * d), yi = Math.sqrt(R * R - xi * xi), t0 = Math.atan2(yi, xi), t1 = Math.atan2(yi, xi - d);
     const sh = new THREE.Shape(); const N = 40; for (let i = 0; i <= N; i++) { const t = t0 + (i / N) * (Math.PI * 2 - 2 * t0); i ? sh.lineTo(R * Math.cos(t), R * Math.sin(t)) : sh.moveTo(R * Math.cos(t), R * Math.sin(t)); }
     for (let i = N; i >= 0; i--) { const t = t1 + (i / N) * (Math.PI * 2 - 2 * t1); sh.lineTo(d + r * Math.cos(t), r * Math.sin(t)); }
     return new THREE.ExtrudeGeometry(sh, { depth: 0.08, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 2 }); }, []);
@@ -455,7 +455,7 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
         <mesh geometry={g.sph} scale={[0.62, 1.0, 0.6]} position={[0, 1.6, 0.25]} material={hairM} />
         <mesh geometry={g.sph} scale={[0.32, 0.4, 0.32]} position={[0, 2.75, 0.25]} material={hairM} />
         {Array.from({ length: 46 }, (_, i) => { const t = i / 46, a = t * Math.PI * 2 * 2.6, rr = 0.8 - t * 0.42; return <mesh key={'r' + i} geometry={g.sph} scale={0.1} position={[Math.cos(a) * rr, 1.05 + t * 1.5, 0.25 + Math.sin(a) * rr]} material={toon('#7A3A1A')} />; })}
-        <group position={[1.05, 1.5, -0.62]} rotation={[0, -0.35, 0]} scale={[-1.1, 1.1, 1.1]}><mesh geometry={moonG} rotation={[0, 0, 3.3]} material={toon('#F4F6FF', { emissive: '#C8D8FF', ei: 0.5 })} /></group>
+        <group position={[1.1, 1.55, -0.62]} rotation={[0, -0.35, 0]} scale={[-1.3, 1.3, 1.3]}><mesh geometry={moonG} rotation={[0, 0, 3.95]} material={toon('#F4F6FF', { emissive: '#C8D8FF', ei: 0.5 })} /></group>
         <group position={[0, 2.95, 0.25]}>{[0].map((k) => <mesh key={k} geometry={gangaG} scale={[-0.85, 0.9, 0.85]} rotation={[0, 0.5, 0]} material={toon('#9CD8FF', { emissive: '#5AB0F0', ei: 0.45 })} />)}
           <mesh geometry={g.sph} scale={[0.2, 0.14, 0.2]} material={toon('#E4F4FF', { emissive: '#9AD0F8', ei: 0.5 })} />
           {Array.from({ length: 7 }, (_, i) => <mesh key={'d' + i} geometry={g.sph} scale={0.05 + (i % 3) * 0.015} position={[Math.cos(i * 0.9) * 0.28, 0.55 + (i % 4) * 0.14, Math.sin(i * 0.9) * 0.2]} material={toon('#E4F4FF', { emissive: '#9AD0F8', ei: 0.5 })} />)}</group>
