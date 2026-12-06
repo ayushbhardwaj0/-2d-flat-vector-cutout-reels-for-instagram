@@ -97,7 +97,17 @@ const TagTitle: React.FC<{ title: string; len: number }> = ({ title, len }) => {
   const raw = title.split(/\s+/).slice(0, 4), braced = /\{/.test(title);
   const Q = ['क्यों?', 'क्यों', 'किसने', 'कैसे', 'क्या', 'कौन', 'कब', 'कहाँ'];
   const hi = raw.map((w, i) => braced ? w.startsWith('{') : (i === 0 || w.length >= 4) && !Q.includes(w) && w.length > 2);
-  const words = raw.map((w) => w.replace(/[{}]/g, '')), rows = words.length > 1 ? [words.slice(0, -1), words.slice(-1)] : [words];
+  // box colour by meaning (reference reel): blue = Vishnu-family deities / divine weapons, purple = sages / maya / mystery, red = asuras / death / curse / anger, else yellow.
+  // force a colour with {b:word} {p:word} {r:word} {y:word}
+  const BLUE = ['विष्णु', 'नारायण', 'कृष्ण', 'श्रीकृष्ण', 'राम', 'श्रीराम', 'हरि', 'केशव', 'माधव', 'पाशुपत', 'सुदर्शन', 'ब्रह्मास्त्र', 'अस्त्र'];
+  const PURPLE = ['मुनि', 'ऋषि', 'महर्षि', 'माया', 'मायावी', 'रहस्य', 'तपस्या', 'तप', 'योगी', 'साधु', 'गुरु'];
+  const RED = ['असुर', 'राक्षस', 'दानव', 'दैत्य', 'मृत्यु', 'श्राप', 'शाप', 'भस्म', 'क्रोध', 'युद्ध', 'वध', 'मारा', 'मौत', 'रावण', 'कंस'];
+  const strip = (w: string) => w.replace(/[{}]/g, '').replace(/^[bpry]:/, '');
+  const base = (w: string) => strip(w).replace(/[!?,.।…]+$/g, '');
+  const tone = raw.map((w, i) => { const m = w.match(/^\{([bpry]):/); if (m) return m[1]; if (!hi[i]) return 'w'; const b = base(w);
+    return BLUE.includes(b) ? 'b' : PURPLE.includes(b) ? 'p' : RED.includes(b) ? 'r' : 'y'; });
+  const BG: Record<string, string> = { y: 'linear-gradient(#FFE070,#F0B830)', b: 'linear-gradient(#A8C8F4,#7FA6E2)', p: 'linear-gradient(#CDB0F0,#A98AD8)', r: 'linear-gradient(#F4A090,#DC5A48)', w: '#FBF7EE' };
+  const words = raw.map(strip), rows = words.length > 1 ? [words.slice(0, -1), words.slice(-1)] : [words];
   const out = interpolate(f, [len - 4, len], [1, 0], clamp);
   let n = 0;
   return (
@@ -105,8 +115,8 @@ const TagTitle: React.FC<{ title: string; len: number }> = ({ title, len }) => {
       {rows.map((r, ri) => (
         <div key={ri} style={{ display: 'flex', gap: 6 }}>
           {r.map((w) => { const i = n++; const k = Math.min(1.2, spring({ frame: f - i * 3, fps: FPS, config: { damping: 9, stiffness: 200, mass: 0.6 } }));
-            const small = w.length <= 2, yel = hi[i];
-            return <div key={i} style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: small ? 27 : 32, padding: '2px 11px 0', lineHeight: 1.35, color: '#161616', background: yel ? 'linear-gradient(#FFE070,#F0B830)' : '#FBF7EE', border: '3px solid #161616', borderRadius: 5, boxShadow: '3px 4px 0 #161616, 0 6px 12px rgba(0,0,0,0.3)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
+            const small = w.length <= 2;
+            return <div key={i} style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: small ? 27 : 32, padding: '2px 11px 0', lineHeight: 1.35, color: '#161616', background: BG[tone[i]], border: '3px solid #161616', borderRadius: 5, boxShadow: '3px 4px 0 #161616, 0 6px 12px rgba(0,0,0,0.3)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
         </div>
       ))}
     </div>
