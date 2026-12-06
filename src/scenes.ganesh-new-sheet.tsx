@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { useCurrentFrame } from 'remotion';
 import { Scene3D, CamRig, V3, toon } from './toon/kit3d';
 import { Character, GANESHA, SHANI, INDRA, ArmPose, PARVATI, VISHNU, SHIVA } from './toon/people';
-import { BALAK, BALAK_GAJA, BABY_ARMS, Garuda, Elephant3D, RiverBank, LightOrb } from './toon/ganesh';
+import { BALAK, BALAK_GAJA, BABY_ARMS, Garuda, GarudaBird, Elephant3D, RiverBank, LightOrb } from './toon/ganesh';
 import { Simhasan } from './scenes.shivparvati-throne';
 import { Kailash } from './scenes.shiva-sheet';
 import { SKY, SKY_FOG, Clouds } from './toon/sky';
@@ -57,8 +57,8 @@ const LIST: React.FC<SP>[] = [
   mk('महादेव · मौन', 'कैलाश पर शांत खड़े · उत्सव शोक में बदला', SKY_K, ['#C8CED8', 900, 4200], (f) => <><Kailash f={f} /><Character look={SHIVA} f={f} at={[0, 0, 0]} expr="sad" pose={{ arms: SH_ARMS }} /></>, [0, 9, -30], [0, 7.5, 0], 44),
   mk('बाल गणेश · माता की गोद', 'पुण्यक व्रत का फल · कैलाश पर उत्सव', SKY_K, ['#C8CED8', 900, 4200], (f) => PARV(f, <Character look={BALAK} f={f} at={[0.3, BH + 1.6, -2.4]} s={0.55} expr="smile" pose={{ sit: 1, arms: BABY_ARMS }} />), [0, 12, -30], [0, 9, 0], 44),
   mk('बाल गणेश · क्लोज़अप', 'मानव मुख वाला दिव्य बालक', SKY_K, ['#C8CED8', 900, 4200], (f) => PARV(f, <Character look={BALAK} f={f} at={[0.3, BH + 1.6, -2.4]} s={0.55} expr="smile" pose={{ sit: 1, arms: BABY_ARMS }} />), [0, 11.5, -16], [0, 10.5, 0], 40),
-  mk('गरुड़ पर भगवान विष्णु', 'स्वर्ण देह · लाल पंख · चोंच · मुकुट', 'linear-gradient(#5A9AE0 0%,#9CC8F0 60%,#E8F2FA 100%)', ['#E8F2FA', 300, 1400], (f) => <Garuda f={f} at={[0, 2, 0]} pitch={-0.55} rider={<Character look={VISHNU} f={f} at={[0, 0, 0]} s={0.75} expr="calm" pose={{ sit: 1, arms: V_ARMS }} />} />, [0, 12, -42], [0, 10, 0], 46),
-  mk('गरुड़ · क्लोज़अप', 'विष्णु वाहन · पक्षीराज', 'linear-gradient(#5A9AE0 0%,#9CC8F0 60%,#E8F2FA 100%)', ['#E8F2FA', 300, 1400], (f) => <Garuda f={f} at={[0, 2, 0]} pitch={-0.2} flap={0.4} />, [0, 11, -18], [0, 10, 0], 42),
+  mk('गरुड़ पर भगवान विष्णु', 'गरुड़ की पीठ पर विराजमान · चील जैसे विशाल पंख', 'linear-gradient(#E89A3A 0%,#F2C070 45%,#F8E2B0 100%)', ['#F8E2B0', 300, 1400], (f) => <GarudaBird f={f} at={[0, 0, 0]} rotY={-0.6} rider={<Character look={VISHNU} f={f} at={[0, 0, 0]} s={0.6} rotY={0.35} expr="smile" pose={{ sit: 1, arms: V_ARMS }} />} />, [0, 6, -30], [0, 4.5, 0], 44),
+  mk('गरुड़ · क्लोज़अप', 'गरुड़ मुख · नमस्कार मुद्रा', 'linear-gradient(#E89A3A 0%,#F2C070 45%,#F8E2B0 100%)', ['#F8E2B0', 300, 1400], (f) => <GarudaBird f={f} at={[0, 0, 0]} rotY={-0.35} flap={0.4} />, [-5, 5, -22], [0, 2.5, -2], 40),
   mk('पुष्पभद्रा नदी · युवा हाथी', 'उत्तर की ओर सिर करके सोया', 'linear-gradient(#E8A070 0%,#F0C8A0 50%,#F4E0C8 100%)', ['#F4E0C8', 300, 1400], (f) => <><RiverBank f={f} /><Elephant3D f={f} at={[0, 0, 0]} rotY={1.25} s={1.1} /></>, [9, 8, -34], [-2, 3, 0], 44),
   mk('गजमुख बाल गणेश', 'विष्णु ने जोड़ा हाथी का सिर · नया जीवन', SKY_K, ['#C8CED8', 900, 4200], (f) => PARV(f, <><Character look={BALAK_GAJA} f={f} at={[0.3, BH + 1.6, -2.4]} s={0.55} expr="smile" pose={{ sit: 1, arms: BABY_ARMS }} /><LightOrb at={[4, 15, -2]} s={0.5} f={f} /></>), [0, 11.5, -17], [0, 10.5, 0], 40),
 ];
