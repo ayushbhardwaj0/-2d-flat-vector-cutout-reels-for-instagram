@@ -85,7 +85,7 @@ const KaraokeCaption: React.FC<{ cap: Cap; len: number }> = ({ cap, len }) => {
   const out = interpolate(f, [len - 3, len], [1, 0], clamp);
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, top: 548, display: 'flex', justifyContent: 'center', opacity: Math.min(1, pop) * out, transform: `scale(${0.9 + 0.1 * Math.min(1, pop)})` }}>
-      <div style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: 33, lineHeight: 1.3, textAlign: 'center', whiteSpace: 'nowrap', textShadow: '0 0 3px #000, 0 2px 4px #000, 0 0 8px rgba(0,0,0,0.6)', WebkitTextStroke: '0.6px #1a1008' }}>
+      <div style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: 27, lineHeight: 1.3, textAlign: 'center', whiteSpace: 'nowrap', textShadow: '0 0 3px #000, 0 2px 4px #000, 0 0 8px rgba(0,0,0,0.6)', WebkitTextStroke: '0.6px #1a1008' }}>
         {words.map((w, i) => <span key={i} style={{ color: i === active ? '#FFC83A' : '#FFFFFF', display: 'inline-block', margin: '0 4px', transform: i === active ? 'scale(1.06)' : undefined }}>{w}</span>)}
       </div>
     </div>
@@ -103,7 +103,7 @@ const TagTitle: React.FC<{ title: string; len: number }> = ({ title, len }) => {
         <div key={ri} style={{ display: 'flex', gap: 6 }}>
           {r.map((w) => { const i = n++; const k = Math.min(1.2, spring({ frame: f - i * 3, fps: FPS, config: { damping: 9, stiffness: 200, mass: 0.6 } }));
             const small = w.length <= 2;
-            return <div key={i} style={{ fontFamily: 'Rozha', fontSize: small ? 34 : 42, padding: '0 12px', lineHeight: 1.35, color: '#3A2410', background: small ? '#FFFFFF' : 'linear-gradient(#FBEBC6,#EFD49A)', border: '2.5px solid #4A2C12', borderRadius: 4, boxShadow: '0 3px 0 #2A1808, 0 6px 10px rgba(0,0,0,0.35)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
+            return <div key={i} style={{ fontFamily: 'Rozha', fontSize: small ? 28 : 34, padding: '0 10px', lineHeight: 1.35, color: '#3A2410', background: small ? '#FFFFFF' : 'linear-gradient(#FBEBC6,#EFD49A)', border: '2.5px solid #4A2C12', borderRadius: 4, boxShadow: '0 3px 0 #2A1808, 0 6px 10px rgba(0,0,0,0.35)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
         </div>
       ))}
     </div>

@@ -85,6 +85,8 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 
 27. **Natural bodies + living nature (user, Dec 2026):** arms are slim and natural (no body-builder arms), straight, never crooked. Animals must look real: e.g. `Dog` (ekl.tsx) has a deep chest, tucked waist, continuous jointed legs, long muzzle, erect ears, curled tail, coat shades. Every grass / forest / garden / village set has realistic flying birds (`Birds3D` in fx.tsx: green parrots with long tails + sparrows, flapping, circling low enough to cross the frame) — already built into Ashram, DeepForest, ArcheryGround, KhandsaTemple, SwargLok.
 
+28. **Cinematic framing + motion (user, Dec 2026):** characters must not look too big on a phone: `CamRig` automatically pulls close shots back (+up to 6 units) and adds a gentle hand-held float on every shot (film/game feel); frame faces as medium close-ups (head + chest), never crowns cut off. Walking characters use `pose.walk: 1` (body bob, sway, stepping feet, arm swing) — never slide a still character. Captions are 27 px (karaoke) and tag titles 34 px so they don't dominate the screen. Shadows use plain PCF (faster than soft, same look).
+
 ## Procedure
 0. **Environment:** `node -v` (>=18), `ffmpeg -version`, `python3 -c "import numpy, PIL"` (else `pip install numpy pillow --break-system-packages`), a browser for Remotion: `ls /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell` or `which chromium google-chrome`; else `npx remotion browser ensure`. If no browser can run, tell the user (Hindi) that video cannot be rendered here and stop. Use `--concurrency` = min(`nproc`, 2).
 1. **Get the LATEST kit from GitHub first (always).** The user keeps every update in the GitHub repo `ayushbhardwaj0/-2d-flat-vector-cutout-reels-for-instagram` (code at the repo root, newest rules in `skill/mythology-viral-kit/SKILL.md`), so they never have to re-upload this skill. Clone it:
@@ -561,7 +563,7 @@ const KaraokeCaption: React.FC<{ cap: Cap; len: number }> = ({ cap, len }) => {
   const out = interpolate(f, [len - 3, len], [1, 0], clamp);
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, top: 548, display: 'flex', justifyContent: 'center', opacity: Math.min(1, pop) * out, transform: `scale(${0.9 + 0.1 * Math.min(1, pop)})` }}>
-      <div style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: 33, lineHeight: 1.3, textAlign: 'center', whiteSpace: 'nowrap', textShadow: '0 0 3px #000, 0 2px 4px #000, 0 0 8px rgba(0,0,0,0.6)', WebkitTextStroke: '0.6px #1a1008' }}>
+      <div style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: 27, lineHeight: 1.3, textAlign: 'center', whiteSpace: 'nowrap', textShadow: '0 0 3px #000, 0 2px 4px #000, 0 0 8px rgba(0,0,0,0.6)', WebkitTextStroke: '0.6px #1a1008' }}>
         {words.map((w, i) => <span key={i} style={{ color: i === active ? '#FFC83A' : '#FFFFFF', display: 'inline-block', margin: '0 4px', transform: i === active ? 'scale(1.06)' : undefined }}>{w}</span>)}
       </div>
     </div>
@@ -579,7 +581,7 @@ const TagTitle: React.FC<{ title: string; len: number }> = ({ title, len }) => {
         <div key={ri} style={{ display: 'flex', gap: 6 }}>
           {r.map((w) => { const i = n++; const k = Math.min(1.2, spring({ frame: f - i * 3, fps: FPS, config: { damping: 9, stiffness: 200, mass: 0.6 } }));
             const small = w.length <= 2;
-            return <div key={i} style={{ fontFamily: 'Rozha', fontSize: small ? 34 : 42, padding: '0 12px', lineHeight: 1.35, color: '#3A2410', background: small ? '#FFFFFF' : 'linear-gradient(#FBEBC6,#EFD49A)', border: '2.5px solid #4A2C12', borderRadius: 4, boxShadow: '0 3px 0 #2A1808, 0 6px 10px rgba(0,0,0,0.35)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
+            return <div key={i} style={{ fontFamily: 'Rozha', fontSize: small ? 28 : 34, padding: '0 10px', lineHeight: 1.35, color: '#3A2410', background: small ? '#FFFFFF' : 'linear-gradient(#FBEBC6,#EFD49A)', border: '2.5px solid #4A2C12', borderRadius: 4, boxShadow: '0 3px 0 #2A1808, 0 6px 10px rgba(0,0,0,0.35)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
         </div>
       ))}
     </div>
@@ -602,7 +604,8 @@ export const Overlay: React.FC = () => {
             </Sequence>
           ))}
           {CAPS.map((c, i) => {
-            const len = T(c.e + 0.15) - T(c.s);
+            const nxt = CAPS[i + 1]?.s ?? 1e9;
+            const len = Math.max(4, Math.min(T(c.e + 0.15), T(nxt)) - T(c.s));
             return (
               <Sequence key={i} from={T(c.s)} durationInFrames={len}>
                 {CAP_STYLE === 'karaoke' ? <KaraokeCaption cap={c} len={len} /> : <Caption cap={c} len={len} />}
@@ -3979,11 +3982,19 @@ export const shotPath = (f: number, keys: [number, Shot][]): Shot => {
   }
   return keys[keys.length - 1][1];
 };
-export const CamRig: React.FC<{ shot: Shot }> = ({ shot }) => {
+/** cinematic camera: close shots are pulled back a little (characters never too big on a phone screen)
+ *  and every shot gets a gentle hand-held float, like a film / game camera. pullback=false to disable. */
+export const CamRig: React.FC<{ shot: Shot; pullback?: boolean; float?: number }> = ({ shot, pullback = true, float = 1 }) => {
   const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const fr = useCurrentFrame();
   useLayoutEffect(() => {
-    cam.position.set(...shot.pos); cam.fov = shot.fov ?? 50; cam.near = 0.3; cam.far = 6000;
-    cam.updateProjectionMatrix(); cam.lookAt(...shot.look);
+    const [px, py, pz] = shot.pos, [lx, ly, lz] = shot.look;
+    let dx = px - lx, dy = py - ly, dz = pz - lz; const d = Math.hypot(dx, dy, dz) || 1;
+    const d2 = pullback ? d + 6 * (1 - Math.min(1, d / 30)) : d; dx *= d2 / d; dy *= d2 / d; dz *= d2 / d;
+    const a = float * 0.012 * d2, t = fr / 30;
+    cam.position.set(lx + dx + Math.sin(t * 0.7) * a, ly + dy + Math.sin(t * 0.93 + 1.3) * a * 0.6, lz + dz + Math.sin(t * 0.51 + 2.1) * a * 0.5);
+    cam.fov = shot.fov ?? 50; cam.near = 0.3; cam.far = 6000;
+    cam.updateProjectionMatrix(); cam.lookAt(lx + Math.sin(t * 0.61 + 0.5) * a * 0.3, ly + Math.sin(t * 0.83) * a * 0.2, lz);
   });
   return null;
 };
@@ -4083,7 +4094,7 @@ export const Scene3D: React.FC<{ sky?: string; children: React.ReactNode; overla
       <AbsoluteFill style={{ opacity: op }}>
         <AbsoluteFill style={{ background: sky }} />
         {under && <svg width={1080} height={1920} viewBox="0 0 540 960" style={{ position: 'absolute', inset: 0 }}>{under}</svg>}
-        <ThreeCanvas width={1080} height={1920} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} shadows="soft" flat style={{ position: 'absolute', inset: 0, filter: 'saturate(1.12) contrast(1.06)' }}>
+        <ThreeCanvas width={1080} height={1920} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} shadows flat style={{ position: 'absolute', inset: 0, filter: 'saturate(1.12) contrast(1.06)' }}>
           {fog && <fog attach="fog" args={[fog[0], fog[1], fog[2]]} />}
           {children}
           {post && <EffectComposer multisampling={4}><Bloom intensity={0.55} luminanceThreshold={0.82} luminanceSmoothing={0.2} mipmapBlur /></EffectComposer>}
@@ -5457,7 +5468,7 @@ export type Look = {
   dhoti: string; dhotiD: string; sash?: string; chest?: 'bare' | 'armor' | 'kavach' | 'robe' | 'drape'; robe?: string; drape?: string; quiver?: boolean; janeu?: boolean; mono?: string; malas?: number; heads?: number; hairOpen?: boolean;
   necklace?: 'gold' | 'rudraksh' | 'vaijayanti' | 'garland' | 'none'; halo?: string; haloStyle?: 'ring' | 'sun';
 };
-export type Pose = { arms: ArmPose[]; kneel?: number; sit?: number; lean?: number; headTilt?: number; headTurn?: number; bob?: number };
+export type Pose = { arms: ArmPose[]; kneel?: number; sit?: number; walk?: number; lean?: number; headTilt?: number; headTurn?: number; bob?: number };
 export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; rotY?: number; s?: number; expr?: Expr; talk?: number; blink?: boolean; look2?: number; tears?: number }> = ({ look: L, pose, f, at = [0, 0, 0], rotY = 0, s = 1, expr = 'calm', talk = 0, blink = false, look2 = 0, tears = 0 }) => {
   const g = geo();
   const skin = skinMat(L.skin, L.halo ? '#FFF2C8' : '#FFE0C0'), b = L.build ?? 1, h = L.height ?? 1;
@@ -5470,11 +5481,14 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
   const drapeF = useMemo(() => ribbon([[-1.65 * b, 3.75 * h, 0.2], [-1.3 * b, 3.75 * h, -0.65], [-0.55 * b, 2.9 * h, -1.2 * b], [0.35 * b, 1.7 * h, -1.25 * b], [1.15 * b, 0.55, -1.05 * b], [1.35 * b, -0.1, -0.6]], 1.9), [b, h]);
   const drapeB = useMemo(() => ribbon([[-1.65 * b, 3.75 * h, 0.2], [-1.0 * b, 3.3 * h, 1.05 * b], [0.2 * b, 1.9 * h, 1.15 * b], [1.2 * b, 0.4, 0.9 * b]], 1.9), [b, h]);
   const janeuG = useMemo(() => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-1.3 * b, 3.75 * h, -0.2), new THREE.Vector3(-0.6 * b, 3.0 * h, -1.22 * b), new THREE.Vector3(0.4 * b, 1.6 * h, -1.25 * b), new THREE.Vector3(1.25 * b, 0.6, -0.95 * b), new THREE.Vector3(1.4 * b, 0.4, 0.4), new THREE.Vector3(0.4 * b, 2.0 * h, 1.15 * b), new THREE.Vector3(-1.3 * b, 3.75 * h, 0.4)], true), 80, 0.05, 6, true), [b, h]);
+  const walk = pose.walk ?? 0, wph = f * 0.32;
   const four = pose.arms.length > 2;
   const shoulderY = 3.15 * h;
   const armAt = (i: number): V3 => { const side = i % 2 === 0 ? -1 : 1; const upper = i >= 2; return [side * 1.55 * b, shoulderY - (upper ? -0.1 : 0), upper ? 0.35 : 0]; };
+  const bob = walk ? Math.abs(Math.sin(wph)) * 0.28 * walk : 0;
+  const sway = walk ? Math.sin(wph) * 0.035 * walk : Math.sin(f / 50) * 0.012; // walking sway / idle weight shift
   return (
-    <group position={at} rotation={[0, rotY, 0]} scale={s}>
+    <group position={[at[0], at[1] + bob, at[2]]} rotation={[0, rotY, sway]} scale={s}>
       {L.halo && <group position={[0, hipY + 6.3 * h, 1.0]}>
         <sprite scale={[7.5, 7.5, 1]}><spriteMaterial map={glowTex()} color={L.halo} transparent opacity={0.55} depthWrite={false} /></sprite>
         <mesh geometry={g.tor} scale={[2.5, 2.5, 0.6]} material={toon(GOLD_L, { emissive: '#FFC040', ei: 0.45 })} />
@@ -5493,7 +5507,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
             <mesh geometry={g.box} scale={[0.14, 0.12, 2.6]} position={[0.5, -0.05, -1.4]} material={toon(GOLD)} />
           </group>
       : kneel < 0.5
-        ? <group position={[0, hipY, 0]}><Ink geo={dhoti} mat={toon(L.dhoti)} w={0.02} />{[-1, 1].map((sd) => <Ink key={sd} geo={g.sph} mat={skin} scale={[0.45, 0.28, 0.8]} position={[sd * 0.6, -4.85 * h, -0.35]} w={0.04} />)}
+        ? <group position={[0, hipY, 0]}><Ink geo={dhoti} mat={toon(L.dhoti)} w={0.02} />{[-1, 1].map((sd) => <Ink key={sd} geo={g.sph} mat={skin} scale={[0.45, 0.28, 0.8]} position={[sd * 0.6, -4.85 * h + (walk ? Math.max(0, Math.sin(wph) * sd) * 0.35 * walk : 0), -0.35 - (walk ? Math.sin(wph) * sd * 0.9 * walk : 0)]} w={0.04} />)}
             <mesh geometry={g.box} scale={[0.9, 3.6 * h, 0.1]} position={[0, -2.4 * h, -1.42 * b]} material={toon(L.dhotiD)} />
             <mesh geometry={g.box} scale={[0.14, 3.6 * h, 0.12]} position={[0.45, -2.4 * h, -1.44 * b]} material={toon(GOLD)} />
             <mesh geometry={g.tor} scale={[1.42 * b, 1.42 * b, 2.2]} position={[0, -4.55 * h, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD)} />
@@ -5534,7 +5548,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
             </group>))}
         </group>
         {/* arms */}
-        {pose.arms.map((a, i) => <Arm key={i} side={i % 2 === 0 ? -1 : 1} at={armAt(i)} pose={a} skin={skin} f={f} len={(four && i >= 2 ? 0.92 : 1) * h} />)}
+        {pose.arms.map((a, i) => <Arm key={i} side={i % 2 === 0 ? -1 : 1} at={armAt(i)} pose={walk && i < 2 ? { ...a, sx: (a.sx ?? 0) + Math.sin(wph) * 22 * walk * (i % 2 ? -1 : 1) } : a} skin={skin} f={f} len={(four && i >= 2 ? 0.92 : 1) * h} />)}
       </group>
     </group>
   );

@@ -41,9 +41,9 @@ const POINT_AWAY: ArmPose[] = [BOW_HANG, { sx: 60, sz: 55, el: 5 }];
 const TALK_HAND: ArmPose[] = [{ sz: 8, el: 14 }, { sx: 45, sz: 12, el: 45 }];
 
 /* reusable actors */
-const P: React.FC<{ L: Look; f: number; at?: V3; rotY?: number; s?: number; expr?: Expr; talk?: number; arms?: ArmPose[]; kneel?: number; lean?: number; tilt?: number; tears?: number; blink?: boolean }> =
-  ({ L, f, at = [0, 0, 0], rotY = 0, s = 0.9, expr = 'calm', talk = 0, arms = ST, kneel = 0, lean = 0, tilt = 0, tears = 0, blink }) =>
-    <Character look={L} f={f} at={at} rotY={rotY} s={s} expr={expr} talk={talk} tears={tears} blink={blink ?? blinkAt(f + (L === DRONA ? 17 : 0))} pose={{ kneel, lean, headTilt: tilt, arms }} />;
+const P: React.FC<{ L: Look; f: number; at?: V3; rotY?: number; s?: number; expr?: Expr; talk?: number; arms?: ArmPose[]; kneel?: number; lean?: number; tilt?: number; tears?: number; blink?: boolean; walk?: number }> =
+  ({ L, f, at = [0, 0, 0], rotY = 0, s = 0.9, expr = 'calm', talk = 0, arms = ST, kneel = 0, lean = 0, tilt = 0, tears = 0, blink, walk = 0 }) =>
+    <Character look={L} f={f} at={at} rotY={rotY} s={s} expr={expr} talk={talk} tears={tears} blink={blink ?? blinkAt(f + (L === DRONA ? 17 : 0))} pose={{ kneel, lean, headTilt: tilt, arms, walk }} />;
 const Idol: React.FC<{ f: number }> = ({ f }) => <>
   <mesh position={[5, 0.6, 4]}><boxGeometry args={[4, 1.2, 4]} /><meshToonMaterial color="#8A6A4A" /></mesh>
   <Character look={DRONA_CLAY} f={f} at={[5, 1.2, 4]} rotY={0.93} s={0.75} blink pose={{ arms: [BOW_HANG, { sz: 8, el: 12 }] }} />
@@ -117,7 +117,7 @@ const S10: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
     <CamRig shot={sh2(f, dur, { pos: [4, 10, -26], look: [-4, 7.5, 2], fov: 46 }, { pos: [1, 9.5, -20], look: [-4, 7.5, 2], fov: 42 })} />
     <ArcheryGround f={f} />
     <P L={DRONA} f={f} at={[2, 0, 4]} rotY={-0.8} expr="calm" arms={[BOW_HANG, { sz: 8, el: 12 }]} />
-    <P L={EKALAVYA} f={f} at={[-x, Math.abs(Math.sin(f / 5)) * (walking ? 0.25 : 0), 0]} rotY={walking ? -1.5 : 0.9} expr="smile" arms={walking ? [{ sx: Math.sin(f / 5) * 18, sz: 8, el: 15, item: 'bow' }, { sx: -Math.sin(f / 5) * 18, sz: 8, el: 15 }] : NAMASTE} /></Scene3D>; };
+    <P L={EKALAVYA} f={f} at={[-x, 0, 0]} rotY={walking ? -1.5 : 0.9} expr="smile" walk={walking ? 1 : 0} arms={walking ? [{ sz: 8, el: 15, item: 'bow' }, { sz: 8, el: 15 }] : NAMASTE} /></Scene3D>; };
 /* 11 · 40.01–43.26 · Drona: "मैं केवल राजकुमारों का गुरु हूँ। जाओ।" */
 const S11: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useF(t0);
   return <Scene3D sky={SKY.day} fog={FOG_D}><CamRig shot={sh2(f, dur, { pos: [8, 10.5, -2.5], look: [2, 9.7, 4], fov: 40 }, { pos: [7, 10.4, -1.5], look: [2, 9.8, 4], fov: 36 })} />
@@ -126,7 +126,7 @@ const S11: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useF(t0);
 const S12: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const z = interpolate(f, [0, dur], [2, 14], cl);
   return <Scene3D sky={SKY.sunset} fog={FOG_S}><CamRig shot={sh2(f, dur, { pos: [2, 9, -14], look: [0, 6, 8], fov: 46 }, { pos: [1, 9, -12], look: [0, 6, 10], fov: 44 })} />
-    <DeepForest f={f} /><P L={EKALAVYA} f={f} at={[0, Math.abs(Math.sin(f / 5)) * 0.25, z]} rotY={Math.PI} expr="sad" arms={[{ sx: Math.sin(f / 5) * 18, sz: 8, el: 15, item: 'bow' }, { sx: -Math.sin(f / 5) * 18, sz: 8, el: 15 }]} /></Scene3D>; };
+    <DeepForest f={f} /><P L={EKALAVYA} f={f} at={[0, 0, z]} rotY={Math.PI} expr="sad" walk={1} arms={[{ sz: 8, el: 15, item: 'bow' }, { sz: 8, el: 15 }]} /></Scene3D>; };
 /* 13a · 45.52–49.09 · "जंगल में द्रोण की मिट्टी की मूर्ति बनाई" */
 const S13a: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
   const a = interpolate(f, [0, dur], [-0.2, 0.6]);
@@ -157,9 +157,9 @@ const S16: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useF(t0);
     <Dog at={[6, 0, 8]} f={f} rotY={1.4} s={0.9} arrows /></Scene3D>; };
 /* 17 · 64.86–65.98 · "द्रोण जंगल पहुंचे" */
 const S17: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
-  const z = interpolate(f, [0, dur], [-14, -9], cl), b = Math.abs(Math.sin(f / 5)) * 0.25, sw = (k: number) => [{ sx: k * Math.sin(f / 5) * 18, sz: 8, el: 15, item: 'bow' as const }, { sx: -k * Math.sin(f / 5) * 18, sz: 8, el: 15 }];
+  const z = interpolate(f, [0, dur], [-14, -9], cl), b = 0, sw = (_k: number) => [{ sz: 8, el: 15, item: 'bow' as const }, { sz: 8, el: 15 }];
   return <Scene3D sky={SKY.sunset} fog={FOG_S}><CamRig shot={{ pos: [4, 8, z + 18], look: [0, 7, z], fov: 46 }} />
-    <DeepForest f={f} /><P L={DRONA} f={f} at={[-1.5, b, z]} rotY={Math.PI} expr="calm" arms={sw(1)} /><P L={ARJUNA} f={f} at={[2.5, b, z - 2]} rotY={Math.PI} expr="calm" arms={sw(-1)} /></Scene3D>; };
+    <DeepForest f={f} /><P L={DRONA} f={f} at={[-1.5, b, z]} rotY={Math.PI} expr="calm" walk={1} arms={sw(1)} /><P L={ARJUNA} f={f + 6} at={[2.5, b, z - 2]} rotY={Math.PI} expr="calm" walk={1} arms={sw(-1)} /></Scene3D>; };
 /* 18 · 65.98–70.0 · Ekalavya: "गुरुदेव, मैं आपका ही शिष्य हूँ, एकलव्य।" */
 const S18: React.FC<SP> = ({ t0, dur }) => { const { f, t } = useF(t0);
   return <Scene3D sky={SKY.sunset} fog={FOG_S}><CamRig shot={sh2(f, dur, { pos: [4, 7.8, -8], look: [-0.8, 5.8, 1.2], fov: 46 }, { pos: [3.2, 7.5, -6.6], look: [-1.0, 5.9, 0.8], fov: 44 })} />

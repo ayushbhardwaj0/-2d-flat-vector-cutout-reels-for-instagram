@@ -33,11 +33,19 @@ export const shotPath = (f: number, keys: [number, Shot][]): Shot => {
   }
   return keys[keys.length - 1][1];
 };
-export const CamRig: React.FC<{ shot: Shot }> = ({ shot }) => {
+/** cinematic camera: close shots are pulled back a little (characters never too big on a phone screen)
+ *  and every shot gets a gentle hand-held float, like a film / game camera. pullback=false to disable. */
+export const CamRig: React.FC<{ shot: Shot; pullback?: boolean; float?: number }> = ({ shot, pullback = true, float = 1 }) => {
   const cam = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const fr = useCurrentFrame();
   useLayoutEffect(() => {
-    cam.position.set(...shot.pos); cam.fov = shot.fov ?? 50; cam.near = 0.3; cam.far = 6000;
-    cam.updateProjectionMatrix(); cam.lookAt(...shot.look);
+    const [px, py, pz] = shot.pos, [lx, ly, lz] = shot.look;
+    let dx = px - lx, dy = py - ly, dz = pz - lz; const d = Math.hypot(dx, dy, dz) || 1;
+    const d2 = pullback ? d + 6 * (1 - Math.min(1, d / 30)) : d; dx *= d2 / d; dy *= d2 / d; dz *= d2 / d;
+    const a = float * 0.012 * d2, t = fr / 30;
+    cam.position.set(lx + dx + Math.sin(t * 0.7) * a, ly + dy + Math.sin(t * 0.93 + 1.3) * a * 0.6, lz + dz + Math.sin(t * 0.51 + 2.1) * a * 0.5);
+    cam.fov = shot.fov ?? 50; cam.near = 0.3; cam.far = 6000;
+    cam.updateProjectionMatrix(); cam.lookAt(lx + Math.sin(t * 0.61 + 0.5) * a * 0.3, ly + Math.sin(t * 0.83) * a * 0.2, lz);
   });
   return null;
 };
@@ -137,7 +145,7 @@ export const Scene3D: React.FC<{ sky?: string; children: React.ReactNode; overla
       <AbsoluteFill style={{ opacity: op }}>
         <AbsoluteFill style={{ background: sky }} />
         {under && <svg width={1080} height={1920} viewBox="0 0 540 960" style={{ position: 'absolute', inset: 0 }}>{under}</svg>}
-        <ThreeCanvas width={1080} height={1920} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} shadows="soft" flat style={{ position: 'absolute', inset: 0, filter: 'saturate(1.12) contrast(1.06)' }}>
+        <ThreeCanvas width={1080} height={1920} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} shadows flat style={{ position: 'absolute', inset: 0, filter: 'saturate(1.12) contrast(1.06)' }}>
           {fog && <fog attach="fog" args={[fog[0], fog[1], fog[2]]} />}
           {children}
           {post && <EffectComposer multisampling={4}><Bloom intensity={0.55} luminanceThreshold={0.82} luminanceSmoothing={0.2} mipmapBlur /></EffectComposer>}
