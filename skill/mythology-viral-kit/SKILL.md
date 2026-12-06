@@ -87,7 +87,7 @@ Turns **a Hindi voice MP3 + its SRT** into a finished vertical reel (1080x1920, 
 
 28. **Cinematic framing + motion (user, Dec 2026):** characters must not look too big on a phone: `CamRig` automatically pulls close shots back (+up to 6 units) and adds a gentle hand-held float on every shot (film/game feel); frame faces as medium close-ups (head + chest), never crowns cut off. Walking characters use `pose.walk: 1` (body bob, sway, stepping feet, arm swing) — never slide a still character. Captions are 27 px (karaoke) and tag titles 34 px so they don't dominate the screen. Shadows use plain PCF (faster than soft, same look).
 
-29. **Caption + title-box placement (reference reel, Dec 2026):** karaoke captions sit LOW at ~77% of the height (`top: 722` of 960), never near a close-up's mouth: Hind 700, 28 px, white with a thick dark-brown outline (`WebkitTextStroke 5px #2A1A0E` + `paintOrder: stroke fill`) and a solid drop shadow, the active word yellow `#FFD23A`, no box. Top title words are separate off-white boxes (`#FBF7EE`) with a 3 px black border and a hard black offset shadow, black Hind 700 text, starting at `top: 78` (about 8% down), not glued to the top edge.
+29. **Caption + title-box placement (reference reel, Dec 2026):** karaoke captions sit LOW at ~77% of the height (`top: 722` of 960), never near a close-up's mouth: Hind 700, 28 px, white with a thick dark-brown outline (`WebkitTextStroke 5px #2A1A0E` + `paintOrder: stroke fill`) and a solid drop shadow, the active word yellow `#FFD23A`, no box. Top title words are separate off-white boxes (`#FBF7EE`) with a 3 px black border and a hard black offset shadow, black Hind 700 text, starting at `top: 132` (about 14% down) so the iPhone notch / Dynamic Island never hides them. Key words get YELLOW boxes (`linear-gradient(#FFE89A,#EFC45A)`) like the reference: mark them `{word}` in the title, or by default the first word and every 4+ letter word except question words (क्यों/किसने/कैसे/क्या/कौन) are yellow; short words (का, को) stay white.
 
 ## Procedure
 0. **Environment:** `node -v` (>=18), `ffmpeg -version`, `python3 -c "import numpy, PIL"` (else `pip install numpy pillow --break-system-packages`), a browser for Remotion: `ls /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell` or `which chromium google-chrome`; else `npx remotion browser ensure`. If no browser can run, tell the user (Hindi) that video cannot be rendered here and stop. Use `--concurrency` = min(`nproc`, 2).
@@ -574,16 +574,19 @@ const KaraokeCaption: React.FC<{ cap: Cap; len: number }> = ({ cap, len }) => {
 /** tag title: each word in its own paper tag (beige / white boxes with dark border), last word on a second row, pops in */
 const TagTitle: React.FC<{ title: string; len: number }> = ({ title, len }) => {
   const f = useCurrentFrame();
-  const words = title.split(/\s+/), rows = words.length > 1 ? [words.slice(0, -1), words.slice(-1)] : [words];
+  const raw = title.split(/\s+/), braced = /\{/.test(title);
+  const Q = ['क्यों?', 'क्यों', 'किसने', 'कैसे', 'क्या', 'कौन', 'कब', 'कहाँ'];
+  const hi = raw.map((w, i) => braced ? w.startsWith('{') : (i === 0 || w.length >= 4) && !Q.includes(w) && w.length > 2);
+  const words = raw.map((w) => w.replace(/[{}]/g, '')), rows = words.length > 1 ? [words.slice(0, -1), words.slice(-1)] : [words];
   const out = interpolate(f, [len - 4, len], [1, 0], clamp);
   let n = 0;
   return (
-    <div style={{ position: 'absolute', left: 0, right: 0, top: 78, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, opacity: out }}>
+    <div style={{ position: 'absolute', left: 0, right: 0, top: 132, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, opacity: out }}>
       {rows.map((r, ri) => (
         <div key={ri} style={{ display: 'flex', gap: 6 }}>
           {r.map((w) => { const i = n++; const k = Math.min(1.2, spring({ frame: f - i * 3, fps: FPS, config: { damping: 9, stiffness: 200, mass: 0.6 } }));
-            const small = w.length <= 2;
-            return <div key={i} style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: small ? 27 : 32, padding: '2px 11px 0', lineHeight: 1.35, color: '#161616', background: '#FBF7EE', border: '3px solid #161616', borderRadius: 5, boxShadow: '3px 4px 0 #161616, 0 6px 12px rgba(0,0,0,0.3)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
+            const small = w.length <= 2, yel = hi[i];
+            return <div key={i} style={{ fontFamily: 'HindD', fontWeight: 700, fontSize: small ? 27 : 32, padding: '2px 11px 0', lineHeight: 1.35, color: '#161616', background: yel ? 'linear-gradient(#FFE89A,#EFC45A)' : '#FBF7EE', border: '3px solid #161616', borderRadius: 5, boxShadow: '3px 4px 0 #161616, 0 6px 12px rgba(0,0,0,0.3)', transform: `scale(${k}) rotate(${(i % 2 ? 2 : -2)}deg)` }}>{w}</div>; })}
         </div>
       ))}
     </div>
