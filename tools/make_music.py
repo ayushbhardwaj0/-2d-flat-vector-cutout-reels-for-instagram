@@ -148,9 +148,74 @@ def krodh3(D):
         tb += beat * 4; k += 1
     return reverb(hp(lp(buf, 10000), 60), 1.4, 0.22)
 
+# ---------- mood library (matched to the two Puran-Paper-style references: tonic D, melody on D-F#-A, 140-160 bpm) ----------
+SA = 146.83  # D3
+def bansuri(f, dur, vib=0.012, breath=0.08):
+    n = int(dur * SR); t = np.arange(n) / SR
+    v = 1 + vib * np.sin(2 * np.pi * 5.2 * t) * np.minimum(1, t / 0.25)
+    ph = 2 * np.pi * np.cumsum(f * v) / SR
+    tone = np.sin(ph) + 0.18 * np.sin(2 * ph) + 0.05 * np.sin(3 * ph)
+    air = bp(np.random.default_rng(int(f)).normal(0, 1, n), f * 1.5, min(f * 6, 9000)) * breath
+    return (tone + air) * env(n, SR * 0.06, SR * 0.12)
+def santoor(f, dur=1.2, seed=0):
+    n = int(dur * SR); t = np.arange(n) / SR
+    s = sum(a * np.sin(2 * np.pi * f * k * (1 + 0.0015 * k) * t) for k, a in [(1, 1), (2, 0.45), (3, 0.25), (4, 0.12)])
+    return s * np.exp(-t * 3.2) * (1 - np.exp(-t * 400))
+def dholak(kind, hard=1.0):
+    if kind == 'dha': b = dhol_bass(hard) * 0.55; tl = dhol_tilli(hard * 0.6) * 0.6; b[:len(tl)] += tl; return b
+    if kind == 'na': return dhol_tilli(hard) * 0.7
+    return dhol_bass(hard) * 0.45
+def manjira(hard=1.0):
+    n = int(0.5 * SR); t = np.arange(n) / SR
+    return sum(np.sin(2 * np.pi * f * t) for f in (3150, 4420, 5910)) * np.exp(-t * 9) * 0.12 * hard
+def choir(f, dur):  # soft 'aah' pad: harmonics shaped by two vowel formants
+    n = int(dur * SR); t = np.arange(n) / SR; out = np.zeros(n)
+    for k in range(1, 24):
+        fk = f * k; a = np.exp(-((fk - 750) / 250) ** 2) + 0.6 * np.exp(-((fk - 1150) / 300) ** 2) + 0.15 / k
+        out += a * np.sin(2 * np.pi * fk * t * (1 + 0.003 * np.sin(2 * np.pi * 0.3 * t + k)))
+    return out * env(n, SR * 1.2, SR * 1.2) / 6
+SCALE_MAJ = [0, 2, 4, 5, 7, 9, 11, 12, 14]; SCALE_MIN = [0, 1, 4, 5, 7, 8, 11, 12, 13]  # bilawal / bhairav
+def melody(D, scale, bpm, seed, base=SA * 2, density=0.5, voice='bansuri'):
+    rng = np.random.default_rng(seed); buf = np.zeros(int(D * SR)); beat = 60 / bpm; t = 0.0; deg = 4
+    while t < D - 1:
+        dur = beat * rng.choice([1, 1, 2, 0.5, 3]) ; deg = int(np.clip(deg + rng.choice([-2, -1, -1, 0, 1, 1, 2]), 0, len(scale) - 1))
+        f = base * 2 ** (scale[deg] / 12)
+        if rng.random() < density: mix_at(buf, bansuri(f, dur * 0.95) if voice == 'bansuri' else santoor(f, max(0.8, dur), seed=int(t * 10)), t, 0.5)
+        t += dur
+    return buf
+def utsav(D):  # happy / celebration: dholak keherwa + manjira + bansuri tune in D major
+    bpm = 140; beat = 60 / bpm; buf = tanpura_cycle(SA, D, 1.4) * 0.25
+    patt = ['dha', 'ge', 'na', 'ti', 'na', 'ka', 'dhi', 'na']; t = 0.0; i = 0
+    while t < D:
+        k = patt[i % 8]; mix_at(buf, dholak('dha' if k in ('dha', 'dhi') else 'na' if k in ('na', 'ti') else 'ge', 1.0 if i % 8 == 0 else 0.75), t, 0.55)
+        if i % 2 == 0: mix_at(buf, manjira(0.8), t, 0.6)
+        t += beat / 2; i += 1
+    buf += melody(D, SCALE_MAJ, bpm, 11, density=0.8)
+    return reverb(hp(buf, 50), 1.3, 0.2)
+def rahasya(D):  # mystery / hook / question: dark drone, slow heartbeat drum, sparse santoor in bhairav
+    buf = hp(drone(SA / 2, D), 60) * 0.25 + tanpura_cycle(SA, D, 1.8) * 0.3; beat = 60 / 72; t = 0.0
+    while t < D:
+        mix_at(buf, hp(dhol_bass(0.8), 60), t, 0.5); mix_at(buf, hp(dhol_bass(0.5), 60), t + 0.28, 0.35); t += beat * 2
+    buf += melody(D, SCALE_MIN, 72, 23, base=SA * 2, density=0.45, voice='santoor') * 0.8
+    return reverb(buf, 2.2, 0.35)
+def karuna(D):  # sorrow / tears: slow bansuri in bhairav over tanpura, no drums
+    buf = tanpura_cycle(SA, D, 2.0) * 0.45 + melody(D, SCALE_MIN, 60, 31, density=0.85) * 0.9
+    return reverb(buf, 2.4, 0.38)
+def darshan(D):  # divine appearance / blessing: shankh, temple bells, choir pad, tanpura in D major
+    buf = tanpura_cycle(SA, D, 1.6) * 0.35 + choir(SA * 2, D) * 0.8 + choir(SA * 2 * 1.5, D) * 0.5
+    mix_at(buf, shankh(min(3.5, D), f=SA * 2), 0, 0.45)
+    for s0 in np.arange(0.3, D, 2.5): mix_at(buf, bell(3.5, 880 if int(s0) % 2 else 660), s0, 0.18)
+    buf += melody(D, SCALE_MAJ, 80, 41, base=SA * 4, density=0.4, voice='santoor') * 0.5
+    return reverb(buf, 2.6, 0.4)
+def yuddh(D):  # battle: krodh groove + war horn (narsingha) calls
+    buf = krodh3(D)
+    for s0 in np.arange(0, D, 60 / 150 * 16): mix_at(buf, shankh(2.2, f=SA), s0, 0.4); mix_at(buf, shankh(1.5, f=SA * 1.5), s0 + 1.2, 0.3)
+    return buf
+MOODS = {'krodh': krodh3, 'dhyan': dhyan, 'utsav': utsav, 'rahasya': rahasya, 'karuna': karuna, 'darshan': darshan, 'yuddh': yuddh}
+
 if __name__ == '__main__':
     mood, D, out = sys.argv[1], float(sys.argv[2]), sys.argv[3]
-    x = {'krodh': krodh3, 'krodh2': krodh2, 'krodh_old': krodh, 'dhyan': dhyan}[mood](D)
+    x = {**MOODS, 'krodh2': krodh2, 'krodh_old': krodh}[mood](D)
     x = hp(x, 35); x /= np.abs(x).max() + 1e-9; x = np.tanh(x * 1.05) / np.tanh(1.05); x *= 0.89
     fade = int(SR * 1.0); x[-fade:] *= np.linspace(1, 0, fade)
     st = np.stack([x, np.roll(x, 220)], 1)  # light stereo width
