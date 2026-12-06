@@ -24,9 +24,9 @@ const SKY_K = 'linear-gradient(#4A5260 0%,#7A8494 40%,#C8CED8 100%)';
 const FOG_K: [string, number, number] = ['#C8CED8', 900, 4200];
 const BH = 4.4;
 const Couple: React.FC<{ f: number }> = ({ f }) => <>
-  <Simhasan h={BH} w={13} />
-  <Character look={SHIVA} f={f} at={[2.5, BH + 0.25, 0.4]} rotY={-0.1} expr="smile" blink pose={{ bench: 'shiva', benchH: BH + 0.25, arms: [{ sx: 35, sz: 6, sy: -45, el: 112 }, { sx: 15, sz: 34, el: 40, item: 'trishul', itemRot: [180, 0, 30] }] }} />
-  <Character look={PARVATI} f={f} at={[-2.5, BH + 0.25, 0.7]} rotY={0.1} expr="smile" pose={{ bench: 'devi', benchH: BH + 0.25, arms: [{ sx: 30, sz: 10, el: 70, item: 'padma' }, { sx: 30, sz: 25, sy: -70, el: 110 }] }} />
+  <Simhasan h={BH} w={14} />
+  <Character look={SHIVA} f={f} at={[3.1, BH + 0.95, 0.6]} rotY={-0.1} expr="smile" pose={{ bench: 'shiva', benchH: BH + 0.95, arms: [{ sx: 30, sz: 25, sy: -30, el: 110 }, { sx: 15, sz: 34, el: 40, item: 'trishul', itemRot: [180, 0, 30] }] }} />
+  <Character look={PARVATI} f={f} at={[-3.1, BH + 0.95, 0.8]} rotY={0.1} expr="smile" pose={{ bench: 'devi', benchH: BH + 0.95, arms: [{ sx: 25, sz: 12, el: 75, item: 'padma' }, { sx: 30, sz: 25, sy: -30, el: 110 }] }} />
 </>;
 const mk = (cam: V3, look: V3, fov: number, kail = true): React.FC<SP> => () => {
   const f = useCurrentFrame() + 30;
