@@ -148,6 +148,7 @@ def krodh3(D):
         tb += beat * 4; k += 1
     return reverb(hp(lp(buf, 10000), 60), 1.4, 0.22)
 
+# NOTE (user): no synthetic shankh / horn tones - they sound like an electric 'beam' hum.
 # ---------- mood library (matched to the two Puran-Paper-style references: tonic D, melody on D-F#-A, 140-160 bpm) ----------
 SA = 146.83  # D3
 def bansuri(f, dur, vib=0.012, breath=0.08):
@@ -203,13 +204,14 @@ def karuna(D):  # sorrow / tears: slow bansuri in bhairav over tanpura, no drums
     return reverb(buf, 2.4, 0.38)
 def darshan(D):  # divine appearance / blessing: shankh, temple bells, choir pad, tanpura in D major
     buf = tanpura_cycle(SA, D, 1.6) * 0.35 + choir(SA * 2, D) * 0.8 + choir(SA * 2 * 1.5, D) * 0.5
-    mix_at(buf, shankh(min(3.5, D), f=SA * 2), 0, 0.45)
     for s0 in np.arange(0.3, D, 2.5): mix_at(buf, bell(3.5, 880 if int(s0) % 2 else 660), s0, 0.18)
     buf += melody(D, SCALE_MAJ, 80, 41, base=SA * 4, density=0.4, voice='santoor') * 0.5
     return reverb(buf, 2.6, 0.4)
 def yuddh(D):  # battle: krodh groove + war horn (narsingha) calls
     buf = krodh3(D)
-    for s0 in np.arange(0, D, 60 / 150 * 16): mix_at(buf, shankh(2.2, f=SA), s0, 0.4); mix_at(buf, shankh(1.5, f=SA * 1.5), s0 + 1.2, 0.3)
+    beat = 60 / 150
+    for s0 in np.arange(0, D, beat * 8):  # nagada thunder: heavy double hits instead of horns
+        mix_at(buf, hp(dhol_bass(1.0), 45), s0, 0.7); mix_at(buf, hp(dhol_bass(0.9), 45), s0 + beat * 0.5, 0.55)
     return buf
 MOODS = {'krodh': krodh3, 'dhyan': dhyan, 'utsav': utsav, 'rahasya': rahasya, 'karuna': karuna, 'darshan': darshan, 'yuddh': yuddh}
 
