@@ -26,12 +26,12 @@ const Cover: React.FC<SP> = () => {
         <rect width={540} height={960} fill="url(#vig)" />
         <rect width={540} height={380} fill="url(#top)" />
         <g fontFamily="Rozha" textAnchor="middle">
-          <text x={270} y={112} fontSize={66} fill="none" stroke="#000" strokeWidth={13} strokeLinejoin="round">एकलव्य को</text>
-          <text x={270} y={112} fontSize={66} fill="#FFFFFF">एकलव्य को</text>
-          <text x={270} y={205} fontSize={74} fill="none" stroke="#000" strokeWidth={13} strokeLinejoin="round">भगवान कृष्ण ने</text>
-          <text x={270} y={205} fontSize={74} fill="url(#gld)">भगवान कृष्ण ने</text>
-          <text x={270} y={305} fontSize={100} fill="none" stroke="#000" strokeWidth={13} strokeLinejoin="round">मारा?</text>
-          <text x={270} y={305} fontSize={100} fill="#FF2A2A" stroke="#FFF" strokeWidth={2}>मारा?</text>
+          <text x={270} y={108} fontSize={60} fill="none" stroke="#000" strokeWidth={13} strokeLinejoin="round">कृष्ण का भाई था</text>
+          <text x={270} y={108} fontSize={60} fill="#FFFFFF">कृष्ण का भाई था</text>
+          <text x={270} y={205} fontSize={96} fill="none" stroke="#000" strokeWidth={13} strokeLinejoin="round">एकलव्य!</text>
+          <text x={270} y={205} fontSize={96} fill="url(#gld)">एकलव्य!</text>
+          <text x={270} y={300} fontSize={78} fill="none" stroke="#000" strokeWidth={13} strokeLinejoin="round">फिर क्यों मारा?</text>
+          <text x={270} y={300} fontSize={78} fill="#FF2A2A" stroke="#FFF" strokeWidth={2}>फिर क्यों मारा?</text>
         </g>
       </>}>
       <CamRig pullback={false} float={0} shot={{ pos: [0, 10.0, -18.5], look: [0, 9.0, 3], fov: 50 }} />
