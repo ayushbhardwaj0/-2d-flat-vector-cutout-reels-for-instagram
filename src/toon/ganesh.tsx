@@ -14,6 +14,26 @@ export const GARUDA: Look = { skin: '#E8B040', skinD: '#C08A24', head: 'mukut', 
 
 /** hands joined in namaskar in front of the chest */
 export const NAMASKAR: ArmPose = { sx: 20, sz: 28, sy: 52, el: 150 };
+/** hands joined in namaskar for a standing Character (pass arms: [] to the Character and put this in the same group):
+ *  elbows out, forearms rising inward, palms pressed together in front of the chest, fingers up, nails, thumbs, knuckles */
+export const NamaskarArms: React.FC<{ skin: string; skinD: string; b?: number }> = ({ skin, skinD, b = 1.1 }) => {
+  const sk = toon(skin), gd = toon('#F2C850'), k = b / 1.1;
+  const GARUDA = { skin, skinD };
+  return <group scale={[k, 1, 1]}>{[-1, 1].map((sd) => <group key={sd}>
+        {bone([sd * 1.72, 8.3, 0], [sd * 2.05, 6.45, -0.55], 0.42, sk, 'ua' + sd)}{bone([sd * 2.05, 6.45, -0.55], [sd * 0.2, 7.45, -1.8], 0.34, sk, 'fa' + sd)}
+        <mesh position={[sd * 1.95, 7.3, -0.3]} rotation={[0, 0, sd * 0.2]} scale={[0.5, 0.18, 0.5]} material={gd}><cylinderGeometry args={[1, 1, 1, 14]} /></mesh>
+        <mesh position={[sd * 0.32, 7.5, -1.75]} rotation={[0, 0, sd * 1.0]} scale={[0.4, 0.15, 0.4]} material={gd}><cylinderGeometry args={[1, 1, 1, 14]} /></mesh>
+        {/* palm (flat, pressed to the other) + four fingers side by side pointing up + thumb along the front, with pale nails and palm creases */}
+        <Ink geo={new THREE.SphereGeometry(1, 14, 12)} mat={sk} position={[sd * 0.12, 7.9, -1.9]} scale={[0.12, 0.42, 0.32]} w={0.12} />
+        {[[-0.2, 0.36], [-0.07, 0.42], [0.06, 0.4], [0.18, 0.32]].map(([dz, L], k) => <group key={'fg' + k}>
+          <Ink geo={new THREE.CapsuleGeometry(1, 1, 4, 8)} mat={sk} position={[sd * 0.1, 8.28 + L / 2, -1.9 + dz]} scale={[0.075, L / 2, 0.065]} w={0.18} />
+          <mesh position={[sd * 0.1, 8.28 + L / 2 - 0.06, -1.9 + dz]} scale={[0.08, 0.014, 0.068]} material={toon(GARUDA.skinD)}><sphereGeometry args={[1, 8, 6]} /></mesh>
+          <mesh position={[sd * 0.17, 8.28 + L - 0.05, -1.9 + dz]} scale={[0.02, 0.05, 0.045]} material={toon('#F8E6C0')}><sphereGeometry args={[1, 8, 6]} /></mesh></group>)}
+        {[-0.2, -0.07, 0.06, 0.18].map((dz) => <mesh key={'kn' + dz} position={[sd * 0.2, 8.25, -1.9 + dz]} scale={[0.03, 0.035, 0.05]} material={toon(GARUDA.skinD)}><sphereGeometry args={[1, 8, 6]} /></mesh>)}
+        <Ink geo={new THREE.CapsuleGeometry(1, 1, 4, 8)} mat={sk} position={[sd * 0.13, 7.95, -2.24]} rotation={[0.35, 0, sd * 0.12]} scale={[0.08, 0.26, 0.08]} w={0.15} />
+        <mesh position={[sd * 0.24, 7.75, -1.95]} rotation={[0, 0, sd * 0.15]} scale={[0.01, 0.2, 0.18]} material={toon(GARUDA.skinD)}><sphereGeometry args={[1, 8, 6]} /></mesh>
+</group>)}</group>;
+};
 /** one flat feather blade (length 1, pointing -y from the root): curved vane with a pointed tip, both sides */
 const featherGeo = (() => { let c: THREE.BufferGeometry | null = null; return () => {
   if (c) return c; const sh = new THREE.Shape();
@@ -89,20 +109,7 @@ export const Garuda: React.FC<{ f: number; at?: V3; rotY?: number; s?: number; p
     <group rotation={[pitch, 0, 0]}>
       <Character look={GARUDA} f={f} pose={pose} expr="fierce" />
       {/* namaskar arms: elbows out to the sides, forearms rising inward, palms pressed together in front of the chest, fingers up */}
-      {nam && (() => { const sk = toon(GARUDA.skin), gd = toon('#F2C850'); return <group>{[-1, 1].map((sd) => <group key={sd}>
-        {bone([sd * 1.72, 8.3, 0], [sd * 2.05, 6.45, -0.55], 0.42, sk, 'ua' + sd)}{bone([sd * 2.05, 6.45, -0.55], [sd * 0.2, 7.45, -1.8], 0.34, sk, 'fa' + sd)}
-        <mesh position={[sd * 1.95, 7.3, -0.3]} rotation={[0, 0, sd * 0.2]} scale={[0.5, 0.18, 0.5]} material={gd}><cylinderGeometry args={[1, 1, 1, 14]} /></mesh>
-        <mesh position={[sd * 0.32, 7.5, -1.75]} rotation={[0, 0, sd * 1.0]} scale={[0.4, 0.15, 0.4]} material={gd}><cylinderGeometry args={[1, 1, 1, 14]} /></mesh>
-        {/* palm (flat, pressed to the other) + four fingers side by side pointing up + thumb along the front, with pale nails and palm creases */}
-        <Ink geo={new THREE.SphereGeometry(1, 14, 12)} mat={sk} position={[sd * 0.12, 7.9, -1.9]} scale={[0.12, 0.42, 0.32]} w={0.12} />
-        {[[-0.2, 0.36], [-0.07, 0.42], [0.06, 0.4], [0.18, 0.32]].map(([dz, L], k) => <group key={'fg' + k}>
-          <Ink geo={new THREE.CapsuleGeometry(1, 1, 4, 8)} mat={sk} position={[sd * 0.1, 8.28 + L / 2, -1.9 + dz]} scale={[0.075, L / 2, 0.065]} w={0.18} />
-          <mesh position={[sd * 0.1, 8.28 + L / 2 - 0.06, -1.9 + dz]} scale={[0.08, 0.014, 0.068]} material={toon(GARUDA.skinD)}><sphereGeometry args={[1, 8, 6]} /></mesh>
-          <mesh position={[sd * 0.17, 8.28 + L - 0.05, -1.9 + dz]} scale={[0.02, 0.05, 0.045]} material={toon('#F8E6C0')}><sphereGeometry args={[1, 8, 6]} /></mesh></group>)}
-        {[-0.2, -0.07, 0.06, 0.18].map((dz) => <mesh key={'kn' + dz} position={[sd * 0.2, 8.25, -1.9 + dz]} scale={[0.03, 0.035, 0.05]} material={toon(GARUDA.skinD)}><sphereGeometry args={[1, 8, 6]} /></mesh>)}
-        <Ink geo={new THREE.CapsuleGeometry(1, 1, 4, 8)} mat={sk} position={[sd * 0.13, 7.95, -2.24]} rotation={[0.35, 0, sd * 0.12]} scale={[0.08, 0.26, 0.08]} w={0.15} />
-        <mesh position={[sd * 0.24, 7.75, -1.95]} rotation={[0, 0, sd * 0.15]} scale={[0.01, 0.2, 0.18]} material={toon(GARUDA.skinD)}><sphereGeometry args={[1, 8, 6]} /></mesh>
-</group>)}</group>; })()}
+      {nam && <NamaskarArms skin={GARUDA.skin} skinD={GARUDA.skinD} />}
       {/* wings from the upper back */}
       <group position={[0, 8.0, 1.0]} rotation={[-pitch * 0.8, 0, 0]}>{[-1, 1].map((sd) => <group key={sd} position={[sd * 0.35, 0, 0]} rotation={[0, 0, sd * 0.32]}><Wing side={sd as 1 | -1} f={f} flap={flap} s={1.25} pal="gold" /></group>)}</group>
       {/* tail feathers */}

@@ -5,7 +5,7 @@ import React from 'react';
 import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
 import { Scene3D, CamRig, shotPath, camSkyDive, V3 } from './toon/kit3d';
 import { Character, SHIVA, PARVATI, SHANI, INDRA, VISHNU, BRAHMA, BRAHMA_ARMS, GANESHA, ArmPose, Expr, Look, GASP } from './toon/people';
-import { BALAK, BALAK_GAJA, BABY_ARMS, Garuda, Elephant3D, RiverBank, LightOrb, Festival } from './toon/ganesh';
+import { BALAK, BALAK_GAJA, BABY_ARMS, NamaskarArms, Garuda, Elephant3D, RiverBank, LightOrb, Festival } from './toon/ganesh';
 import { Simhasan } from './scenes.shivparvati-throne';
 import { Kailash } from './scenes.shiva-sheet';
 import { LotusSeat, Hamsa, Crowd } from './toon/lok';
@@ -50,8 +50,9 @@ const TRI_UP: ArmPose = { sx: 30, sz: 50, sy: -30, el: 110, item: 'trishul', ite
 const BLESS: ArmPose = { sx: 30, sz: 25, sy: -30, el: 110 };
 const HOLD: ArmPose[] = [{ sx: 50, sz: 8, el: 70 }, { sx: 50, sz: 8, el: 70 }];
 const PRAY: ArmPose[] = [{ sx: 35, sz: -16, sy: 25, el: 100 }, { sx: 35, sz: -16, sy: 25, el: 100 }];
-const S_ARMS: ArmPose[] = [{ sx: 18, sz: 18, el: 45 }, BLESS, { sx: 30, sz: 50, sy: -30, el: 110, item: 'gada', itemRot: [0, 0, -35] }, { sx: 30, sz: 50, sy: -30, el: 110, item: 'shool' }];
-const S_BOW: ArmPose[] = [PRAY[0], PRAY[1], { sx: 30, sz: 50, sy: -30, el: 110, item: 'gada', itemRot: [0, 0, -35] }, { sx: 30, sz: 50, sy: -30, el: 110, item: 'shool' }];
+/** Shani Dev with TWO arms (user): left hand in abhaya, right hand holding the plain trishul upright like a staff, foot on the ground (same grip as Shiva's approved trishul) */
+const S_ARMS: ArmPose[] = [BLESS, { sx: 12, sz: 30, el: 20, item: 'shool', itemRot: [180, 0, 26] }];
+const S_BOW: ArmPose[] = PRAY;
 const V_ARMS: ArmPose[] = [{ sx: 30, sz: 25, sy: -30, el: 110, item: 'padma', itemRot: [0, 0, 10] }, BLESS, { sz: 78, sy: 90, el: -105, item: 'shankh' }, { sz: 78, sy: 90, el: -105, item: 'chakra', itemRot: [0, 90, 0] }];
 const V_TALK: ArmPose[] = [{ sx: 30, sz: 25, sy: -30, el: 110, item: 'padma', itemRot: [0, 0, 10] }, { sx: 45, sz: 20, el: 50 }, { sz: 78, sy: 90, el: -105, item: 'shankh' }, { sz: 78, sy: 90, el: -105, item: 'chakra', itemRot: [0, 90, 0] }];
 const I_ARMS: ArmPose[] = [{ sx: 15, sz: 12, el: 30 }, BLESS, { sx: 30, sz: 50, sy: -30, el: 110, item: 'padma', itemRot: [0, 0, -30] }, { sx: 30, sz: 50, sy: -30, el: 110, item: 'vajra' }];
@@ -65,7 +66,8 @@ const Baby: React.FC<{ f: number; gaja?: boolean; hide?: boolean; blink?: boolea
   <Character look={gaja ? BALAK_GAJA : BALAK} f={f} at={BABY_AT} s={0.55} expr="smile" blink={blink ?? blinkAt(f + 40)} pose={{ sit: 1, arms: BABY_ARMS }} />;
 const SHANI_AT: V3 = [13, 0, -6];
 const Shani: React.FC<{ f: number; t: number; at?: V3; rotY?: number; expr?: Expr; arms?: ArmPose[]; tilt?: number; turn?: number; look2?: number; talk?: boolean; blink?: boolean }> = ({ f, t, at = SHANI_AT, rotY = 0.55, expr = 'sad', arms = S_ARMS, tilt = 0, turn = 0, look2 = 0, talk, blink }) =>
-  <Character look={SHANI} f={f} at={at} rotY={rotY} expr={expr} look2={look2} talk={talk ? mouth('shani', t) : 0} blink={blink ?? blinkAt(f + 23)} pose={{ arms, headTilt: tilt, headTurn: turn }} />;
+  <group position={at} rotation={[0, rotY, 0]}><Character look={SHANI} f={f} expr={expr} look2={look2} talk={talk ? mouth('shani', t) : 0} blink={blink ?? blinkAt(f + 23)} pose={{ arms: arms === S_BOW ? [] : arms, headTilt: tilt, headTurn: turn }} />
+    {arms === S_BOW && <NamaskarArms skin={SHANI.skin} skinD={SHANI.skinD} b={SHANI.build ?? 1} />}</group>;
 const Crow: React.FC<{ at: V3; s?: number; rotY?: number }> = ({ at, s = 1, rotY = 0 }) => <group position={at} scale={s} rotation={[0, rotY, 0]}>
   <mesh position={[0, 1.6, 0]} scale={[0.8, 0.85, 1.25]}><sphereGeometry args={[1, 20, 14]} /><meshToonMaterial color="#1A1A22" /></mesh>
   <mesh position={[0, 2.5, -0.9]} scale={[0.5, 0.5, 0.55]}><sphereGeometry args={[1, 16, 12]} /><meshToonMaterial color="#1A1A22" /></mesh>
