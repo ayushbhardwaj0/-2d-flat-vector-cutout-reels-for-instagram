@@ -13,7 +13,7 @@ export const BABY_ARMS: ArmPose[] = [{ sx: 25, sz: 20, el: 60 }, { sx: 25, sz: 2
 export const GARUDA: Look = { skin: '#E8B040', skinD: '#C08A24', head: 'mukut', crownScale: 0.6, hair: '#2A1A10', tilak: 'vaishnav', beak: '#F4EEDC', dhoti: '#C81E2A', dhotiD: '#981420', chest: 'kavach', necklace: 'gold', build: 1.1 };
 
 /** hands joined in namaskar in front of the chest */
-export const NAMASKAR: ArmPose = { sx: 35, sz: -16, sy: 25, el: 100 };
+export const NAMASKAR: ArmPose = { sx: 20, sz: 28, sy: 52, el: 150 };
 /** one flat feather blade (length 1, pointing -y from the root): curved vane with a pointed tip, both sides */
 const featherGeo = (() => { let c: THREE.BufferGeometry | null = null; return () => {
   if (c) return c; const sh = new THREE.Shape();
@@ -41,6 +41,8 @@ const GoldWing: React.FC<{ side: 1 | -1; f: number; s?: number; flap?: number }>
   return <group scale={[side * s, s, s]} rotation={[0, 0, a]}>
     <mesh position={[2.4, 0.55, 0]} rotation={[0, 0, 0.18]} scale={[2.6, 0.42, 0.3]} material={toon('#E0A41C')}><sphereGeometry args={[1, 16, 10]} /></mesh>
     <mesh position={[5.3, 1.0, 0]} rotation={[0, 0, 0.12]} scale={[1.6, 0.32, 0.24]} material={toon('#D8981A')}><sphereGeometry args={[1, 14, 10]} /></mesh>
+    {/* inner root: feathers hanging right beside the body so no gap shows between wing and torso */}
+    {P('rt', 6, -0.2, 0.18, 0.3, 0.02, 0.14, -0.12, 0.01, 3.6, 0, 1.6, ['#D8A01C', '#E4AC24'], '#9A6610', '#B8801A')}
     {/* back filler layer: long feathers behind everything so no sky shows through */}
     {P('bk', 22, 0.4, 0.3, 0.45, 0.03, 0.12, -0.05, 0.035, 3.5, 0.02, 1.7, ['#D8A01C', '#E0A820'], '#9A6610', '#B8801A')}
     {/* primaries: two staggered rows of long fingered feathers at the tip */}
@@ -80,14 +82,21 @@ export const Wing: React.FC<{ side: 1 | -1; f: number; s?: number; flap?: number
 
 /** Garuda in flight carrying Vishnu on his shoulders. pitch tilts the body forward; rider = element seated on top */
 export const Garuda: React.FC<{ f: number; at?: V3; rotY?: number; s?: number; pitch?: number; rider?: React.ReactNode; flap?: number; arm?: ArmPose }> = ({ f, at = [0, 0, 0], rotY = 0, s = 1, pitch = -0.5, rider, flap = 1, arm = NAMASKAR }) => {
-  const arms: ArmPose[] = [arm, arm];
+  const nam = arm === NAMASKAR, arms: ArmPose[] = nam ? [] : [arm, arm];
   const pose: Pose = { arms, walk: 0 };
   const bob = Math.sin(f / 5) * 0.35 * flap;
   return <group position={[at[0], at[1] + bob, at[2]]} rotation={[0, rotY, 0]} scale={s}>
     <group rotation={[pitch, 0, 0]}>
       <Character look={GARUDA} f={f} pose={pose} expr="fierce" />
+      {/* namaskar arms: elbows out to the sides, forearms rising inward, palms pressed together in front of the chest, fingers up */}
+      {nam && (() => { const sk = toon(GARUDA.skin), gd = toon('#F2C850'); return <group>{[-1, 1].map((sd) => <group key={sd}>
+        {bone([sd * 1.72, 8.3, 0], [sd * 2.05, 6.45, -0.55], 0.42, sk, 'ua' + sd)}{bone([sd * 2.05, 6.45, -0.55], [sd * 0.2, 7.45, -1.8], 0.34, sk, 'fa' + sd)}
+        <mesh position={[sd * 1.95, 7.3, -0.3]} rotation={[0, 0, sd * 0.2]} scale={[0.5, 0.18, 0.5]} material={gd}><cylinderGeometry args={[1, 1, 1, 14]} /></mesh>
+        <mesh position={[sd * 0.32, 7.5, -1.75]} rotation={[0, 0, sd * 1.0]} scale={[0.4, 0.15, 0.4]} material={gd}><cylinderGeometry args={[1, 1, 1, 14]} /></mesh>
+        <mesh position={[sd * 0.1, 8.05, -1.9]} rotation={[0, 0, sd * -0.08]} scale={[0.1, 0.62, 0.34]} material={sk}><sphereGeometry args={[1, 14, 12]} /></mesh>
+        <mesh position={[sd * 0.2, 7.8, -2.05]} rotation={[0.2, 0, sd * 0.5]} scale={[0.08, 0.26, 0.09]} material={sk}><capsuleGeometry args={[1, 1, 4, 8]} /></mesh></group>)}</group>; })()}
       {/* wings from the upper back */}
-      <group position={[0, 8.0, 1.0]} rotation={[-pitch * 0.8, 0, 0]}>{[-1, 1].map((sd) => <group key={sd} position={[sd * 0.8, 0, 0]} rotation={[0, 0, sd * 0.32]}><Wing side={sd as 1 | -1} f={f} flap={flap} s={1.25} pal="gold" /></group>)}</group>
+      <group position={[0, 8.0, 1.0]} rotation={[-pitch * 0.8, 0, 0]}>{[-1, 1].map((sd) => <group key={sd} position={[sd * 0.35, 0, 0]} rotation={[0, 0, sd * 0.32]}><Wing side={sd as 1 | -1} f={f} flap={flap} s={1.25} pal="gold" /></group>)}</group>
       {/* tail feathers */}
       {Array.from({ length: 5 }, (_, i) => <mesh key={i} position={[(i - 2) * 0.45, 4.2, 1.6]} rotation={[0.9, 0, (i - 2) * 0.25]} scale={[0.3, 1.6, 0.08]} material={toon(i % 2 ? '#C81E2A' : '#F2B82A')}><sphereGeometry args={[1, 8, 6]} /></mesh>)}
       {rider && <group position={[0, 7.6, 2.4]} rotation={[-pitch, 0, 0]}>{rider}</group>}
