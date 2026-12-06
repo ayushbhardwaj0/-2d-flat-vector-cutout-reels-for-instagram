@@ -619,7 +619,7 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
 export type Look = {
   skin: string; skinD: string; build?: number; height?: number;
   head: Head; hair: string; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; mustacheUp?: boolean; fangs?: boolean; eyeC?: string; blind?: boolean; beardLong?: boolean;
-  dhoti: string; dhotiD: string; sash?: string; chest?: 'bare' | 'armor' | 'kavach' | 'robe' | 'drape'; robe?: string; drape?: string; quiver?: boolean; janeu?: boolean; mono?: string; malas?: number; heads?: number; hairOpen?: boolean; thirdEye?: boolean; rudraArms?: boolean; print?: 'leopard'; belt?: string; hoops?: boolean; faceSkins?: string[]; tilakC?: string; female?: boolean; blouse?: string; border?: string; gaja?: boolean; belly?: number; neckC?: string; snake?: boolean; tiger?: boolean;
+  dhoti: string; dhotiD: string; sash?: string; chest?: 'bare' | 'armor' | 'kavach' | 'robe' | 'drape'; robe?: string; drape?: string; quiver?: boolean; janeu?: boolean; mono?: string; malas?: number; heads?: number; hairOpen?: boolean; thirdEye?: boolean; rudraArms?: boolean; print?: 'leopard'; belt?: string; hoops?: boolean; faceSkins?: string[]; tilakC?: string; female?: boolean; blouse?: string; border?: string; gaja?: boolean; belly?: number; headScale?: number; beak?: string; hideHead?: boolean; neckC?: string; snake?: boolean; tiger?: boolean;
   necklace?: 'gold' | 'rudraksh' | 'vaijayanti' | 'garland' | 'none'; halo?: string; haloStyle?: 'ring' | 'sun' | 'glow';
 };
 export type Pose = { arms: ArmPose[]; kneel?: number; sit?: number; bench?: 'shiva' | 'devi'; benchH?: number; walk?: number; lean?: number; headTilt?: number; headTurn?: number; bob?: number };
@@ -686,6 +686,20 @@ const Foot: React.FC<{ at: V3; skin: THREE.Material; yaw?: number; pitch?: numbe
       {alta && i === 1 && <mesh geometry={g.tor} position={[x as number, -0.26, -1.1]} scale={[0.1, 0.1, 0.5]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />}</group>)}
     {alta && <mesh geometry={g.sph} position={[0, -0.36, -0.4]} scale={[0.35, 0.04, 0.75]} material={toon('#C8141E')} />}
     {anklet && <mesh geometry={g.tor} scale={[0.36, 0.36, 1.6]} position={[0, 0.12, 0.08]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />}
+  </group>;
+};
+/** Garuda's hooked eagle beak, covering the nose and mouth (upper hooked mandible + lower jaw), with nostril slit */
+const Beak: React.FC<{ c: string }> = ({ c }) => {
+  const g = geo();
+  return <group position={[0, -0.12, -1.0]} scale={1.5}>
+    {/* upper mandible: broad at the face, narrowing forward and down, hooked tip */}
+    <mesh geometry={g.cone} position={[0, -0.12, -0.32]} rotation={[-Math.PI / 2 - 0.55, 0, 0]} scale={[0.3, 0.75, 0.24]} material={toon(c)} />
+    <mesh geometry={g.sph} position={[0, -0.42, -0.6]} scale={[0.09, 0.13, 0.09]} material={toon(c)} />
+    <mesh geometry={g.sph} position={[0, -0.05, -0.05]} scale={[0.34, 0.24, 0.22]} material={toon(c)} />
+    {/* lower jaw + gape line */}
+    <mesh geometry={g.cone} position={[0, -0.32, -0.2]} rotation={[-Math.PI / 2 - 0.15, 0, 0]} scale={[0.2, 0.45, 0.12]} material={toon('#E2CFA0')} />
+    {[-1, 1].map((sd) => <mesh key={sd} geometry={g.box} position={[sd * 0.17, -0.24, -0.14]} rotation={[0.5, sd * 0.4, 0]} scale={[0.02, 0.02, 0.3]} material={toon('#5A3A1A')} />)}
+    {[-1, 1].map((sd) => <mesh key={'n' + sd} geometry={g.sph} position={[sd * 0.09, 0.02, -0.3]} scale={[0.035, 0.015, 0.03]} material={toon('#3A2A1A')} />)}
   </group>;
 };
 export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; rotY?: number; s?: number; expr?: Expr; talk?: number; blink?: boolean; look2?: number; tears?: number }> = ({ look: L, pose, f, at = [0, 0, 0], rotY = 0, s = 1, expr = 'calm', talk = 0, blink = false, look2 = 0, tears = 0 }) => {
@@ -796,8 +810,9 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
         {L.tiger && <group>{Array.from({ length: 14 }, (_, i) => { const k = i % 7, y = -0.9 - k * 0.47 * h, r = (1.33 + (1.52 - 1.33) * Math.min(1, (-y - 0.6) / (3.8 * h))) * b + 0.03, a = i < 7 ? -2.3 + (k % 3) * 0.45 : -1.25 - (k % 2) * 0.5; return <mesh key={i} geometry={stripeG} position={[0, y - (i < 7 ? 0 : 0.25), 0]} rotation={[Math.PI / 2 + (k % 2 ? 0.14 : -0.12), 0, a]} scale={[r, r, 1]} material={toon('#1E140C')} />; })}</group>}
         {/* neck + head */}
         <mesh geometry={g.cyl} scale={[0.5, 0.9, 0.5]} position={[0, 4.2 * h, 0]} material={L.neckC ? skinMat(L.neckC, '#FFE0C0') : skin} />
-        <group position={[0, 5.3 * h + Math.sin(f / 30) * 0.03, 0]} rotation={[(pose.headTilt ?? 0) * Math.PI / 180, (pose.headTurn ?? 0) * Math.PI / 180, 0]}>
+        <group visible={!L.hideHead} position={[0, 5.3 * h + ((L.headScale ?? 1) - 1) * 0.95 + Math.sin(f / 30) * 0.03, 0]} rotation={[(pose.headTilt ?? 0) * Math.PI / 180, (pose.headTurn ?? 0) * Math.PI / 180, 0]} scale={L.headScale ?? 1}>
           {L.gaja ? <GajaHead skin={skin} skinD={L.skinD} f={f} blink={blink} /> : <Face fem={L.female} tilakC={L.tilakC} third={L.thirdEye} beardLong={L.beardLong ?? L.head === 'sage'} blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} mustacheUp={L.mustacheUp} look={look2} fangs={L.fangs} eyeC={L.eyeC} tears={tears} f={f} />}
+          {L.beak && <Beak c={L.beak} />}
           {L.gaja ? <group position={[0, 0.75, 0.15]} scale={[0.95, 0.72, 0.95]}><Headwear kind={L.head} hair={L.skin} /></group> : <Headwear kind={L.head} hair={L.hair} hoops={L.hoops} open={L.hairOpen ?? L.head === 'sage'} />}
           {(L.heads ?? 1) >= 3 && (L.heads === 5 ? [[-1, 0], [1, 0], [-1, 1], [1, 1]] : [[-1, 0], [1, 0]]).map(([sd, o], k) => {
             const five = L.heads === 5, fs = five && L.faceSkins ? skinMat(L.faceSkins[k], '#FFE0C0') : skin;
