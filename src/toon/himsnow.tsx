@@ -158,7 +158,7 @@ export const Nandi3D: React.FC<{ at?: V3; rotY?: number; s?: number; f: number; 
     const horn = (sd: number) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.05, 0.35, sd * 0.35), new THREE.Vector3(0.15, 0.85, sd * 0.55), new THREE.Vector3(0.05, 1.25, sd * 0.45)]), 16, 0.16, 8);
     const hornTip = new THREE.ConeGeometry(0.12, 0.35, 8);
     const ear = new THREE.SphereGeometry(1, 14, 10);
-    const tail = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(-0.4, -1.2, 0), new THREE.Vector3(-0.3, -2.8, 0), new THREE.Vector3(-0.2, -4.0, 0)]), 16, 0.09, 6);
+    const tail = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0.35, 0.05, 0), new THREE.Vector3(-0.35, -0.45, 0), new THREE.Vector3(-0.45, -1.6, 0), new THREE.Vector3(-0.3, -2.9, 0), new THREE.Vector3(-0.2, -4.0, 0)]), 16, 0.09, 6);
     // ONE smooth body surface (no balloon seams): blunt superellipsoid barrel with the hump and rump grown out of it
     const body = new THREE.SphereGeometry(1, 64, 40); const bp = body.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < bp.count; i++) {
@@ -171,7 +171,8 @@ export const Nandi3D: React.FC<{ at?: V3; rotY?: number; s?: number; f: number; 
     }
     body.computeVertexNormals();
     const thigh = new THREE.CylinderGeometry(0.62, 0.36, 2.1, 16); const shank = new THREE.CylinderGeometry(0.29, 0.22, 1.8, 12);
-    return { sph, cap, hornL: horn(1), hornR: horn(-1), hornTip, ear, tail, body, thigh, shank };
+    const face = new THREE.CylinderGeometry(0.62, 0.45, 1.6, 24);
+    return { sph, cap, hornL: horn(1), hornR: horn(-1), hornTip, ear, tail, body, thigh, shank, face };
   }, []);
   const coat = toon(NANDI_COAT), shade = toon(NANDI_SHADE), muz = toon(NANDI_MUZZLE), dark = toon('#2A2228'), ivory = toon('#EFE8D6'), grey = toon('#8C8790'), red = toon('#D2232A');
   const walk = gait === 'walk', ph = f * 0.22;
@@ -184,7 +185,7 @@ export const Nandi3D: React.FC<{ at?: V3; rotY?: number; s?: number; f: number; 
       {/* one smooth body: barrel + deep chest + big rounded hump over the shoulders */}
       <Ink geo={G.body} mat={coat} position={[0, 5.2, 0]} scale={[1, breathe, breathe]} w={0.018} />
       {/* dewlap hanging under the neck and chest */}
-      <mesh geometry={G.sph} material={coat} position={[3.4, 4.3, 0]} scale={[0.5, 1.15, 0.38]} rotation={[0, 0, -0.3]} />
+      <mesh geometry={G.cap} material={coat} position={[3.45, 5.0, 0]} scale={[0.5, 0.6, 0.48]} rotation={[0, 0, -0.22]} />
       {/* slim legs: thigh + shank + dark hoof */}
       {legs.map(([x, z, p], i) => { const sw = walk ? Math.sin(ph + p) * 0.32 : 0, kn = walk ? Math.max(0, -Math.sin(ph + p)) * 0.5 : 0;
         return <group key={i} position={[x, 3.95, z]} rotation={[0, 0, sw]}>
@@ -196,7 +197,8 @@ export const Nandi3D: React.FC<{ at?: V3; rotY?: number; s?: number; f: number; 
           </group>
         </group>; })}
       {/* thin tail with a dark tuft */}
-      <group position={[-3.6, 6.1, 0]} rotation={[tailSw * 0.4, 0, tailSw * 0.25 - 0.1]} scale={0.85}>
+      <mesh geometry={G.sph} material={coat} position={[-3.12, 5.92, 0]} scale={[0.42, 0.3, 0.34]} />
+      <group position={[-3.3, 5.92, 0]} rotation={[tailSw * 0.4, 0, tailSw * 0.25 - 0.05]} scale={0.85}>
         <mesh geometry={G.tail} material={coat} castShadow />
         <mesh geometry={G.sph} material={dark} position={[-0.2, -4.25, 0]} scale={[0.25, 0.6, 0.25]} />
       </group>
@@ -205,10 +207,11 @@ export const Nandi3D: React.FC<{ at?: V3; rotY?: number; s?: number; f: number; 
       {/* head: forehead faces forward-up, muzzle hangs forward-down (turnable / nodding) */}
       <group position={[4.45, 6.6, 0]} rotation={[0, headTurn, 0.62 + nod]}>
         <Ink geo={G.sph} mat={coat} scale={[0.8, 0.88, 0.74]} w={0.025} />
-        <mesh geometry={G.cap} material={coat} position={[0.04, -1.1, 0]} scale={[0.5, 0.6, 0.46]} />
-        <Ink geo={G.sph} mat={muz} position={[0.08, -1.95, 0]} scale={[0.5, 0.38, 0.48]} w={0.025} />
-        {[-1, 1].map((sd) => <mesh key={'n' + sd} geometry={G.sph} material={dark} position={[0.4, -2.05, sd * 0.18]} scale={[0.08, 0.09, 0.07]} />)}
-        <mesh geometry={G.sph} material={dark} position={[0.4, -2.25, 0]} scale={[0.05, 0.02, 0.22]} />
+        <Ink geo={G.face} mat={coat} position={[0.02, -1.05, 0]} scale={[1, 1, 0.9]} w={0.02} />
+        <Ink geo={G.sph} mat={coat} position={[0.06, -1.82, 0]} scale={[0.47, 0.34, 0.42]} w={0.02} />
+        <mesh geometry={G.sph} material={muz} position={[0.24, -1.9, 0]} scale={[0.3, 0.26, 0.36]} />
+        {[-1, 1].map((sd) => <mesh key={'n' + sd} geometry={G.sph} material={dark} position={[0.5, -1.92, sd * 0.15]} scale={[0.06, 0.08, 0.06]} />)}
+        <mesh geometry={G.sph} material={dark} position={[0.32, -2.12, 0]} scale={[0.05, 0.018, 0.2]} />
         {/* red tilak: vertical stripe on the forehead */}
         <mesh geometry={G.sph} material={red} position={[0.79, -0.22, 0]} scale={[0.045, 0.34, 0.06]} />
         {/* calm half-closed eyes, upper lids in coat colour */}
