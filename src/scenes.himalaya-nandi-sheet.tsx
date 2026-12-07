@@ -23,9 +23,9 @@ const LIST: React.FC<SP>[] = [
   P('नंदी', 'सफ़ेद बैल · बड़ा कूबड़ · लाल तिलक', [3, 7.5, -24], [0.8, 5.2, 0], 40, (f) => <><HimalayaWinter f={f} stream={false} /><Nandi3D f={f} at={[0, 0, 0]} rotY={0.3} /></>),
   P('नंदी · चेहरा', 'शांत आँखें, छोटे सींग, माथे पर तिलक', [9.9, 7.3, -7.4], [4.3, 5.9, -1.2], 38, (f) => <><HimalayaWinter f={f} stream={false} /><Nandi3D f={f} at={[0, 0, 0]} rotY={0.3} /></>),
   P('नंदी चलते हुए', 'चाल के साथ · (विकल्प: लाल वस्त्र + घंटी)', [-4, 7, -24], [1, 5.5, 0], 42, (f) => <><HimalayaWinter f={f} stream={false} /><Nandi3D f={f} at={[(f % 60) * 0.02, 0, 0]} gait="walk" rotY={-0.15} decor /></>),
-  P('महादेव · माता · नंदी', 'बर्फ़ में साथ चलते हुए', [0, 13, -34], [0, 8, 0], 44, (f) => <><HimalayaWinter f={f} stream={false} />
+  P('महादेव · माता · नंदी', 'बर्फ़ में साथ चलते हुए', [2, 13, -38], [2, 8, 0], 46, (f) => <><HimalayaWinter f={f} stream={false} />
     <Character look={SHIVA} f={f} at={[-4, 0, -1]} rotY={0.1} expr="calm" pose={{ arms: [DOWN, TRI] }} />
-    <Character look={PARVATI} f={f} at={[-0.5, 0, -2]} rotY={-0.1} expr="smile" pose={{ arms: [DOWN, DOWN] }} />
-    <Nandi3D f={f} at={[4.5, 0, 2]} rotY={1.25} s={1.0} /></>),
+    <Character look={PARVATI} f={f} at={[3.2, 0, -2]} rotY={-0.1} expr="smile" pose={{ arms: [DOWN, DOWN] }} />
+    <Nandi3D f={f} at={[8, 0, 8]} rotY={1.05} s={1.0} /></>),
 ];
 export const SCENES = LIST.map((Cc, i) => ({ s: i, e: i + 1, C: Cc }));
