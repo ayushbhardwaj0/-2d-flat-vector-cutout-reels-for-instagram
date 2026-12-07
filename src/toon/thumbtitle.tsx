@@ -1,4 +1,5 @@
-// Puran Paper style thumbnail title (user, Dec 2026): one parchment tile per word, 2 rows (max 3),
+// Puran Paper style thumbnail title (user, Dec 2026): one 3D tile per word, colours alternate
+// YELLOW, WHITE, YELLOW, WHITE... word by word (the count carries on into the next row), 2 rows (max 3),
 // always inside the SAFE ZONE so nothing is hidden on Instagram/YouTube.
 //
 // Frame is 540x960 (9:16). Instagram profile grid shows only the centre 3:4 part (y 120..840),
@@ -11,14 +12,14 @@ import React from 'react';
 
 export const SAFE = { x0: 50, x1: 470, y0: 160, y1: 720, gridTop: 120, gridBottom: 840 };
 
-const Tile: React.FC<{ x: number; y: number; w: number; h: number; size: number; text: string; rot: number }> = ({ x, y, w, h, size, text, rot }) => (
+const Tile: React.FC<{ x: number; y: number; w: number; h: number; size: number; text: string; rot: number; yellow: boolean }> = ({ x, y, w, h, size, text, rot, yellow }) => (
   <g transform={`translate(${x},${y}) rotate(${rot})`}>
     {/* soft drop shadow */}
     <rect x={-w / 2 + 3} y={-h / 2 + 9} width={w} height={h} rx={7} fill="#000" opacity={0.35} />
     {/* 3D slab under the face (bevel) */}
-    <rect x={-w / 2} y={-h / 2 + 6} width={w} height={h} rx={7} fill="#8A5A1C" stroke="#3A2208" strokeWidth={2.5} />
+    <rect x={-w / 2} y={-h / 2 + 6} width={w} height={h} rx={7} fill={yellow ? '#9A6214' : '#8C7A5A'} stroke="#3A2208" strokeWidth={2.5} />
     {/* face: parchment gradient, gold-brown rim, dark outline */}
-    <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={7} fill="url(#ppFace)" stroke="#3A2208" strokeWidth={2.5} />
+    <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={7} fill={yellow ? 'url(#ppYel)' : 'url(#ppWht)'} stroke="#3A2208" strokeWidth={2.5} />
     <rect x={-w / 2 + 4} y={-h / 2 + 4} width={w - 8} height={h - 8} rx={5} fill="none" stroke="#C8922E" strokeWidth={3} />
     {/* top shine */}
     <rect x={-w / 2 + 8} y={-h / 2 + 7} width={w - 16} height={h * 0.22} rx={4} fill="#FFFFFF" opacity={0.45} />
@@ -35,16 +36,18 @@ export const ThumbTitle: React.FC<{ rows: string[][]; pos?: 'top' | 'bottom'; si
   const firstY = pos === 'top' ? 205 : 680 - (rows.length - 1) * rowGap;
   let n = 0;
   return <g>
-    <defs><linearGradient id="ppFace" x1="0" x2="0" y1="0" y2="1">
-      <stop offset="0" stopColor="#FFF8E6" /><stop offset="0.55" stopColor="#F6E6BE" /><stop offset="1" stopColor="#E2C68A" /></linearGradient></defs>
+    <defs><linearGradient id="ppYel" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stopColor="#FFE47A" /><stop offset="0.5" stopColor="#F5C23C" /><stop offset="1" stopColor="#DC9A28" /></linearGradient>
+      <linearGradient id="ppWht" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stopColor="#FFFFFF" /><stop offset="0.6" stopColor="#FBF7EC" /><stop offset="1" stopColor="#E8DFC8" /></linearGradient></defs>
     {rows.map((r, ri) => {
       let ws = r.map(tileW), total = ws.reduce((a, b) => a + b, 0) + gap * (r.length - 1);
       const maxW = SAFE.x1 - SAFE.x0, k = total > maxW ? maxW / total : 1;   // shrink a long row to stay inside
       ws = ws.map((w) => w * k); total *= k;
       let x = 260 - total / 2;   // centred slightly left of 270 to keep clear of the right-side Reels icons
       const y = Math.min(SAFE.y1, Math.max(SAFE.y0, firstY + ri * rowGap));
-      return r.map((t, i) => { const cx = x + ws[i] / 2; x += ws[i] + gap * k; const rot = (n++ % 2 ? 2.2 : -2.2);
-        return <Tile key={ri + '-' + i} x={cx} y={y} w={ws[i]} h={h * k} size={size * k} text={t} rot={rot} />; });
+      return r.map((t, i) => { const cx = x + ws[i] / 2; x += ws[i] + gap * k; const odd = n++ % 2, rot = odd ? 2.2 : -2.2;
+        return <Tile key={ri + '-' + i} x={cx} y={y} w={ws[i]} h={h * k} size={size * k} text={t} rot={rot} yellow={!odd} />; });
     })}
   </g>;
 };

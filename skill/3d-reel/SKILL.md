@@ -44,7 +44,7 @@ rm -rf ~/mvk && git clone --depth 1 https://github.com/ayushbhardwaj0/-2d-flat-v
    - Render with `--gl=swiftshader --concurrency 2 --crf 16`.
    - Do the music mix.
    - Deliver a high-quality MP4 that downloads easily on a phone.
-5. **Packaging.** Make a bright thumbnail with the hook in Puran Paper word tiles (`ThumbTitle`, rule 50): one tile per word, 2 rows, always inside the safe zone (y 160-720) so nothing is hidden in the Instagram grid or under the Reels buttons; the title and thumbnail must say the same promise. Write the title, description and tags. Ask: "ship it, or change it?"
+5. **Packaging.** Make a bright thumbnail with the hook in Puran Paper word tiles (`ThumbTitle`, rule 50): one tile per word, colours alternating yellow-white-yellow-white, 2 rows at the top or at the bottom (whichever does not hide a face), always inside the safe zone (y 160-720) so nothing is hidden in the Instagram grid or under the Reels buttons; the title and thumbnail must say the same promise. Write the title, description and tags. Ask: "ship it, or change it?"
 
 ## Look and camera
 - **Colour grade:** bright, clear daylight (blue sky, white 3D clouds, everything visible), 5% less than full bright. The canvas filter is `saturate(1.12) contrast(1.06) brightness(0.95)`. Go dark or red only for anger or night moments.

@@ -47,7 +47,7 @@ const Cover: React.FC<SP> = () => {
         {/* Shani's glance: dark-blue beams of sight from his eyes to the boy's neck */}
         {[0, 1].map((k) => <g key={k}><line x1={386 + k * 22} y1={386} x2={170} y2={545} stroke="#3A4AE8" strokeWidth={14} strokeLinecap="round" opacity={0.35} /><line x1={386 + k * 22} y1={386} x2={170} y2={545} stroke="#C8D0FF" strokeWidth={4} strokeLinecap="round" opacity={0.95} /></g>)}
         {[0, 1].map((k) => <circle key={'e' + k} cx={386 + k * 22} cy={386} r={6} fill="#E8ECFF" />)}
-        <ThumbTitle rows={[['गणेश', 'का', 'सिर'], ['शनि', 'ने', 'काटा?']]} pos="top" />
+        <ThumbTitle rows={[['गणेश', 'का', 'सिर'], ['शनि', 'ने', 'काटा?']]} pos="bottom" />
       </>}>
       <CamRig pullback={false} float={0} shot={{ pos: [0, 9, -26], look: [0, 8.6, 2], fov: 54 }} />
       <hemisphereLight args={['#FFE8D0', '#6A3020', 1.3]} /><directionalLight position={[-40, 80, -100]} intensity={2.4} color="#FFE0C0" /><ambientLight intensity={0.45} />
