@@ -917,3 +917,7 @@ export const GANESHA: Look = { skin: '#F2B898', skinD: '#D89878', head: 'kirit',
 export const SHANI: Look = { skin: '#3A4682', skinD: '#283266', head: 'mukut', hair: '#0E0A14', tilak: 'tripundra', mustache: '#0E0A14', mustacheUp: true, dhoti: '#1E2856', dhotiD: '#141C40', chest: 'drape', drape: '#2A3878', necklace: 'gold', malas: 2, build: 1.08 };
 /** Devraj Indra: golden skin, fan-shaped gold kirit, royal yellow + red garments, gold kavach and jewels, vajra; Airavata white elephant */
 export const INDRA: Look = { skin: '#EEC48E', skinD: '#D0A26E', head: 'kirit', hair: '#2A1A10', tilak: 'vaishnav', mustache: '#2A1A10', dhoti: '#F2B82A', dhotiD: '#C88A14', sash: '#C81E2A', chest: 'kavach', necklace: 'gold', build: 1.08 };
+
+/** Standing Shiva gripping the trishul in his RIGHT hand (user, Dec 2026): upper arm down at his side, elbow bent forward,
+ *  fist at the waist round the shaft, trishul straight upright beside him with its foot near the ground. Use as arms[1] for SHIVA. */
+export const TRI_HOLD: ArmPose = { sx: 0, sz: 14, el: 80, item: 'trishul', itemRot: [92, 0, 14] };

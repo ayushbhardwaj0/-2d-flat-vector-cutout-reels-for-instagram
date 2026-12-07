@@ -2,7 +2,7 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
 import { Scene3D, CamRig, V3 } from './toon/kit3d';
-import { Character, SHIVA, PARVATI, ArmPose } from './toon/people';
+import { Character, SHIVA, PARVATI, ArmPose, TRI_HOLD } from './toon/people';
 import { HimalayaWinter, SKY_WINTER, FOG_WINTER, winterLights, SnowOverlay, Nandi3D, SnowGround, SnowPines, forestSpots, SnowFall, HimPeaks } from './toon/himsnow';
 type SP = { t0: number; dur: number };
 const Label: React.FC<{ t: string; sub?: string }> = ({ t, sub }) => (
@@ -23,8 +23,8 @@ const LIST: React.FC<SP>[] = [
   P('नंदी', 'सफ़ेद बैल · बड़ा कूबड़ · लाल तिलक', [3, 7.5, -24], [0.8, 5.2, 0], 40, (f) => <><HimalayaWinter f={f} stream={false} /><Nandi3D f={f} at={[0, 0, 0]} rotY={0.3} /></>),
   P('नंदी · चेहरा', 'शांत आँखें, छोटे सींग, माथे पर तिलक', [9.9, 7.3, -7.4], [4.3, 5.9, -1.2], 38, (f) => <><HimalayaWinter f={f} stream={false} /><Nandi3D f={f} at={[0, 0, 0]} rotY={0.3} /></>),
   P('नंदी चलते हुए', 'चाल के साथ · (विकल्प: लाल वस्त्र + घंटी)', [-4, 7, -24], [1, 5.5, 0], 42, (f) => <><HimalayaWinter f={f} stream={false} /><Nandi3D f={f} at={[(f % 60) * 0.02, 0, 0]} gait="walk" rotY={-0.15} decor /></>),
-  P('महादेव · माता · नंदी', 'बर्फ़ में साथ चलते हुए', [2, 13, -38], [2, 8, 0], 46, (f) => <><HimalayaWinter f={f} stream={false} />
-    <Character look={SHIVA} f={f} at={[-4, 0, -1]} rotY={0.1} expr="calm" pose={{ arms: [DOWN, TRI] }} />
+  P('महादेव · माता · नंदी', 'बर्फ़ में साथ चलते हुए', [2.4, 13, -38], [2.4, 8, 0], 46, (f) => <><HimalayaWinter f={f} stream={false} />
+    <Character look={SHIVA} f={f} at={[-2.6, 0, -1]} rotY={0.1} expr="calm" pose={{ arms: [DOWN, TRI_HOLD] }} />
     <Character look={PARVATI} f={f} at={[3.2, 0, -2]} rotY={-0.1} expr="smile" pose={{ arms: [DOWN, DOWN] }} />
     <Nandi3D f={f} at={[8, 0, 8]} rotY={1.05} s={1.0} /></>),
 ];
