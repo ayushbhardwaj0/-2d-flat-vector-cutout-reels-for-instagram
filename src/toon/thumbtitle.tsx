@@ -30,10 +30,10 @@ const Tile: React.FC<{ x: number; y: number; w: number; h: number; size: number;
 );
 
 /** rows: e.g. [['शिव','के','घर','में'],['विष्णु','क्यों?']]. One tile per word. */
-export const ThumbTitle: React.FC<{ rows: string[][]; pos?: 'top' | 'bottom'; size?: number }> = ({ rows, pos = 'top', size = 54 }) => {
+export const ThumbTitle: React.FC<{ rows: string[][]; pos?: 'top' | 'bottom'; size?: number; y0?: number }> = ({ rows, pos = 'top', size = 54, y0 }) => {
   const gap = 10, rowGap = 88, h = size * 1.32;
   const tileW = (t: string) => Math.max(size * 1.15, [...t.replace(/[ा-्ँ-ः]/g, '')].length * size * 0.52 + 30);
-  const firstY = pos === 'top' ? 205 : 680 - (rows.length - 1) * rowGap;
+  const firstY = y0 ?? (pos === 'top' ? 205 : 680 - (rows.length - 1) * rowGap);
   let n = 0;
   return <g>
     <defs><linearGradient id="ppYel" x1="0" x2="0" y1="0" y2="1">
@@ -45,7 +45,7 @@ export const ThumbTitle: React.FC<{ rows: string[][]; pos?: 'top' | 'bottom'; si
       const maxW = SAFE.x1 - SAFE.x0, k = total > maxW ? maxW / total : 1;   // shrink a long row to stay inside
       ws = ws.map((w) => w * k); total *= k;
       let x = 260 - total / 2;   // centred slightly left of 270 to keep clear of the right-side Reels icons
-      const y = Math.min(SAFE.y1, Math.max(SAFE.y0, firstY + ri * rowGap));
+      const y = Math.min(y0 != null ? SAFE.gridBottom - 50 : SAFE.y1, Math.max(SAFE.y0, firstY + ri * rowGap));
       return r.map((t, i) => { const cx = x + ws[i] / 2; x += ws[i] + gap * k; const odd = n++ % 2, rot = odd ? 2.2 : -2.2;
         return <Tile key={ri + '-' + i} x={cx} y={y} w={ws[i]} h={h * k} size={size * k} text={t} rot={rot} yellow={!odd} />; });
     })}
