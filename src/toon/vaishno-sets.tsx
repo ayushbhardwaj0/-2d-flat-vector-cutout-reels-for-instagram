@@ -157,7 +157,7 @@ export const Bhawan: React.FC<{ f: number; night?: boolean; at?: V3; s?: number 
   return <group position={at} scale={s}>
     {blocks.map((b, i) => { const m = toon('#FFFFFF', { map: tex, emissive: night ? '#FFB050' : undefined, ei: night ? 0.35 : 0, key: 'bw' + night + i % 3 });
       tex.repeat.set(Math.round(b.w / 8), Math.round(b.h / 6));
-      return <group key={i}><mesh position={b.p} material={m} castShadow receiveShadow><boxGeometry args={[b.w, b.h, b.d]} /></mesh>
+      return <group key={i}><mesh position={[b.p[0], b.p[1] - b.h / 2 - 8, b.p[2]]} material={toon(night ? '#3A3430' : '#D8D2C6')}><boxGeometry args={[b.w, 16, b.d]} /></mesh><mesh position={b.p} material={m} castShadow receiveShadow><boxGeometry args={[b.w, b.h, b.d]} /></mesh>
         <mesh position={[b.p[0], b.p[1] + b.h / 2 + 0.3, b.p[2]]} material={toon(night ? (i % 4 === 0 ? '#C8282A' : '#4A4038') : (i % 4 === 0 ? '#C8282A' : '#EAE6DE'))}><boxGeometry args={[b.w + 0.6, 0.6, b.d + 0.6]} /></mesh>
         {night && <mesh position={[b.p[0], b.p[1] + b.h / 2 + 0.7, b.p[2] - b.d / 2]} material={toon('#FFD070', { emissive: '#FFB040', ei: 0.9 })}><boxGeometry args={[b.w, 0.15, 0.15]} /></mesh>}</group>; })}
     {/* small temple shikhara with saffron flag on the left (cave shrine top) */}
@@ -214,7 +214,7 @@ export const BhawanSet: React.FC<{ f: number; night?: boolean }> = ({ f, night }
     {/* lower hills below / in front */}
     {front.map((q, i) => <mesh key={i} geometry={q.g} position={[q.x, q.h / 2 - 20, q.z]} material={toon('#ffffff', { vc: true, flat: true })} />)}
     {!night && <GreenPines spots={sp} />}
-    <BhawanSlope f={f} night={night} cx={0} cz={360} k={0.55} />
+    <Bhawan f={f} night={night} at={[0, trikutaH(0, 380, 0.55) - 2, 380]} s={1.7} />
   </>;
 };
 /* ---------------- Garbh Joon cave (photo 5) ---------------- */
