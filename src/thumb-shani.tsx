@@ -4,7 +4,8 @@ import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { Scene3D, CamRig } from './toon/kit3d';
 import { Character, HANUMAN, SHANI } from './toon/people';
-import { ForestSet, ForestLights, Mountain, ShaniLying, Lota, OilStream, Glow } from './toon/shani-sets';
+import { ForestSet, ForestLights, Lota, OilStream, Glow, ShaniShila } from './toon/shani-sets';
+import { Flame } from './toon/kit3d';
 import { ThumbTitle } from './toon/thumbtitle';
 import { SKY } from './toon/sky';
 import { Embers } from './toon/fx';
@@ -22,6 +23,15 @@ export const ShaniThumb: React.FC = () => {
       <OilStream from={[0.7, 14.1, 4.0]} to={[-3.4, 12.6, 2.0]} f={f} w={0.16} />
       <Glow at={[-3.5, 12.5, 1.6]} s={8} c="#FFD060" op={0.7} />
       <Glow at={[3.2, 13, 7]} s={20} c="#FFE7A0" op={0.3} />
+      {/* foreground: Shani's black stone shila (Shani Dham) with oil being poured on it, diyas and flowers */}
+      <group position={[0.4, 0, -11.5]} scale={0.55}>
+        <mesh position={[0, 0.4, 0]}><cylinderGeometry args={[4.2, 4.6, 0.8, 24]} /><meshToonMaterial color="#E8E2D6" /></mesh>
+        <ShaniShila at={[0, 0.8, 0]} f={f} wet={1.3} />
+        <Lota at={[-3.6, 9.6, -1.2]} s={0.85} tilt={-1.3} />
+        <OilStream from={[-2.5, 9.8, -1.3]} to={[-0.5, 8.6, -0.9]} f={f} w={0.16} />
+        <Glow at={[0, 9.4, -0.8]} s={5} c="#FFD060" op={0.6} />
+        {[-3, 3].map((x, i) => <group key={i}><mesh position={[x, 1.0, -2]} scale={[0.6, 0.25, 0.6]}><sphereGeometry args={[1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /><meshToonMaterial color="#C8901E" /></mesh><Flame at={[x, 1.25, -2]} f={f} s={0.5} seed={i * 5} /></group>)}
+      </group>
       <Embers f={f} centre={[1, 0, 2]} r={8} h={14} n={22} color="#FFD060" />
     </Scene3D>
   </AbsoluteFill>;
