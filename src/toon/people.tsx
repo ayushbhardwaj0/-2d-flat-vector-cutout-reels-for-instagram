@@ -769,7 +769,7 @@ const TuftLock: React.FC<{ c: string; f: number }> = ({ c, f }) => {
 const Tail: React.FC<{ c: string; b: number; f: number; tuft?: string }> = ({ c, b, f, tuft }) => {
   const sw = Math.sin(f / 22) * 0.35;
   const { geoT, geoO, tip, dir } = useMemo(() => {
-    const raw = [[0, 0.5, 1.05], [0.15, 0.1, 1.9], [0.7, -0.1, 2.6], [1.6 + sw * 0.5, 0.4, 3.0], [2.6 + sw, 2.2, 3.1], [3.1 + sw, 4.6, 2.8], [3.0 + sw, 7.0, 2.4], [2.4 + sw * 1.2, 8.9, 2.1], [1.5 + sw * 1.3, 9.5, 2.0], [0.9 + sw * 1.4, 8.9, 2.0], [0.8 + sw * 1.4, 7.7, 2.0]];
+    const raw = [[0, 0.5, 1.05], [0.15, 0.1, 1.9], [0.7, -0.1, 2.6], [1.6 + sw * 0.5, 0.4, 3.0], [2.6 + sw, 2.2, 3.1], [3.1 + sw, 4.6, 2.8], [3.3 + sw, 7.0, 2.4], [3.4 + sw * 1.2, 8.9, 2.1], [2.8 + sw * 1.3, 9.8, 2.0], [2.2 + sw * 1.4, 9.3, 2.0], [2.1 + sw * 1.4, 8.1, 2.0]];
     const pts = raw.map(([x, y, z]) => new THREE.Vector3(x * b, y, z * b));
     const curve = new THREE.CatmullRomCurve3(pts);
     const t = new THREE.TubeGeometry(curve, 140, 0.15, 12);
