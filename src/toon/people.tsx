@@ -411,7 +411,7 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
     return new THREE.ExtrudeGeometry(sh, { depth: 0.14, bevelEnabled: false }); }, []);
   const lipC = useMemo(() => fem ? '#C42A3A' : '#' + new THREE.Color(skinD).lerp(new THREE.Color('#A8464E'), beard ? 0.6 : 0.5).getHexString(), [skinD, beard, fem]);
   const beardD = useMemo(() => beard ? '#' + new THREE.Color(beard).multiplyScalar(0.78).getHexString() : '#888', [beard]);
-  const beardL = useMemo(() => beard ? '#' + new THREE.Color(beard).lerp(new THREE.Color('#FFFFFF'), 0.35).getHexString() : '#AAA', [beard]);
+  const beardL = useMemo(() => { if (!beard) return '#AAA'; const c = new THREE.Color(beard), lum = c.r * 0.3 + c.g * 0.59 + c.b * 0.11; if (lum < 0.25) return beard; return '#' + c.lerp(new THREE.Color('#FFFFFF'), lum < 0.25 ? 0 : 0.35).getHexString(); }, [beard]); // dark beards: no grey streaks (user)
   const lipD = useMemo(() => '#' + new THREE.Color(lipC).multiplyScalar(0.82).getHexString(), [lipC]);
   const lipH = useMemo(() => '#' + new THREE.Color(lipC).lerp(new THREE.Color('#FFFFFF'), 0.08).getHexString(), [lipC]);
   const tearM = useMemo(() => new THREE.MeshToonMaterial({ color: '#BFE6FF', emissive: '#6AB8FF', emissiveIntensity: 0.35, transparent: true, opacity: 0.85 }), []);
@@ -491,7 +491,7 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
         {Array.from({ length: 9 }, (_, i) => {
           const u = (i - 4) / 4, au = Math.abs(u);
           const L = (beardLong ? 2.45 : 1.2) * (1 - au * 0.55) + 0.4, w = 0.22 + (1 - au) * 0.06;
-          const tint = [beard, beardL, beard, beardD][i % 4];
+          const tint = beardL === beard ? [beard, beardD][i % 2] : [beard, beardL, beard, beardD][i % 4];
           return <group key={'lk' + i} position={[u * 0.6, -0.85 + au * 0.28, -0.74 - (1 - au) * 0.2]} rotation={[(beardLong ? 0.3 : 0.12), 0, u * 0.3 + Math.sin(i * 1.9) * 0.05]}>
             <mesh geometry={g.sph} material={toon(tint)} scale={[w, L * 0.42, 0.24]} position={[0, -L * 0.4, 0]} />
             <mesh geometry={g.cone} material={toon(tint)} scale={[w * 0.85, L * 0.35, 0.2]} position={[0, -L * 0.88, 0]} rotation={[Math.PI, 0, Math.sin(i * 2.3) * 0.15]} />
@@ -1061,7 +1061,9 @@ export const TRI_HOLD: ArmPose = { sx: 0, sz: 14, el: 80, item: 'trishul', itemR
 // Hanuman: orange-red vanara face with pale muzzle, gold mukut, red-saffron dhoti, gold kavach-less bare muscular chest, janeu, gold armbands, long curled tail, gold gada; Ram-bhakt (vaishnav tilak in sindoor)
 export const HANUMAN: Look = { skin: '#D9A066', skinD: '#B47E48', head: 'hanuman', hair: '#8A5A2E', tilak: 'vaishnav', tilakC: '#D81E14', vanara: '#EFA58E', tail: '#C8925A', dhoti: '#E8601E', dhotiD: '#2E8A3A', sash: '#E8508A', chest: 'bare', janeu: true, necklace: 'garland', malas: 1, build: 1.22, height: 1.0 };
 // Maa Vaishnavi (Vaishno Devi, kanya / sadhvi form): young goddess, red saree with gold border, small jewelled crown, no third eye, soft halo
-export const VAISHNAVI: Look = { skin: '#F2C6A2', skinD: '#D8A282', head: 'devi', hair: '#140C0A', tilak: 'none', female: true, dhoti: '#D8141E', dhotiD: '#A80E16', blouse: '#E8A020', border: '#E8B02A', chest: 'drape', drape: '#C8101A', necklace: 'none', halo: '#FFE7A0', haloStyle: 'glow', height: 0.96 };
+export const VAISHNAVI: Look = { skin: '#F4CCA8', skinD: '#DAA886', head: 'devi', hair: '#140C0A', tilak: 'none', female: true, dhoti: '#D8141E', dhotiD: '#A80E16', blouse: '#E8A020', border: '#E8B02A', chest: 'drape', drape: '#C8101A', necklace: 'none', halo: '#FFE7A0', haloStyle: 'glow', height: 0.62, build: 0.78, headScale: 1.38, crownScale: 0.7 };
+// grown divine form (for wide shots of the goddess, not the kanya)
+export const VAISHNAVI_DEVI: Look = { ...VAISHNAVI, height: 0.96, build: 1, headScale: 1, crownScale: undefined };
 // Mahakali form taken at the cave: deep blue-black skin, open wild hair, red-gold attire, fierce, four arms (khadga, trishul, abhaya, varada)
 export const MAHAKALI: Look = { skin: '#2A2E48', skinD: '#1C2034', head: 'devi', hair: '#0A0608', hairOpen: true, tilak: 'none', thirdEye: true, female: true, eyeC: '#B0141E', dhoti: '#8A0E14', dhotiD: '#5A0A0E', blouse: '#C8101A', border: '#E8B02A', chest: 'drape', drape: '#A00E16', necklace: 'garland', halo: '#FF6A2A', haloStyle: 'glow', build: 1.05, height: 1.05 };
 // Bhairavnath: Nath-yogi tantrik, disciple of Gorakhnath: black matted top-knot, beard, big Nath kundal earrings, tripundra, maroon/saffron robes, rudraksh

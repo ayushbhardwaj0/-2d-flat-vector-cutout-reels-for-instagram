@@ -20,11 +20,17 @@ const mk = (t: string, sub: string, body: (f: number) => React.ReactNode, cam: V
   const f = useCurrentFrame() + 30;
   return <Scene3D fadeIn={0} sky={sky} fog={[SKY_FOG.day, 900, 4200]} overlay={<Label t={t} sub={sub} />}><CamRig pullback={false} float={0} shot={{ pos: cam, look, fov }} />{lights}<Trikuta f={f} />{body(f)}</Scene3D>;
 };
-const KALI_ARMS: ArmPose[] = [{ sx: 30, sz: 25, sy: -30, el: 110 }, { sx: 12, sz: 30, el: 20, item: 'trishul', itemRot: [180, 0, 26] }, { sx: 30, sz: 60, sy: -30, el: 110, item: 'sword' }, { sx: 20, sz: 60, el: 40 }];
+// 8 arms, 4 per side: abhaya + varada low; khadga, trishul, chakra, shankh, damru, kapal/bowl fanned out above
+const KALI_ARMS: ArmPose[] = [
+  { sx: 30, sz: 25, sy: -30, el: 110 }, { sx: 12, sz: 30, el: 20, item: 'trishul', itemRot: [180, 0, 26] },
+  { sx: 15, sz: 60, el: 30, item: 'sword' }, { sx: 15, sz: 60, el: 30, item: 'chakra', itemRot: [0, 90, 0] },
+  { sx: 10, sz: 95, el: 25, item: 'shankh' }, { sx: 10, sz: 95, el: 25, item: 'damru' },
+  { sx: 5, sz: 130, el: 20, item: 'kapal' }, { sx: 5, sz: 130, el: 20, item: 'padma' },
+]
 const LIST: React.FC[] = [
-  mk('माँ वैष्णवी', 'कन्या रूप · लाल साड़ी · छोटा स्वर्ण मुकुट · आभा', (f) => <Character look={VAISHNAVI} f={f} expr="smile" blink pose={{ arms: [BLESS, { sx: 10, sz: 12, el: 20 }] }} />, [0, 9, -30], [0, 8, 0]),
-  mk('माँ वैष्णवी · क्लोज़अप', 'शांत, दिव्य मुख', (f) => <Character look={VAISHNAVI} f={f} expr="calm" pose={{ arms: [BLESS, { sx: 10, sz: 12, el: 20 }] }} />, [0, 11.6, -12], [0, 11, 0], 40),
-  mk('महाकाली रूप', 'गुफा के द्वार पर · खड्ग, त्रिशूल · क्रोध', (f) => <><Character look={MAHAKALI} f={f} expr="fierce" pose={{ arms: KALI_ARMS }} /><Embers f={f} r={10} h={18} n={30} /></>, [0, 9, -32], [0, 9, 0], 44, 'linear-gradient(#2A1418 0%,#6A2A22 50%,#C8704A 100%)'),
+  mk('माँ वैष्णवी', 'कन्या रूप · छोटी बालिका · लाल वस्त्र · छोटा मुकुट', (f) => <Character look={VAISHNAVI} f={f} expr="smile" blink pose={{ arms: [BLESS, { sx: 10, sz: 12, el: 20 }] }} />, [0, 6.5, -22], [0, 5.5, 0]),
+  mk('माँ वैष्णवी · क्लोज़अप', 'शांत, दिव्य मुख', (f) => <Character look={VAISHNAVI} f={f} expr="smile" pose={{ arms: [BLESS, { sx: 10, sz: 12, el: 20 }] }} />, [0, 7.6, -11], [0, 7.4, 0], 40),
+  mk('महाकाली रूप', 'आठ भुजाएँ · खड्ग, त्रिशूल, चक्र, शंख, डमरू · क्रोध', (f) => <><Character look={MAHAKALI} f={f} expr="fierce" pose={{ arms: KALI_ARMS }} /><Embers f={f} r={10} h={18} n={30} /></>, [0, 9.5, -36], [0, 9.5, 0], 44, 'linear-gradient(#2A1418 0%,#6A2A22 50%,#C8704A 100%)'),
   mk('भैरवनाथ', 'गोरखनाथ का शिष्य · नाथ योगी · कुंडल · रुद्राक्ष', (f) => <Character look={BHAIRAV} f={f} expr="angry" blink pose={{ arms: [{ sx: 40, sz: 30, el: 60 }, { sx: 12, sz: 30, el: 20, item: 'trishul', itemRot: [180, 0, 26] }] }} />, [0, 9, -30], [0, 8.5, 0]),
   mk('भैरवनाथ · क्लोज़अप', 'घमंडी नज़र · जटा · दाढ़ी', (f) => <Character look={BHAIRAV} f={f} expr="angry" pose={{ arms: [{ sx: 40, sz: 30, el: 60 }, { sx: 12, sz: 30, el: 20 }] }} />, [0, 11.8, -12.5], [0, 11.3, 0], 40),
   mk('भक्त श्रीधर', 'गरीब वैष्णव ब्राह्मण · जनेऊ · तिलक', (f) => <Character look={SHRIDHAR} f={f} expr="smile" blink pose={{ arms: [{ sx: 35, sz: -16, sy: 25, el: 100 }, { sx: 35, sz: -16, sy: 25, el: 100 }] }} />, [0, 9, -28], [0, 8, 0]),
