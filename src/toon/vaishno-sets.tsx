@@ -45,7 +45,7 @@ const ridgeGeo = (r: number, h: number, seed: number, night?: boolean) => {
 };
 export const RidgesAround: React.FC<{ night?: boolean }> = ({ night }) => {
   const list = useMemo(() => [
-    [-330, 300, 240, 300, 1], [330, 300, 240, 320, 2], [0, 620, 360, 420, 3], [-600, 520, 300, 360, 4], [600, 520, 300, 380, 5],
+    [-330, 300, 240, 300, 1], [330, 300, 240, 320, 2], [0, 1000, 380, 520, 3], [-600, 520, 300, 360, 4], [600, 520, 300, 380, 5],
     [-470, 0, 200, 200, 6], [480, 20, 200, 220, 7], [-240, 820, 340, 460, 8], [260, 840, 340, 480, 9],
   ].map(([x, z, r, h, sd]) => ({ x, z, r, h, g: ridgeGeo(r, h, sd, night) })), [night]);
   return <>{list.map((q, i) => <mesh key={i} geometry={q.g} position={[q.x, q.h / 2 - 30, q.z]} material={toon('#ffffff', { vc: true, flat: true })} />)}</>;
@@ -143,9 +143,9 @@ export const Bhawan: React.FC<{ f: number; night?: boolean; at?: V3; s?: number 
   const tex = night ? nt : day;
   const blocks = useMemo(() => {
     const out: { p: V3; w: number; h: number; d: number }[] = [];
-    for (let row = 0; row < 4; row++) for (let i = 0; i < 6 - row; i++) {
+    for (let row = 0; row < 4; row++) for (let i = 0; i < 9 - row; i++) {
       const w = 10 + hash(row, i) * 8, h = 8 + hash(i, row, 3) * 8;
-      out.push({ p: [(i - (5 - row) / 2) * 13 + (hash(i, row, 5) - 0.5) * 4, row * 9 + h / 2, row * 10], w, h, d: 9 });
+      out.push({ p: [(i - (8 - row) / 2) * 13 + (hash(i, row, 5) - 0.5) * 4, row * 11 + h / 2, row * 10], w, h, d: 9 });
     }
     return out;
   }, []);
@@ -156,17 +156,25 @@ export const Bhawan: React.FC<{ f: number; night?: boolean; at?: V3; s?: number 
         <mesh position={[b.p[0], b.p[1] + b.h / 2 + 0.3, b.p[2]]} material={toon(night ? (i % 4 === 0 ? '#C8282A' : '#4A4038') : (i % 4 === 0 ? '#C8282A' : '#EAE6DE'))}><boxGeometry args={[b.w + 0.6, 0.6, b.d + 0.6]} /></mesh>
         {night && <mesh position={[b.p[0], b.p[1] + b.h / 2 + 0.7, b.p[2] - b.d / 2]} material={toon('#FFD070', { emissive: '#FFB040', ei: 0.9 })}><boxGeometry args={[b.w, 0.15, 0.15]} /></mesh>}</group>; })}
     {/* small temple shikhara with saffron flag on the left (cave shrine top) */}
-    <mesh position={[-40, 26, 22]} material={toon(night ? '#E8A040' : '#F2EEE4', { emissive: night ? '#FF9030' : undefined, ei: night ? 0.5 : 0 })}><coneGeometry args={[3, 8, 8]} /></mesh>
-    <mesh position={[-40, 33, 22]} material={toon('#7A5A3A')}><cylinderGeometry args={[0.12, 0.12, 6, 6]} /></mesh>
-    <mesh position={[-39, 35, 22]} material={toon('#F2731C')}><boxGeometry args={[2.2, 1.2, 0.1]} /></mesh>
+    <mesh position={[-60, 30, 22]} material={toon(night ? '#E8A040' : '#F2EEE4', { emissive: night ? '#FF9030' : undefined, ei: night ? 0.5 : 0 })}><coneGeometry args={[3, 8, 8]} /></mesh>
+    <mesh position={[-60, 37, 22]} material={toon('#7A5A3A')}><cylinderGeometry args={[0.12, 0.12, 6, 6]} /></mesh>
+    <mesh position={[-59, 39, 22]} material={toon('#F2731C')}><boxGeometry args={[2.2, 1.2, 0.1]} /></mesh>
     {night && <sprite position={[0, 20, 0]} scale={[120, 60, 1]}><spriteMaterial map={glowTex()} color="#FFB050" transparent opacity={0.35} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>}
   </group>;
 };
 export const BhawanSet: React.FC<{ f: number; night?: boolean }> = ({ f, night }) => {
-  const sp = useMemo(() => pineSpots(80, 31, [-260, 260], [-60, 260]), []);
-  return <>{!night && <Clouds f={f} time="day" radius={900} height={420} />}<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, 0]} material={toon(night ? '#141C14' : '#4A7438')}><planeGeometry args={[8000, 8000]} /></mesh><TrikutaHills night={night} k={0.45} /><RidgesAround night={night} />{!night && <GreenPines spots={sp} />}<Bhawan f={f} night={night} at={[0, 26, 140]} s={1.2} /></>;
+  const sp = useMemo(() => pineSpots(90, 31, [-300, 300], [-120, 300]), []);
+  const front = useMemo(() => [[-170, -60, 120, 90, 11], [170, -40, 130, 100, 12], [260, 80, 120, 120, 14], [-260, 90, 120, 130, 15]].map(([x, z, r, h, sd]) => ({ x, z, r, h, g: ridgeGeo(r, h, sd, night) })), [night]);
+  return <>{!night && <Clouds f={f} time="day" radius={1000} height={620} />}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, 0]} material={toon(night ? '#141C14' : '#4A7438')}><planeGeometry args={[8000, 8000]} /></mesh>
+    {/* the Trikuta mountain: the Bhawan sits high on its slope, the peak rises behind it */}
+    <TrikutaHills night={night} k={1} /><RidgesAround night={night} />
+    {/* lower hills below / in front */}
+    {front.map((q, i) => <mesh key={i} geometry={q.g} position={[q.x, q.h / 2 - 20, q.z]} material={toon('#ffffff', { vc: true, flat: true })} />)}
+    {!night && <GreenPines spots={sp} />}
+    <Bhawan f={f} night={night} at={[0, 104, 400]} s={1.7} />
+  </>;
 };
-
 /* ---------------- Garbh Joon cave (photo 5) ---------------- */
 const rockTex = () => canvasTex('gjRock', 512, (c, S) => { c.fillStyle = '#6A5A54'; c.fillRect(0, 0, S, S); for (let i = 0; i < 1600; i++) { const v = hash(i) ; c.fillStyle = `rgba(${120 + v * 80 | 0},${100 + v * 60 | 0},${90 + v * 60 | 0},0.5)`; c.beginPath(); c.arc(hash(i, 2) * S, hash(i, 3) * S, 2 + hash(i, 4) * 8, 0, 7); c.fill(); } c.fillStyle = 'rgba(220,90,30,0.6)'; for (let i = 0; i < 20; i++) c.fillRect(hash(i, 9) * S, hash(i, 8) * S, 14, 8); });
 export const GarbhJoon: React.FC<{ f: number; glow?: number }> = ({ f, glow = 0.6 }) => {
