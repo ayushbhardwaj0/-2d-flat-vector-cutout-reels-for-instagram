@@ -138,7 +138,7 @@ const Stairs: React.FC<{ n?: number; w?: number }> = ({ n = 8, w = 30 }) => {
 };
 
 /* ------------ green pines (merged, cheap) ------------ */
-const GreenPines: React.FC<{ spots: [number, number, number][] }> = ({ spots }) => {
+export const GreenPines: React.FC<{ spots: [number, number, number][] }> = ({ spots }) => {
   const { g, t } = useMemo(() => {
     const G: THREE.BufferGeometry[] = [], T: THREE.BufferGeometry[] = [];
     spots.forEach(([x, z, h], i) => {
@@ -151,7 +151,7 @@ const GreenPines: React.FC<{ spots: [number, number, number][] }> = ({ spots }) 
   }, [spots]);
   return <><mesh geometry={g} material={toon('#2E7A44', { flat: true })} castShadow receiveShadow /><mesh geometry={t} material={toon('#5A3E2C', { flat: true })} /></>;
 };
-const pineSpots = (n: number, seed: number, xr: [number, number], zr: [number, number]): [number, number, number][] =>
+export const pineSpots = (n: number, seed: number, xr: [number, number], zr: [number, number]): [number, number, number][] =>
   Array.from({ length: n }, (_, i) => [xr[0] + hash(i, seed) * (xr[1] - xr[0]), zr[0] + hash(i, seed + 1) * (zr[1] - zr[0]), 16 + hash(i, seed + 2) * 14]);
 
 /* ------------ little town houses on the slope ------------ */

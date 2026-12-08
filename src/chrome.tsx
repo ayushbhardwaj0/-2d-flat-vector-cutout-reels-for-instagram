@@ -92,8 +92,8 @@ const KaraokeCaption: React.FC<{ cap: Cap; len: number }> = ({ cap, len }) => {
   );
 };
 /** tag title: each word in its own paper tag (beige / white boxes with dark border), last word on a second row, pops in */
-const TagTitle: React.FC<{ title: string; len: number }> = ({ title, len }) => {
-  const f = useCurrentFrame();
+const TagTitle: React.FC<{ title: string; len: number; instant?: boolean }> = ({ title, len, instant }) => {
+  const f = useCurrentFrame() + (instant ? 40 : 0);
   const raw = title.split(/\s+/).slice(0, 4), braced = /\{/.test(title);
   const Q = ['क्यों?', 'क्यों', 'किसने', 'कैसे', 'क्या', 'कौन', 'कब', 'कहाँ'];
   const hi = raw.map((w, i) => braced ? w.startsWith('{') : (i === 0 || w.length >= 4) && !Q.includes(w) && w.length > 2);
@@ -108,7 +108,7 @@ const TagTitle: React.FC<{ title: string; len: number }> = ({ title, len }) => {
     return BLUE.includes(b) ? 'b' : PURPLE.includes(b) ? 'p' : RED.includes(b) ? 'r' : 'y'; });
   const BG: Record<string, string> = { y: 'linear-gradient(#FFE070,#F0B830)', b: 'linear-gradient(#A8C8F4,#7FA6E2)', p: 'linear-gradient(#CDB0F0,#A98AD8)', r: 'linear-gradient(#F4A090,#DC5A48)', w: '#FBF7EE' };
   const words = raw.map(strip), rows = words.length > 1 ? [words.slice(0, -1), words.slice(-1)] : [words];
-  const out = interpolate(f, [len - 4, len], [1, 0], clamp);
+  const out = interpolate(f - (instant ? 40 : 0), [len - 4, len], [1, 0], clamp);
   let n = 0;
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, top: 132, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, opacity: out }}>
@@ -135,7 +135,7 @@ export const Overlay: React.FC = () => {
           )}
           {TITLES.map((x, i) => (
             <Sequence key={`t${i}`} from={T(x.s)} durationInFrames={T(x.e) - T(x.s)}>
-              {TITLE_STYLE === 'tag' ? <TagTitle title={x.title} len={T(x.e) - T(x.s)} /> : <Title label={x.label} title={x.title} />}
+              {TITLE_STYLE === 'tag' ? <TagTitle title={x.title} len={T(x.e) - T(x.s)} instant={x.s === 0} /> : <Title label={x.label} title={x.title} />}
             </Sequence>
           ))}
           {CAPS.map((c, i) => {
