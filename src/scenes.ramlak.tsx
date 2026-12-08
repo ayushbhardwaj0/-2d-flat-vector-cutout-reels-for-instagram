@@ -91,7 +91,7 @@ const S6 = SC((f, d, t, tx) => ({ sky: SKY_NIGHT, fog: FOG_NIGHT, light: L_NIGHT
 // 7 · 19.6–24.3 "जवाब आखिर में..." — the hooded figure, eyes glowing
 const S7 = SC((f, d, t, tx) => ({ sky: SKY_NIGHT, fog: FOG_NIGHT, light: L_NIGHT,
   cam: sh(f, d, { pos: [0, 7, -24], look: [0, 6.5, 0], fov: 42 }, { pos: [0, 7, -20], look: [0, 6.8, 0], fov: 40 }),
-  body: <><AyodhyaExterior f={f} time="night" /><Puppet tx={tx} img="kal_p6" f={f} at={[0, 2.1, -6]} h={11} /><Embers f={f} centre={[0, 0, -6]} r={7} h={12} n={20} color="#9AB0FF" /></> }));
+  body: <><AyodhyaExterior f={f} time="night" /><Puppet tx={tx} img="kal_p6" f={f} at={[0, 2.1, -6]} h={11} /></> }));
 // 8 · 24.3–27.6 "रावण वध के बाद अयोध्या में राम राज्य था" — palace wide, bright day
 const S8 = SC((f, d) => ({ light: L_DAY,
   cam: sh(f, d, { pos: [20, 30, -90], look: [0, 16, 8], fov: 46 }, { pos: [10, 22, -74], look: [0, 16, 8], fov: 46 }),
@@ -125,7 +125,7 @@ const S14 = SC((f, d, t, tx) => ({
 // 15 · 48.5–51.6 "वो तपस्वी कोई साधारण संत नहीं था" — glowing eyes, dark
 const S15 = SC((f, d, t, tx) => ({ sky: SKY_NIGHT, fog: FOG_NIGHT, light: L_NIGHT,
   cam: sh(f, d, { pos: [0, 6.6, -17], look: [0, 6.4, 0], fov: 42 }, { pos: [0, 7, -13], look: [0, 7, 0], fov: 40 }),
-  body: <><Hall f={f} /><Puppet tx={tx} img="kal_p6" f={f} h={11} tint="#B8C0E8" /><Embers f={f} centre={[0, 0, 0]} r={7} h={12} n={30} color="#8A9AFF" /></> }));
+  body: <><Hall f={f} /><Puppet tx={tx} img="kal_p6" f={f} h={11} tint="#B8C0E8" /></> }));
 // 16 · 51.6–54.0 "वो था स्वयं काल" — hood back, thunder + flash
 const S16 = SC((f, d, t, tx) => ({ sky: SKY.krodh, fog: ['#3A1E22', 300, 2000], light: L_STORM,
   cam: shk(sh(f, d, { pos: [0, 4, -20], look: [0, 8, 0], fov: 46 }, { pos: [0, 4.4, -17], look: [0, 8, 0], fov: 46 }), f, 2, 0.6),
@@ -143,7 +143,7 @@ const S18 = SC((f, d, t, tx) => ({
 // 19 · 60.6–63.4 "रोका तो पूरी अयोध्या को श्राप दे दूँगा!" — staff raised, angry sky
 const S19 = SC((f, d, t, tx) => ({ sky: SKY.krodh, fog: ['#5A2A1A', 400, 2400], light: L_STORM,
   cam: shk(sh(f, d, { pos: [0, 3.4, -20], look: [0, 9, -4], fov: 48 }, { pos: [0, 3.8, -17], look: [0, 9, -4], fov: 46 }), f, 4, 0.6),
-  body: <><AyodhyaExterior f={f} time="dusk" /><StormSky f={f} centre={[0, 30, 60]} mood="krodh" /><Puppet tx={tx} img="dur_p4" talk="dur_p2" who="dur" t={t} f={f} at={[0, 0, -6]} h={12} /><Lightning f={f} from={[20, 70, 40]} to={[8, 20, 20]} at={8} len={10} /></>,
+  body: <><AyodhyaExterior f={f} time="dusk" /><StormSky f={f} centre={[0, 30, 60]} mood="krodh" /><Puppet tx={tx} img="dur_p4" f={f} at={[0, 0, -6]} h={12} /><Lightning f={f} from={[20, 70, 40]} to={[8, 20, 20]} at={8} len={10} /></>,
   over: <Impact f={f} at={4} x={270} y={330} color="#FFB080" /> }));
 // 20 · 63.4–65.4 "एक तरफ भाई का वचन" — Ram & Kaal inside (brother's promise)
 const S20 = SC((f, d, t, tx) => ({ ...HALL,

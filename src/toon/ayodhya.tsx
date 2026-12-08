@@ -39,20 +39,22 @@ export const AyodhyaPalace: React.FC<{ f: number; night?: boolean; open?: boolea
     <mesh position={[0, 26.6, 8]} material={toon(SAND)}><boxGeometry args={[92, 1.2, 7]} /></mesh>
     <mesh position={[0, 13.2, 4.9]} material={toon(GOLD_D)}><boxGeometry args={[90, 0.5, 0.4]} /></mesh>
     {/* gate: tall arch with heavy doors */}
-    <mesh position={[0, 16, 4.6]} material={toon(CREAM)}><boxGeometry args={[18, 32, 1]} /></mesh>
-    <mesh position={[0, 31, 4.5]} material={toon(GOLD)}><boxGeometry args={[19, 1.4, 1.2]} /></mesh>
-    <mesh position={[0, 9, 4.0]} material={toon('#2A160C')}><boxGeometry args={[11, 18, 0.4]} /></mesh>
-    <mesh position={[0, 18, 4.0]} rotation={[Math.PI / 2, 0, 0]} material={toon('#2A160C')}><cylinderGeometry args={[5.5, 5.5, 0.4, 24, 1, false, 0, Math.PI]} /></mesh>
-    {[-1, 1].map((sd) => <group key={sd} position={[sd * (open ? 5.2 : 2.75), 9, open ? 2.4 : 3.7]} rotation={[0, open ? sd * -1.2 : 0, 0]}>
-      <mesh material={toon('#7A4420')}><boxGeometry args={[5.4, 17.6, 0.5]} /></mesh>
-      {Array.from({ length: 12 }, (_, i) => <mesh key={i} position={[((i % 3) - 1) * 1.5, -6 + Math.floor(i / 3) * 4, -0.3]} material={toon(GOLD)}><sphereGeometry args={[0.28, 8, 6]} /></mesh>)}
-      <mesh position={[0, 0, -0.32]} material={toon(GOLD_D)}><boxGeometry args={[5.4, 0.4, 0.1]} /></mesh>
+    <mesh position={[0, 13, 4.6]} material={toon(CREAM)}><boxGeometry args={[16, 26, 1]} /></mesh>
+    <mesh position={[0, 26, 4.5]} material={toon(GOLD)}><boxGeometry args={[17, 1.2, 1.2]} /></mesh>
+    {/* dark doorway: rectangle + semicircular top */}
+    <mesh position={[0, 7.4, 4.0]} material={toon('#2A160C')}><boxGeometry args={[9, 14.8, 0.4]} /></mesh>
+    <mesh position={[0, 14.8, 3.78]} material={toon('#2A160C', { side: THREE.DoubleSide })}><circleGeometry args={[4.5, 28, 0, Math.PI]} /></mesh>
+    <mesh position={[0, 14.8, 3.76]} material={toon(GOLD, { side: THREE.DoubleSide })}><ringGeometry args={[4.5, 5.1, 28, 1, 0, Math.PI]} /></mesh>
+    {[-1, 1].map((sd) => <group key={sd} position={[sd * (open ? 4.2 : 2.25), 7.4, open ? 2.4 : 3.7]} rotation={[0, open ? sd * -1.2 : 0, 0]}>
+      <mesh material={toon('#7A4420')}><boxGeometry args={[4.4, 14.6, 0.5]} /></mesh>
+      {Array.from({ length: 12 }, (_, i) => <mesh key={i} position={[((i % 3) - 1) * 1.2, -5 + Math.floor(i / 3) * 3.3, -0.3]} material={toon(GOLD)}><sphereGeometry args={[0.24, 8, 6]} /></mesh>)}
+      <mesh position={[0, 0, -0.32]} material={toon(GOLD_D)}><boxGeometry args={[4.4, 0.4, 0.1]} /></mesh>
     </group>)}
-    {open && <sprite position={[0, 9, 4.6]} scale={[14, 18, 1]}><spriteMaterial map={glowTex()} color="#FFD080" transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>}
+    {open && <sprite position={[0, 8, 4.6]} scale={[12, 16, 1]}><spriteMaterial map={glowTex()} color="#FFD080" transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>}
     {/* arched windows, two storeys */}
     {[-1, 1].map((sd) => [0, 1, 2, 3].map((k) => [0, 1].map((st) => <group key={sd + '' + k + st} position={[sd * (16 + k * 8), 6.5 + st * 11, 4.8]}>
       <mesh material={toon(winC, night ? { emissive: '#FFA030', ei: 0.7 } : {})}><boxGeometry args={[3.2, 5, 0.3]} /></mesh>
-      <mesh position={[0, 2.5, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(winC, night ? { emissive: '#FFA030', ei: 0.7 } : {})}><cylinderGeometry args={[1.6, 1.6, 0.3, 16, 1, false, 0, Math.PI]} /></mesh>
+      <mesh position={[0, 2.5, -0.16]} material={toon(winC, night ? { emissive: '#FFA030', ei: 0.7, side: THREE.DoubleSide } : { side: THREE.DoubleSide })}><circleGeometry args={[1.6, 16, 0, Math.PI]} /></mesh>
       <mesh position={[0, -2.8, -0.2]} material={toon(SAND)}><boxGeometry args={[4.2, 0.5, 1]} /></mesh>
     </group>)))}
     {/* towers at both ends + domes on top */}
@@ -65,7 +67,7 @@ export const AyodhyaPalace: React.FC<{ f: number; night?: boolean; open?: boolea
     <group position={[0, 32, 6]}><mesh material={toon(GOLD)} position={[0, 4, 0]}><sphereGeometry args={[5, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh><mesh position={[0, 9.8, 0]} material={toon(GOLD)}><coneGeometry args={[0.6, 2.6, 10]} /></mesh></group>
     {[-40, -24, 24, 40].map((x, i) => <Flag key={x} at={[x, 27, 6]} f={f + i * 7} c={i % 2 ? SAFFRON : RED} />)}
     {/* torans of mango leaves + marigold over the gate */}
-    {Array.from({ length: 22 }, (_, i) => <mesh key={'tr' + i} position={[-9 + i * 0.86, 30 - Math.sin(i / 21 * Math.PI) * 2.2, 3.8]} scale={[0.32, 0.7, 0.1]} material={toon(i % 3 ? '#3E8A3A' : SAFFRON)}><sphereGeometry args={[1, 8, 6]} /></mesh>)}
+    {Array.from({ length: 22 }, (_, i) => <mesh key={'tr' + i} position={[-8 + i * 0.76, 25 - Math.sin(i / 21 * Math.PI) * 2, 3.8]} scale={[0.32, 0.7, 0.1]} material={toon(i % 3 ? '#3E8A3A' : SAFFRON)}><sphereGeometry args={[1, 8, 6]} /></mesh>)}
     {/* lamp posts on the steps */}
     {[-11, 11].map((x, i) => <group key={'l' + x} position={[x, 2.2, 1]}><mesh position={[0, 2, 0]} material={toon(GOLD_D)}><cylinderGeometry args={[0.25, 0.5, 4, 8]} /></mesh><Flame at={[0, 4.3, 0]} f={f} s={0.7} seed={i} /></group>)}
   </group>;
@@ -100,7 +102,7 @@ export const AyodhyaExterior: React.FC<{ f: number; time?: SkyTime; open?: boole
 /** Sarayu ghat: stone steps going down into a wide river, temples on the bank, far shore */
 export const SarayuGhat: React.FC<{ f: number; time?: SkyTime }> = ({ f, time = 'sunset' }) => {
   const stone = useMemo(() => brickTex('ghat', { rows: 2, cols: 4, base: ['#D8C4A0', '#CCB690', '#E2D0AE'], mortar: '#A8926C' }), []);
-  const water = time === 'night' ? '#1E3050' : time === 'sunset' ? '#6A7AAE' : '#5A8EB8';
+  const water = time === 'night' ? '#1E3050' : time === 'sunset' ? '#5A7AB4' : '#5A8EB8';
   return <>
     <Clouds f={f} time={time} radius={600} height={200} />
     {/* river (towards +z) */}
