@@ -2,7 +2,7 @@
 // Faces -z (toward the camera, which stays at negative z). Origin = between the feet. A deity is ~12 units tall at s=1.
 import React, { useMemo, useRef, useLayoutEffect } from 'react';
 import * as THREE from 'three';
-import { toon, Ink, V3, glowTex, canvasTex , outlineMat, toonGrad } from './kit3d';
+import { toon, Ink, V3, glowTex, canvasTex , outlineMat, toonGrad, REAL } from './kit3d';
 
 const GOLD = '#E9A92E', GOLD_L = '#F7CB55', GOLD_D = '#B07A1A';
 /* ---------- shared geometry ---------- */
@@ -57,7 +57,7 @@ export const skinMat = (color: string, rim = '#FFE6C0', rs = 0.45) => {
   const k = color + rim + rs;
   if (skinCache[k]) return skinCache[k];
   if (!skinGrad) { skinGrad = new THREE.DataTexture(new Uint8Array([105, 105, 105, 255, 160, 160, 160, 255, 205, 205, 205, 255, 238, 238, 238, 255, 255, 255, 255, 255]), 5, 1, THREE.RGBAFormat); skinGrad.minFilter = skinGrad.magFilter = THREE.NearestFilter; skinGrad.generateMipmaps = false; skinGrad.needsUpdate = true; }
-  const m = new THREE.MeshToonMaterial({ color, gradientMap: skinGrad });
+  const m: any = REAL ? new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color('#FFB89A'), clearcoat: 0.08, clearcoatRoughness: 0.6, envMapIntensity: 0.55 }) : new THREE.MeshToonMaterial({ color, gradientMap: skinGrad });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.rimC = { value: new THREE.Color(rim) }; sh.uniforms.rimS = { value: rs };
     sh.fragmentShader = 'uniform vec3 rimC; uniform float rimS;\n' + sh.fragmentShader.replace('#include <opaque_fragment>',

@@ -6,6 +6,7 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from 'remotion';
 import { ThreeCanvas } from '@remotion/three';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import { useThree } from '@react-three/fiber';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 export type V3 = [number, number, number];
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -60,13 +61,22 @@ export const toonGrad = () => {
 };
 const matCache: Record<string, THREE.Material> = {};
 /** cached toon material by colour (+ optional map / emissive) */
+/** REAL look: physically-based materials + soft env light + filmic tone map instead of flat cel shading */
+export const REAL = false; // PBR test mode (Dec 8): small gain only, kept off
+const isGold = (c: THREE.Color) => { const h = { h: 0, s: 0, l: 0 }; c.getHSL(h); return h.h > 0.08 && h.h < 0.16 && h.s > 0.55 && h.l > 0.35 && h.l < 0.75; };
 export const toon = (color: string, o: { map?: THREE.Texture; emissive?: string; ei?: number; vc?: boolean; flat?: boolean; side?: THREE.Side; key?: string } = {}) => {
   const k = o.key ?? `${color}|${o.map?.uuid ?? ''}|${o.emissive ?? ''}|${o.ei ?? ''}|${o.vc ? 1 : 0}|${o.flat ? 1 : 0}|${o.side ?? 0}`;
+  if (REAL && !matCache[k]) {
+    const c = new THREE.Color(color), gold = !o.map && isGold(c);
+    matCache[k] = new THREE.MeshStandardMaterial({ color, map: o.map ?? null, emissive: o.emissive ?? '#000000', emissiveIntensity: o.ei ?? 1, vertexColors: !!o.vc, side: o.side ?? THREE.FrontSide,
+      metalness: gold ? 0.85 : 0.0, roughness: gold ? 0.32 : o.flat ? 0.9 : 0.72, envMapIntensity: gold ? 1.3 : 0.6 });
+  }
   if (!matCache[k]) matCache[k] = new THREE.MeshToonMaterial({ color, map: o.map ?? null, gradientMap: toonGrad(), emissive: o.emissive ?? '#000000', emissiveIntensity: o.ei ?? 1, vertexColors: !!o.vc, side: o.side ?? THREE.FrontSide });
   if (o.flat) (matCache[k] as any).flatShading = true;
   return matCache[k];
 };
 export const outlineMat = new THREE.MeshBasicMaterial({ color: '#1A1214', side: THREE.BackSide });
+if (REAL) outlineMat.visible = false;
 /** mesh + inverted-hull outline (cartoon edge) */
 export const Ink: React.FC<{ geo: THREE.BufferGeometry; mat: THREE.Material; w?: number; position?: V3; rotation?: V3; scale?: V3 | number; cast?: boolean }> = ({ geo, mat, w = 0.06, position, rotation, scale, cast = true }) => (
   <group position={position} rotation={rotation} scale={scale as any}>
@@ -137,6 +147,17 @@ export const Flame: React.FC<{ at: V3; f: number; s?: number; seed?: number; glo
 
 /* ---------- scene wrapper ---------- */
 /** sky gradient (css) + 3D canvas + optional 2D overlay in the 540x960 design space; fades in over 5 frames */
+const RealEnv: React.FC = () => {
+  const { gl, scene } = useThree();
+  useLayoutEffect(() => {
+    gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05;
+    gl.shadowMap.type = THREE.PCFSoftShadowMap;
+    const pm = new THREE.PMREMGenerator(gl); const env = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = env; (scene as any).environmentIntensity = 0.55;
+    return () => { scene.environment = null; env.dispose(); pm.dispose(); };
+  }, [gl, scene]);
+  return null;
+};
 export const Scene3D: React.FC<{ sky?: string; children: React.ReactNode; overlay?: React.ReactNode; under?: React.ReactNode; fog?: [string, number, number]; fadeIn?: number; fadeOut?: number; dur?: number; post?: boolean }> = ({ sky = 'linear-gradient(#2A3480,#6A66B8 45%,#E2A8C4 80%,#F4D0C8)', children, overlay, under, fog, fadeIn = 5, fadeOut = 0, dur = 999, post = false }) => {
   const f = useCurrentFrame();
   const op = Math.min(fadeIn > 0 ? interpolate(f, [0, fadeIn], [0, 1], { extrapolateRight: 'clamp' }) : 1, fadeOut ? interpolate(f, [dur - fadeOut, dur], [1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 1);
@@ -145,8 +166,9 @@ export const Scene3D: React.FC<{ sky?: string; children: React.ReactNode; overla
       <AbsoluteFill style={{ opacity: op }}>
         <AbsoluteFill style={{ background: sky }} />
         {under && <svg width={1080} height={1920} viewBox="0 0 540 960" style={{ position: 'absolute', inset: 0 }}>{under}</svg>}
-        <ThreeCanvas width={1080} height={1920} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} shadows flat style={{ position: 'absolute', inset: 0, filter: 'saturate(1.12) contrast(1.06) brightness(0.95)' }}>
+        <ThreeCanvas width={1080} height={1920} gl={{ antialias: true, alpha: true, preserveDrawingBuffer: true }} shadows flat={!REAL} style={{ position: 'absolute', inset: 0, filter: 'saturate(1.12) contrast(1.06) brightness(0.95)' }}>
           {fog && <fog attach="fog" args={[fog[0], fog[1], fog[2]]} />}
+          {REAL && <RealEnv />}
           {children}
           {post && <EffectComposer multisampling={4}><Bloom intensity={0.55} luminanceThreshold={0.82} luminanceSmoothing={0.2} mipmapBlur /></EffectComposer>}
         </ThreeCanvas>
