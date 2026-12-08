@@ -36,6 +36,7 @@ rm -rf ~/mvk && git clone --depth 1 https://github.com/ayushbhardwaj0/-2d-flat-v
    - Build it in `src/toon/people.tsx`.
    - Show an **HD character sheet** (a full shot plus a close-up for each character, rendered with `tools/stillsHD.sh`). **Wait for approval.** Fix whatever the user points out and show it again.
    - Once approved, save the design: the reference image, a rule in the rulebook, and a memory note.
+   - **Unknown temple or deity:** if a temple, place or deity in the script is one you are not sure how it really looks, tell the user in Hindi and ask them to send a Google image of it. Study that image carefully (shape, colours, key features), build it to match, then render. Temples are built recognisably like the real one (see `src/toon/badri.tsx`: painted facade textures + 3D roof/stairs/crowd).
 4. **Build the reel** when the user sends the **MP3 + SRT**. Follow the rulebook "Procedure":
    - Timing comes from the silences in the audio.
    - Write a scene plan table first.
