@@ -187,20 +187,7 @@ export const HandItem: React.FC<{ item: Item; f: number }> = ({ item, f }) => {
           <sprite scale={[5, 5, 1]}><spriteMaterial map={glowTex()} color="#FFD060" transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>
         </Level></group>
       </group>);
-    case 'gadaH': return ( // Hanuman's ornate gold gada: ribbed globe head, jewel band, spike finial, banded handle
-      <group rotation={[Math.PI, 0, 0]}>
-        <mesh geometry={g.cyl} scale={[0.17, 5.4, 0.17]} position={[0, 2.0, 0]} material={toon(GOLD_D)} />
-        {[-0.5, 0.6, 1.8, 3.0, 4.0].map((y, k) => <mesh key={k} geometry={g.cyl} scale={[0.26, 0.22, 0.26]} position={[0, y, 0]} material={toon(GOLD_L)} />)}
-        <mesh geometry={g.sph} scale={0.32} position={[0, -0.8, 0]} material={toon(GOLD)} />
-        <mesh geometry={g.cyl} scale={[0.55, 0.35, 0.55]} position={[0, 4.55, 0]} material={toon(GOLD)} />
-        <Ink geo={g.sph} mat={toon(GOLD)} scale={[1.25, 1.45, 1.25]} position={[0, 5.9, 0]} w={0.03} />
-        {Array.from({ length: 12 }, (_, k) => { const a = (k / 12) * Math.PI * 2; return <mesh key={'rb' + k} geometry={g.sph} scale={[0.3, 1.42, 0.14]} position={[Math.sin(a) * 1.08, 5.9, Math.cos(a) * 1.08]} rotation={[0, a, 0]} material={toon(k % 2 ? GOLD_L : '#C88A18')} />; })}
-        <mesh geometry={g.tor} scale={[1.28, 1.28, 2.2]} position={[0, 5.9, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_D)} />
-        {Array.from({ length: 10 }, (_, k) => { const a = (k / 10) * Math.PI * 2; return <mesh key={'gm' + k} geometry={g.sph} scale={0.14} position={[Math.sin(a) * 1.32, 5.9, Math.cos(a) * 1.32]} material={toon(k % 2 ? '#D3162A' : '#1E9A52')} />; })}
-        <mesh geometry={g.cyl} scale={[0.45, 0.3, 0.45]} position={[0, 7.35, 0]} material={toon(GOLD_L)} />
-        <mesh geometry={g.sph} scale={[0.32, 0.4, 0.32]} position={[0, 7.75, 0]} material={toon(GOLD)} />
-        <mesh geometry={g.cone} scale={[0.14, 0.7, 0.14]} position={[0, 8.4, 0]} material={toon(GOLD_L)} />
-      </group>);
+    case 'gadaH': return <GadaH />;
     case 'gada': return (
       <group rotation={[Math.PI, 0, 0]}>
         <mesh geometry={g.cyl} scale={[0.14, 5, 0.14]} position={[0, 2.2, 0]} material={toon(GOLD_D)} />
@@ -551,22 +538,22 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
         {[-1, 1].map((sd) => <mesh key={'w' + sd} geometry={g.cone} scale={[0.35, 1.1, 0.1]} position={[sd * 1.05, 0.8, -0.3]} rotation={[0, 0, sd * -0.35]} material={toon(GOLD_L)} />)}
         <mesh geometry={g.sph} scale={0.16} position={[0, 3.45, 0]} material={toon('#D3162A')} /><mesh geometry={g.sph} scale={0.22} position={[0, 1.2, -0.96]} material={toon('#D3162A')} /><mesh geometry={g.sph} scale={0.14} position={[0, 2.1, -0.72]} material={toon('#1E9A52')} /></group>}
       {kind === 'hanuman' && <group position={[0, 0.55, 0]}>{/* Hanuman: tall tiered gold crown studded with pearls and gems, front crest jewels, side flares, hanging pearl strings */}
-        {[[1.12, 0, 0.5], [1.0, 0.5, 0.55], [0.86, 1.05, 0.55], [0.7, 1.6, 0.5], [0.52, 2.1, 0.45], [0.34, 2.55, 0.4]].map(([r, y, hh], i) => <group key={'t' + i} position={[0, y, 0]}>
+        {[[1.12, 0, 0.42], [0.98, 0.42, 0.42], [0.8, 0.84, 0.4], [0.6, 1.24, 0.36], [0.4, 1.6, 0.3]].map(([r, y, hh], i) => <group key={'t' + i} position={[0, y, 0]}>
           <Ink geo={g.cyl} mat={toon(i % 2 ? GOLD_L : GOLD)} scale={[r, hh, r]} position={[0, hh / 2, 0]} w={0.025} />
           <mesh geometry={g.tor} scale={[r + 0.05, r + 0.05, 1.4]} position={[0, hh, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_D)} />
           {Array.from({ length: Math.round(10 + r * 14) }, (_, k) => { const a = (k / Math.round(10 + r * 14)) * Math.PI * 2; return <mesh key={k} geometry={g.sph} scale={0.065 + r * 0.02} position={[Math.sin(a) * (r + 0.04), 0.12, -Math.cos(a) * (r + 0.04)]} material={toon('#FFF8EA')} />; })}
           {[0, -0.9, 0.9].map((a, k) => <mesh key={'gm' + k} geometry={g.sph} scale={[0.13 + r * 0.06, 0.15 + r * 0.06, 0.08]} position={[Math.sin(a) * (r + 0.02), hh * 0.55, -Math.cos(a) * (r + 0.02)]} rotation={[0, -a, 0]} material={toon(k === 0 ? '#D3162A' : '#1E9A52')} />)}
         </group>)}
         {/* front crest (makara-shaped plate) with a big ruby, pearls around */}
-        <group position={[0, 1.15, -1.0]}>
-          <mesh geometry={g.sph} scale={[0.62, 0.8, 0.12]} material={toon(GOLD_L)} />
+        <group position={[0, 0.85, -1.0]}>
+          <mesh geometry={g.sph} scale={[0.6, 0.66, 0.12]} material={toon(GOLD_L)} />
           <mesh geometry={g.sph} scale={[0.26, 0.32, 0.12]} position={[0, 0.02, -0.06]} material={toon('#D3162A')} />
-          {Array.from({ length: 12 }, (_, k) => { const a = (k / 12) * Math.PI * 2; return <mesh key={k} geometry={g.sph} scale={0.07} position={[Math.sin(a) * 0.5, Math.cos(a) * 0.66, -0.08]} material={toon('#FFF8EA')} />; })}
+          {Array.from({ length: 12 }, (_, k) => { const a = (k / 12) * Math.PI * 2; return <mesh key={k} geometry={g.sph} scale={0.07} position={[Math.sin(a) * 0.48, Math.cos(a) * 0.54, -0.08]} material={toon('#FFF8EA')} />; })}
         </group>
         {/* top finial: lotus bud + kalash spike */}
-        <mesh geometry={g.sph} scale={[0.3, 0.38, 0.3]} position={[0, 3.15, 0]} material={toon(GOLD_L)} />
-        <mesh geometry={g.cone} scale={[0.16, 0.75, 0.16]} position={[0, 3.75, 0]} material={toon(GOLD)} />
-        <mesh geometry={g.sph} scale={0.11} position={[0, 4.15, 0]} material={toon('#D3162A')} />
+        <mesh geometry={g.sph} scale={[0.26, 0.3, 0.26]} position={[0, 2.12, 0]} material={toon(GOLD_L)} />
+        <mesh geometry={g.cone} scale={[0.13, 0.5, 0.13]} position={[0, 2.55, 0]} material={toon(GOLD)} />
+        <mesh geometry={g.sph} scale={0.09} position={[0, 2.82, 0]} material={toon('#D3162A')} />
         {/* side flares + hanging pearl strings over the ears */}
         {[-1, 1].map((sd) => <group key={'sf' + sd}>
           <mesh geometry={g.cone} scale={[0.4, 1.15, 0.1]} position={[sd * 1.15, 0.75, -0.2]} rotation={[0, sd * 0.3, sd * -0.45]} material={toon(GOLD_L)} />
@@ -727,6 +714,51 @@ const Foot: React.FC<{ at: V3; skin: THREE.Material; yaw?: number; pitch?: numbe
   </group>;
 };
 /** Garuda's hooked eagle beak, covering the nose and mouth (upper hooked mandible + lower jaw), with nostril slit */
+/** Hanuman's gada (user reference): smooth gold globe with meridian bands, raised arrow-ray ornaments, equator band,
+ *  spike finial; ornate collar + neck rings; thick handle with engraved diamond pattern; ring collar and knob at the butt */
+const diamondTex = () => canvasTex('gadaDiamond', 256, (c, S) => {
+  c.fillStyle = '#D8A230'; c.fillRect(0, 0, S, S);
+  c.strokeStyle = '#8A5E14'; c.lineWidth = 6;
+  for (let k = -S; k < S * 2; k += S / 4) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k + S, S); c.stroke(); c.beginPath(); c.moveTo(k, S); c.lineTo(k + S, 0); c.stroke(); }
+  c.fillStyle = 'rgba(255,236,150,0.55)'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { c.beginPath(); c.arc((i + 0.5) * S / 4, (j + 0.5) * S / 4 - S / 8 * 0, 6, 0, 7); c.fill(); }
+});
+const GadaH: React.FC = () => {
+  const g = geo();
+  const handle = useMemo(() => { const t = diamondTex(); t.repeat.set(2, 5); return toon('#FFFFFF', { map: t, key: 'gadaHandle' }); }, []);
+  const R = 1.35, cy = 6.4;
+  return <group rotation={[Math.PI, 0, 0]}>
+    {/* butt knob + collar */}
+    <Ink geo={g.sph} mat={toon(GOLD)} scale={0.34} position={[0, -1.25, 0]} w={0.03} />
+    <mesh geometry={g.cyl} scale={[0.42, 0.45, 0.42]} position={[0, -0.75, 0]} material={toon(GOLD_D)} />
+    {[-0.98, -0.52].map((y) => <mesh key={y} geometry={g.tor} scale={[0.43, 0.43, 1.2]} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />)}
+    {/* engraved handle (slightly tapered) */}
+    <mesh scale={[1, 1, 1]} position={[0, 2.0, 0]} material={handle}><cylinderGeometry args={[0.27, 0.32, 5.0, 20]} /></mesh>
+    {/* neck: ornate collar + rings */}
+    <mesh geometry={g.cyl} scale={[0.4, 0.5, 0.4]} position={[0, 4.75, 0]} material={toon(GOLD_D)} />
+    {[4.5, 5.0].map((y) => <mesh key={y} geometry={g.tor} scale={[0.42, 0.42, 1.3]} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />)}
+    <mesh geometry={g.cyl} scale={[0.22, 0.45, 0.22]} position={[0, 5.3, 0]} material={toon(GOLD)} />
+    <mesh scale={[1, 1, 1]} position={[0, 5.4, 0]} material={toon(GOLD_L)}><cylinderGeometry args={[0.7, 0.28, 0.5, 20]} /></mesh>
+    {/* globe */}
+    <Ink geo={g.sph} mat={toon(GOLD)} scale={[R, R * 1.02, R]} position={[0, cy, 0]} w={0.025} />
+    {[0, 1, 2, 3].map((k) => <mesh key={'m' + k} geometry={g.tor} scale={[R + 0.03, R * 1.02 + 0.03, 1.1]} position={[0, cy, 0]} rotation={[0, (k * Math.PI) / 4, 0]} material={toon(GOLD_D)} />)}
+    <mesh geometry={g.tor} scale={[R + 0.05, R + 0.05, 2.4]} position={[0, cy + 0.15, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />
+    {/* arrow-ray ornaments radiating up from the lower globe in each segment */}
+    {Array.from({ length: 8 }, (_, k) => { const a = ((k + 0.5) / 8) * Math.PI * 2; return <group key={'r' + k} rotation={[0, a, 0]}>
+      {[-0.28, 0, 0.28].map((d, j) => <group key={j} position={[0, cy, 0]} rotation={[0, d, 0]}>
+        <group rotation={[0, 0, 0]} position={[0, 0, 0]}>
+          <mesh geometry={g.cone} scale={[0.07, 0.6, 0.04]} position={[0, -0.25 + (j === 1 ? 0.12 : 0), R * 0.99]} rotation={[0.25, 0, 0]} material={toon(GOLD_L)} />
+        </group>
+      </group>)}
+      <mesh geometry={g.sph} scale={0.09} position={[Math.sin(0) * 0, cy - 0.7, R * 0.82]} material={toon(GOLD_L)} />
+    </group>; })}
+    {/* small bead drops at the band */}
+    {Array.from({ length: 12 }, (_, k) => { const a = (k / 12) * Math.PI * 2; return <mesh key={'b' + k} geometry={g.sph} scale={0.1} position={[Math.sin(a) * (R + 0.12), cy - 0.05, Math.cos(a) * (R + 0.12)]} material={toon(GOLD_D)} />; })}
+    {/* top finial: collar + spike */}
+    <mesh geometry={g.cyl} scale={[0.36, 0.22, 0.36]} position={[0, cy + R + 0.05, 0]} material={toon(GOLD_L)} />
+    <mesh geometry={g.tor} scale={[0.36, 0.36, 1.2]} position={[0, cy + R + 0.16, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_D)} />
+    <mesh geometry={g.cone} scale={[0.22, 0.95, 0.22]} position={[0, cy + R + 0.65, 0]} material={toon(GOLD)} />
+  </group>;
+};
 const Beak: React.FC<{ c: string }> = ({ c }) => {
   const g = geo();
   return <group position={[0, -0.12, -1.0]} scale={1.5}>
