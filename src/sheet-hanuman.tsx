@@ -10,8 +10,8 @@ const Label: React.FC<{ t: string; sub?: string }> = ({ t, sub }) => (
     <text x={270} y={892} textAnchor="middle" fontFamily="Rozha" fontSize={32} fill="#F5C451">{t}</text>
     {sub && <text x={270} y={920} textAnchor="middle" fontFamily="HindD" fontWeight={600} fontSize={13} fill="#E8D9C0">{sub}</text>}</g>);
 const lights = <><hemisphereLight args={['#FFFFFF', '#6A5A70', 1.35]} /><directionalLight position={[-60, 80, -100]} intensity={2.3} color="#FFF8F0" /><ambientLight intensity={0.4} /></>;
-const GADA_ARMS: ArmPose[] = [{ sx: 30, sz: 25, sy: -30, el: 110 }, { sx: 35, sz: 40, el: 110, item: 'gada', itemRot: [0, 0, 40] }];
-const GADA_LOW: ArmPose[] = [{ sx: 30, sz: 25, sy: -30, el: 110 }, { sx: 10, sz: 12, el: 15, item: 'gada', itemRot: [90, 0, 0] }];
+const GADA_ARMS: ArmPose[] = [{ sx: 30, sz: 25, sy: -30, el: 110 }, { sx: 35, sz: 40, el: 110, item: 'gadaH', itemRot: [0, 0, 40] }];
+const GADA_LOW: ArmPose[] = [{ sx: 30, sz: 25, sy: -30, el: 110 }, { sx: 10, sz: 12, el: 15, item: 'gadaH', itemRot: [90, 0, 0] }];
 const LIFT_ARMS: ArmPose[] = [{ sx: 0, sz: 168, el: 8 }, { sx: 0, sz: 168, el: 8 }];
 const Rock: React.FC<{ at: V3 }> = ({ at }) => <group position={at}>
   <mesh scale={[7, 4.5, 6]} material={toon('#8A7A6A', { flat: true })}><dodecahedronGeometry args={[1, 1]} /></mesh>

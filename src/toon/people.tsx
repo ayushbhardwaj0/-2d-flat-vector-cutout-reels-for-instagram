@@ -90,7 +90,7 @@ const ribbon = (pts: V3[], w = 0.45, seg = 60) => {
 const arc = (r: number, tube: number, a: number) => new THREE.TorusGeometry(r, tube, 8, 28, a);
 
 /* ---------- items held in a hand (hand origin, item hangs along -y of the forearm unless rotated) ---------- */
-export type Item = 'spear' | 'shankh' | 'chakra' | 'gada' | 'padma' | 'sword' | 'hammer' | 'chisel' | 'scale' | 'book' | 'danda' | 'pasha' | 'bundle' | 'mala' | 'kamandal' | 'bow' | 'arrow' | 'flute' | 'trishul' | 'damru' | 'agni' | 'kapal' | 'parashu' | 'modak' | 'vajra' | 'shool' | 'none';
+export type Item = 'gadaH' | 'spear' | 'shankh' | 'chakra' | 'gada' | 'padma' | 'sword' | 'hammer' | 'chisel' | 'scale' | 'book' | 'danda' | 'pasha' | 'bundle' | 'mala' | 'kamandal' | 'bow' | 'arrow' | 'flute' | 'trishul' | 'damru' | 'agni' | 'kapal' | 'parashu' | 'modak' | 'vajra' | 'shool' | 'none';
 /** keeps its children flat (horizontal) in WORLD space whatever the arm pose, e.g. Sudarshan chakra spinning on the fingertip */
 const Level: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const r = useRef<THREE.Group>(null);
@@ -186,6 +186,20 @@ export const HandItem: React.FC<{ item: Item; f: number }> = ({ item, f }) => {
           </group></group></group>
           <sprite scale={[5, 5, 1]}><spriteMaterial map={glowTex()} color="#FFD060" transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>
         </Level></group>
+      </group>);
+    case 'gadaH': return ( // Hanuman's ornate gold gada: ribbed globe head, jewel band, spike finial, banded handle
+      <group rotation={[Math.PI, 0, 0]}>
+        <mesh geometry={g.cyl} scale={[0.17, 5.4, 0.17]} position={[0, 2.0, 0]} material={toon(GOLD_D)} />
+        {[-0.5, 0.6, 1.8, 3.0, 4.0].map((y, k) => <mesh key={k} geometry={g.cyl} scale={[0.26, 0.22, 0.26]} position={[0, y, 0]} material={toon(GOLD_L)} />)}
+        <mesh geometry={g.sph} scale={0.32} position={[0, -0.8, 0]} material={toon(GOLD)} />
+        <mesh geometry={g.cyl} scale={[0.55, 0.35, 0.55]} position={[0, 4.55, 0]} material={toon(GOLD)} />
+        <Ink geo={g.sph} mat={toon(GOLD)} scale={[1.25, 1.45, 1.25]} position={[0, 5.9, 0]} w={0.03} />
+        {Array.from({ length: 12 }, (_, k) => { const a = (k / 12) * Math.PI * 2; return <mesh key={'rb' + k} geometry={g.sph} scale={[0.3, 1.42, 0.14]} position={[Math.sin(a) * 1.08, 5.9, Math.cos(a) * 1.08]} rotation={[0, a, 0]} material={toon(k % 2 ? GOLD_L : '#C88A18')} />; })}
+        <mesh geometry={g.tor} scale={[1.28, 1.28, 2.2]} position={[0, 5.9, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_D)} />
+        {Array.from({ length: 10 }, (_, k) => { const a = (k / 10) * Math.PI * 2; return <mesh key={'gm' + k} geometry={g.sph} scale={0.14} position={[Math.sin(a) * 1.32, 5.9, Math.cos(a) * 1.32]} material={toon(k % 2 ? '#D3162A' : '#1E9A52')} />; })}
+        <mesh geometry={g.cyl} scale={[0.45, 0.3, 0.45]} position={[0, 7.35, 0]} material={toon(GOLD_L)} />
+        <mesh geometry={g.sph} scale={[0.32, 0.4, 0.32]} position={[0, 7.75, 0]} material={toon(GOLD)} />
+        <mesh geometry={g.cone} scale={[0.14, 0.7, 0.14]} position={[0, 8.4, 0]} material={toon(GOLD_L)} />
       </group>);
     case 'gada': return (
       <group rotation={[Math.PI, 0, 0]}>
@@ -516,7 +530,7 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
 };
 
 /* ---------- headwear ---------- */
-export type Head = 'kirit' | 'mukut' | 'asura' | 'sage' | 'deva' | 'helmet' | 'scarf' | 'band' | 'yama' | 'feather' | 'locks' | 'jata' | 'devi';
+export type Head = 'hanuman' | 'kirit' | 'mukut' | 'asura' | 'sage' | 'deva' | 'helmet' | 'scarf' | 'band' | 'yama' | 'feather' | 'locks' | 'jata' | 'devi';
 const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boolean; simple?: boolean }> = ({ kind, hair, open, hoops, simple }) => {
   const g = geo();
   const hairM = toon(hair);
@@ -530,12 +544,36 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
   return (
     <group>
       {kind !== 'sage' && kind !== 'band' && kind !== 'scarf' && kind !== 'locks' && kind !== 'jata' && kind !== 'devi' && <mesh geometry={g.halfS} scale={[1.07, 0.95, 1.05]} position={[0, 0.3, 0.2]} rotation={[-0.5, 0, 0]} material={hairM} />}
-      {(kind === 'kirit' || kind === 'mukut' || kind === 'deva' || kind === 'asura') && <mesh geometry={g.sph} scale={[1.05, 1.3, 0.8]} position={[0, -0.4, 0.45]} material={hairM} />}
+      {(kind === 'kirit' || kind === 'hanuman' || kind === 'mukut' || kind === 'deva' || kind === 'asura') && <mesh geometry={g.sph} scale={[1.05, 1.3, 0.8]} position={[0, -0.4, 0.45]} material={hairM} />}
       {kind === 'kirit' && <group position={[0, 0.55, 0]}><Ink geo={kirit} mat={toon(GOLD)} w={0.03} />
         {[0.25, 1.0, 1.9, 2.7].map((y, i) => <mesh key={i} geometry={g.tor} scale={[[1.13, 0.97, 0.77, 0.47][i], [1.13, 0.97, 0.77, 0.47][i], 1.2]} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />)}
         {Array.from({ length: 7 }, (_, i) => { const a = (i - 3) * 0.42; return <mesh key={'p' + i} geometry={g.sph} scale={0.09} position={[Math.sin(a) * 1.15, 0.25, -Math.cos(a) * 1.15]} material={toon('#FFF8EA')} />; })}
         {[-1, 1].map((sd) => <mesh key={'w' + sd} geometry={g.cone} scale={[0.35, 1.1, 0.1]} position={[sd * 1.05, 0.8, -0.3]} rotation={[0, 0, sd * -0.35]} material={toon(GOLD_L)} />)}
         <mesh geometry={g.sph} scale={0.16} position={[0, 3.45, 0]} material={toon('#D3162A')} /><mesh geometry={g.sph} scale={0.22} position={[0, 1.2, -0.96]} material={toon('#D3162A')} /><mesh geometry={g.sph} scale={0.14} position={[0, 2.1, -0.72]} material={toon('#1E9A52')} /></group>}
+      {kind === 'hanuman' && <group position={[0, 0.55, 0]}>{/* Hanuman: tall tiered gold crown studded with pearls and gems, front crest jewels, side flares, hanging pearl strings */}
+        {[[1.12, 0, 0.5], [1.0, 0.5, 0.55], [0.86, 1.05, 0.55], [0.7, 1.6, 0.5], [0.52, 2.1, 0.45], [0.34, 2.55, 0.4]].map(([r, y, hh], i) => <group key={'t' + i} position={[0, y, 0]}>
+          <Ink geo={g.cyl} mat={toon(i % 2 ? GOLD_L : GOLD)} scale={[r, hh, r]} position={[0, hh / 2, 0]} w={0.025} />
+          <mesh geometry={g.tor} scale={[r + 0.05, r + 0.05, 1.4]} position={[0, hh, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_D)} />
+          {Array.from({ length: Math.round(10 + r * 14) }, (_, k) => { const a = (k / Math.round(10 + r * 14)) * Math.PI * 2; return <mesh key={k} geometry={g.sph} scale={0.065 + r * 0.02} position={[Math.sin(a) * (r + 0.04), 0.12, -Math.cos(a) * (r + 0.04)]} material={toon('#FFF8EA')} />; })}
+          {[0, -0.9, 0.9].map((a, k) => <mesh key={'gm' + k} geometry={g.sph} scale={[0.13 + r * 0.06, 0.15 + r * 0.06, 0.08]} position={[Math.sin(a) * (r + 0.02), hh * 0.55, -Math.cos(a) * (r + 0.02)]} rotation={[0, -a, 0]} material={toon(k === 0 ? '#D3162A' : '#1E9A52')} />)}
+        </group>)}
+        {/* front crest (makara-shaped plate) with a big ruby, pearls around */}
+        <group position={[0, 1.15, -1.0]}>
+          <mesh geometry={g.sph} scale={[0.62, 0.8, 0.12]} material={toon(GOLD_L)} />
+          <mesh geometry={g.sph} scale={[0.26, 0.32, 0.12]} position={[0, 0.02, -0.06]} material={toon('#D3162A')} />
+          {Array.from({ length: 12 }, (_, k) => { const a = (k / 12) * Math.PI * 2; return <mesh key={k} geometry={g.sph} scale={0.07} position={[Math.sin(a) * 0.5, Math.cos(a) * 0.66, -0.08]} material={toon('#FFF8EA')} />; })}
+        </group>
+        {/* top finial: lotus bud + kalash spike */}
+        <mesh geometry={g.sph} scale={[0.3, 0.38, 0.3]} position={[0, 3.15, 0]} material={toon(GOLD_L)} />
+        <mesh geometry={g.cone} scale={[0.16, 0.75, 0.16]} position={[0, 3.75, 0]} material={toon(GOLD)} />
+        <mesh geometry={g.sph} scale={0.11} position={[0, 4.15, 0]} material={toon('#D3162A')} />
+        {/* side flares + hanging pearl strings over the ears */}
+        {[-1, 1].map((sd) => <group key={'sf' + sd}>
+          <mesh geometry={g.cone} scale={[0.4, 1.15, 0.1]} position={[sd * 1.15, 0.75, -0.2]} rotation={[0, sd * 0.3, sd * -0.45]} material={toon(GOLD_L)} />
+          <mesh geometry={g.sph} scale={0.12} position={[sd * 1.22, 0.55, -0.32]} material={toon('#D3162A')} />
+          {[-0.25, 0, 0.25].map((dz, k) => <group key={k}>{Array.from({ length: 6 }, (_, j) => <mesh key={j} geometry={g.sph} scale={0.06} position={[sd * (1.14 + k * 0.02), -0.05 - j * 0.15, -0.15 + dz]} material={toon('#FFF8EA')} />)}</group>)}
+        </group>)}
+      </group>}
       {(kind === 'mukut' || kind === 'deva') && <group position={[0, 0.55, 0]}><Ink geo={dome} mat={toon(GOLD)} w={0.03} /><mesh geometry={g.sph} scale={0.2} position={[0, 0.7, -1.02]} material={toon('#D3162A')} />{kind === 'mukut' && <mesh geometry={g.cone} scale={[0.25, 0.9, 0.25]} position={[0, 2.5, 0]} material={toon(GOLD_L)} />}</group>}
       {kind === 'asura' && <group position={[0, 0.55, 0]}><Ink geo={dome} mat={toon('#3A2A3A')} w={0.03} /><mesh geometry={g.tor} scale={[1.12, 1.12, 2]} rotation={[Math.PI / 2, 0, 0]} position={[0, 0.2, 0]} material={toon(GOLD_D)} />{[-1, 1].map((s) => <mesh key={s} geometry={g.cone} scale={[0.25, 1.3, 0.25]} position={[s * 0.8, 1.2, 0]} rotation={[0, 0, s * -0.5]} material={toon('#E8DCC8')} />)}</group>}
       {kind === 'feather' && <group position={[0, 0.55, 0]}>{/* Krishna: gold crown + peacock feather */}
@@ -718,10 +756,10 @@ const Muzzle: React.FC<{ c: string; dark: string; talk: number }> = ({ c, dark, 
 const Tail: React.FC<{ c: string; b: number; f: number; tuft?: string }> = ({ c, b, f, tuft }) => {
   const sw = Math.round(Math.sin(f / 22) * 14) / 40;
   const { geoT, tip, dir } = useMemo(() => {
-    const raw = [[0, 0.4, 1.0], [0.3, 0.0, 2.2], [1.6 + sw * 0.5, 0.3, 3.2], [2.6 + sw, 1.8, 3.4], [3.0 + sw, 3.8, 3.0], [2.7 + sw, 5.8, 2.6], [1.9 + sw * 1.2, 7.1, 2.4], [1.1 + sw * 1.2, 7.7, 2.4]];
+    const raw = [[0, 0.4, 1.0], [0.3, 0.0, 2.2], [1.6 + sw * 0.5, 0.4, 3.0], [2.6 + sw, 2.2, 3.1], [3.1 + sw, 4.6, 2.8], [3.0 + sw, 7.0, 2.4], [2.4 + sw * 1.2, 8.9, 2.1], [1.5 + sw * 1.3, 9.5, 2.0], [0.9 + sw * 1.4, 8.9, 2.0], [0.8 + sw * 1.4, 7.7, 2.0]];
     const pts = raw.map(([x, y, z]) => new THREE.Vector3(x * b, y, z * b));
     const curve = new THREE.CatmullRomCurve3(pts);
-    const t = new THREE.TubeGeometry(curve, 120, 0.2, 12);
+    const t = new THREE.TubeGeometry(curve, 120, 0.15, 12);
     return { geoT: t, tip: curve.getPoint(1), dir: curve.getTangent(1).normalize() };
   }, [b, sw]);
   // hair tuft at the end: a bulb + many tapering strands fanning out along the tail direction
@@ -731,6 +769,7 @@ const Tail: React.FC<{ c: string; b: number; f: number; tuft?: string }> = ({ c,
     <Ink geo={geoT} mat={toon(c)} w={0.04} />
     <group position={[tip.x, tip.y, tip.z]} rotation={[e.x, e.y, e.z]}>
       <Ink geo={useMemo(() => new THREE.SphereGeometry(1, 16, 12), [])} mat={toon(hc)} scale={[0.34, 0.45, 0.34]} position={[0, 0.25, 0]} w={0.03} />
+      <mesh position={[0.32, 0.05, 0]} scale={[0.2, 0.24, 0.2]} material={toon('#F7CB55')}><sphereGeometry args={[1, 12, 10]} /></mesh><mesh position={[0.32, -0.16, 0]} scale={0.07} material={toon('#5A3A0A')}><sphereGeometry args={[1, 8, 6]} /></mesh>
       {Array.from({ length: 40 }, (_, i) => {
         const a = i * 2.4, ring = i < 10 ? 0.25 : i < 26 ? 0.55 : 0.85, len = 1.5 + ((i * 7) % 5) * 0.12 - ring * 0.25;
         const wv = Math.sin(f / 9 + i) * 0.08;
@@ -867,7 +906,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
         {L.sash && L.chest !== 'drape' && <mesh geometry={g.box} scale={[0.5, 4.2 * h, 0.12]} position={[0, 2.3 * h, -1.05 * b]} rotation={[0, 0, 0.62]} material={toon(L.sash)} />}
         {/* necklace */}
         {L.necklace !== 'none' && <group position={[0, 3.2 * h, -0.25]}>{Array.from({ length: L.necklace === 'garland' ? 25 : 13 }, (_, i) => { const t = (i / (L.necklace === 'garland' ? 24 : 12)) * Math.PI; const c = L.necklace === 'rudraksh' ? '#6E3A1E' : L.necklace === 'vaijayanti' ? ['#E8402A', '#F4EEE2', '#E8A020', '#3AA04A'][i % 4] : L.necklace === 'garland' ? ['#F27AA6', '#FFFFFF', '#E8508A', '#FFE0EA'][i % 4] : GOLD; return <mesh key={i} geometry={g.sph} scale={L.necklace === 'garland' ? 0.24 : 0.17} position={[Math.cos(t) * 1.0 * b, -Math.sin(t) * (L.necklace === 'vaijayanti' ? 2.4 : L.necklace === 'garland' ? 2.7 : 1.0), -Math.sin(t) * 0.75 * b - 0.35]} material={toon(c)} />; })}</group>}
-        {L.tail && <Tail c={L.tail} b={b} f={f} tuft={L.skinD} />}
+        {L.tail && <Tail c={L.tail} b={b} f={f} tuft={L.vanara ? '#5A341A' : L.skinD} />}
         {L.snake && <SnakeNeck b={b} h={h} f={f} hood={L.heads !== 5} />}
         {L.tiger && <group>{Array.from({ length: 14 }, (_, i) => { const k = i % 7, y = -0.9 - k * 0.47 * h, r = (1.33 + (1.52 - 1.33) * Math.min(1, (-y - 0.6) / (3.8 * h))) * b + 0.03, a = i < 7 ? -2.3 + (k % 3) * 0.45 : -1.25 - (k % 2) * 0.5; return <mesh key={i} geometry={stripeG} position={[0, y - (i < 7 ? 0 : 0.25), 0]} rotation={[Math.PI / 2 + (k % 2 ? 0.14 : -0.12), 0, a]} scale={[r, r, 1]} material={toon('#1E140C')} />; })}</group>}
         {/* neck + head */}
@@ -964,4 +1003,4 @@ export const INDRA: Look = { skin: '#EEC48E', skinD: '#D0A26E', head: 'kirit', h
  *  fist at the waist round the shaft, trishul straight upright beside him with its foot near the ground. Use as arms[1] for SHIVA. */
 export const TRI_HOLD: ArmPose = { sx: 0, sz: 14, el: 80, item: 'trishul', itemRot: [92, 0, 14] };
 // Hanuman: orange-red vanara face with pale muzzle, gold mukut, red-saffron dhoti, gold kavach-less bare muscular chest, janeu, gold armbands, long curled tail, gold gada; Ram-bhakt (vaishnav tilak in sindoor)
-export const HANUMAN: Look = { skin: '#E8742A', skinD: '#B8501A', head: 'mukut', hair: '#7A3A14', tilak: 'vaishnav', tilakC: '#D81E14', vanara: '#F2C08A', tail: '#E8742A', dhoti: '#C81E2A', dhotiD: '#981420', sash: '#F2A41E', chest: 'bare', janeu: true, necklace: 'gold', malas: 1, build: 1.22, height: 1.0 };
+export const HANUMAN: Look = { skin: '#D9A066', skinD: '#B47E48', head: 'hanuman', hair: '#8A5A2E', tilak: 'vaishnav', tilakC: '#D81E14', vanara: '#EFA58E', tail: '#C8925A', dhoti: '#E8601E', dhotiD: '#2E8A3A', sash: '#E8508A', chest: 'bare', janeu: true, necklace: 'garland', malas: 1, build: 1.22, height: 1.0 };
