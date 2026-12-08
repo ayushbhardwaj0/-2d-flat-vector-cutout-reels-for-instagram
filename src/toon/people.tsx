@@ -767,19 +767,23 @@ const TuftLock: React.FC<{ c: string; f: number }> = ({ c, f }) => {
   </group>;
 };
 const Tail: React.FC<{ c: string; b: number; f: number; tuft?: string }> = ({ c, b, f, tuft }) => {
-  const sw = Math.round(Math.sin(f / 22) * 14) / 40;
-  const { geoT, tip, dir } = useMemo(() => {
-    const raw = [[0, 0.4, 1.0], [0.3, 0.0, 2.2], [1.6 + sw * 0.5, 0.4, 3.0], [2.6 + sw, 2.2, 3.1], [3.1 + sw, 4.6, 2.8], [3.0 + sw, 7.0, 2.4], [2.4 + sw * 1.2, 8.9, 2.1], [1.5 + sw * 1.3, 9.5, 2.0], [0.9 + sw * 1.4, 8.9, 2.0], [0.8 + sw * 1.4, 7.7, 2.0]];
+  const sw = Math.sin(f / 22) * 0.35;
+  const { geoT, geoO, tip, dir } = useMemo(() => {
+    const raw = [[0, 0.5, 1.05], [0.15, 0.1, 1.9], [0.7, -0.1, 2.6], [1.6 + sw * 0.5, 0.4, 3.0], [2.6 + sw, 2.2, 3.1], [3.1 + sw, 4.6, 2.8], [3.0 + sw, 7.0, 2.4], [2.4 + sw * 1.2, 8.9, 2.1], [1.5 + sw * 1.3, 9.5, 2.0], [0.9 + sw * 1.4, 8.9, 2.0], [0.8 + sw * 1.4, 7.7, 2.0]];
     const pts = raw.map(([x, y, z]) => new THREE.Vector3(x * b, y, z * b));
     const curve = new THREE.CatmullRomCurve3(pts);
-    const t = new THREE.TubeGeometry(curve, 120, 0.15, 12);
-    return { geoT: t, tip: curve.getPoint(1), dir: curve.getTangent(1).normalize() };
+    const t = new THREE.TubeGeometry(curve, 140, 0.15, 12);
+    const o = new THREE.TubeGeometry(curve, 140, 0.19, 12); // even ink outline (back faces of a slightly fatter tube)
+    return { geoT: t, geoO: o, tip: curve.getPoint(1), dir: curve.getTangent(1).normalize() };
   }, [b, sw]);
   // hair tuft at the end: a bulb + many tapering strands fanning out along the tail direction
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); const e = new THREE.Euler().setFromQuaternion(q);
   const hc = tuft ?? c;
   return <group>
-    <Ink geo={geoT} mat={toon(c)} w={0.04} />
+    <mesh geometry={geoT} material={toon(c)} castShadow />
+    <mesh geometry={geoO} material={outlineMat} />
+    {/* root: thicker base where the tail leaves the lower back */}
+    <mesh position={[0, 0.45, 1.05 * b]} scale={[0.32, 0.3, 0.32]} material={toon(c)}><sphereGeometry args={[1, 14, 10]} /></mesh>
     <group position={[tip.x, tip.y, tip.z]} rotation={[e.x, e.y, e.z]}>
       <Ink geo={useMemo(() => new THREE.SphereGeometry(1, 16, 12), [])} mat={toon(hc)} scale={[0.34, 0.45, 0.34]} position={[0, 0.25, 0]} w={0.03} />
       <mesh position={[0.32, 0.05, 0]} scale={[0.2, 0.24, 0.2]} material={toon('#F7CB55')}><sphereGeometry args={[1, 12, 10]} /></mesh><mesh position={[0.32, -0.16, 0]} scale={0.07} material={toon('#5A3A0A')}><sphereGeometry args={[1, 8, 6]} /></mesh>
