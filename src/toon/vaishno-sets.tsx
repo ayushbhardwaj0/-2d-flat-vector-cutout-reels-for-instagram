@@ -15,6 +15,9 @@ import { MAN, WOMAN } from './shani-sets';
 const GOLD = '#E9A92E', GOLD_L = '#F7CB55', MARBLE = '#F4F1EA', PINK = '#F2A6D6';
 
 /* ---------------- Trikuta mountains: steep green-brown slopes ---------------- */
+/** height of the Trikuta slope at world (x, z) for scale k (same formula as the mesh) */
+export const trikutaH = (x: number, zw: number, k = 1) => { const z = zw - 40; const t = Math.max(0, z) / 900;
+  return (t * t * 520 + (fbm(x / 60, z / 60) - 0.5) * 60 * t + Math.abs(Math.sin(x / 90)) * 40 * t) * k; };
 export const TrikutaHills: React.FC<{ night?: boolean; k?: number }> = ({ night, k = 1 }) => {
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(1400, 900, 140, 90); g.rotateX(-Math.PI / 2);
@@ -99,11 +102,12 @@ const sevaTex = () => canvasTex('swagatam', 512, (c, S) => { c.fillStyle = '#B81
 export const KatraGate: React.FC<{ f: number; crowd?: boolean; time?: SkyTime }> = ({ f, crowd = true, time = 'dusk' }) => {
   const sh = useMemo(() => shikharaGeo(6.5, 16), []), board = useMemo(() => sevaTex(), []);
   const pil = toon('#F4EEDF', { emissive: '#FFE0A0', ei: 0.18 });
-  const P: [number, number, string, boolean][] = useMemo(() => Array.from({ length: 12 }, (_, i) => [(i % 2 ? 1 : -1) * (9 + hash(i, 1) * 8), -4 - hash(i, 2) * 16, ['#C8282A', '#2A3A6A', '#E8A020', '#3A3A3A', '#D84A8A', '#2E8050', '#F4E8D8'][i % 7], i % 3 === 0]), []);
+  const P: [number, number, string, boolean][] = useMemo(() => Array.from({ length: 34 }, (_, i) => [(hash(i, 1) - 0.5) * 60, -8 - hash(i, 2) * 40, ['#C8282A', '#2A3A6A', '#E8A020', '#3A3A3A', '#D84A8A', '#2E8050', '#F4E8D8'][i % 7], i % 3 === 0]), []);
   return <>
     <Clouds f={f} time={time} radius={800} height={260} />
     <TrikutaHills />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -20]} receiveShadow><planeGeometry args={[80, 60]} /><meshToonMaterial color="#8A8680" gradientMap={toonGrad()} /></mesh>
+    <group scale={1.5} position={[0, 0, 12]}>
     {/* plinth + colonnade */}
     <mesh position={[0, 0.6, 2]} material={toon(MARBLE)} receiveShadow><boxGeometry args={[34, 1.2, 12]} /></mesh>
     {[-12, -7.5, -3, 3, 7.5, 12].map((x) => <group key={x}><mesh position={[x, 5.4, -3]} material={pil} castShadow><cylinderGeometry args={[0.7, 0.8, 8.4, 14]} /></mesh>
@@ -124,7 +128,8 @@ export const KatraGate: React.FC<{ f: number; crowd?: boolean; time?: SkyTime }>
     {/* railing on the right */}
     {Array.from({ length: 10 }, (_, i) => <mesh key={i} position={[17, 1.4, -6 - i * 3]} material={toon('#F4F4F4')}><boxGeometry args={[0.2, 2.8, 0.2]} /></mesh>)}
     <mesh position={[17, 2.6, -19.5]} material={toon('#C8202A')}><boxGeometry args={[0.25, 0.25, 28]} /></mesh>
-    {crowd && P.map(([x, z, c, fem], i) => <Character key={i} look={fem ? WOMAN(c, '#C8202A') : MAN(c)} f={f + i * 7} at={[x, 0, z]} rotY={(i % 2 ? 0.3 : -0.3)} expr="smile" pose={{ arms: [{ sx: 10, sz: 10, el: 15 }, { sx: 10, sz: 10, el: 15 }], walk: 0.6 }} />)}
+    </group>
+    {crowd && P.map(([x, z, c, fem], i) => <Character key={i} look={fem ? WOMAN(c, '#C8202A') : MAN(c)} f={f + i * 7} at={[x, 0, z]} s={0.55} rotY={hash(i, 7) > 0.45 ? Math.PI + (hash(i, 8) - 0.5) : (hash(i, 8) - 0.5)} expr="smile" pose={{ arms: [{ sx: 10, sz: 10, el: 15 }, { sx: 10, sz: 10, el: 15 }], walk: 0.6 }} />)}
   </>;
 };
 
@@ -162,17 +167,54 @@ export const Bhawan: React.FC<{ f: number; night?: boolean; at?: V3; s?: number 
     {night && <sprite position={[0, 20, 0]} scale={[120, 60, 1]}><spriteMaterial map={glowTex()} color="#FFB050" transparent opacity={0.35} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>}
   </group>;
 };
+/** Bhawan as on the real Trikuta slope: dozens of separate white buildings of different sizes stepping up the hill along a
+ *  winding path, flat roofs with red/white parapets, window rows, a few with pink trim; night = warm lit windows + roof light strips */
+export const BhawanSlope: React.FC<{ f: number; night?: boolean; cx?: number; cz?: number; k?: number }> = ({ f, night = false, cx = 0, cz = 400, k = 1 }) => {
+  const day = useMemo(() => windowsTex(false), []), nt = useMemo(() => windowsTex(true), []);
+  const tex = night ? nt : day;
+  const B = useMemo(() => {
+    const out: { x: number; z: number; y: number; w: number; h: number; d: number; ry: number; red: boolean }[] = [];
+    let n = 0;
+    for (let row = 0; row < 7; row++) for (let i = 0; i < 9; i++) {
+      n++; if (hash(n, 4) < 0.25) continue;                       // gaps between buildings
+      const x = cx + (i - 4) * 16 + (hash(n, 1) - 0.5) * 8 + Math.sin(row * 1.3) * 12;
+      const z = cz + row * 16 + (hash(n, 2) - 0.5) * 6;
+      const w = 8 + hash(n, 3) * 9, d = 7 + hash(n, 5) * 5, h = 7 + hash(n, 6) * (row < 3 ? 14 : 9);
+      const y = Math.min(trikutaH(x - w / 2, z - d / 2, k), trikutaH(x + w / 2, z - d / 2, k));
+      out.push({ x, z, y, w, h, d, ry: (hash(n, 7) - 0.5) * 0.25, red: hash(n, 8) > 0.7 });
+    }
+    return out;
+  }, [cx, cz, k]);
+  return <group>
+    {B.map((b, i) => { const m = toon('#FFFFFF', { map: tex, emissive: night ? '#FFB050' : undefined, ei: night ? 0.35 : 0, key: 'bs' + night + (i % 3) });
+      return <group key={i} position={[b.x, b.y, b.z]} rotation={[0, b.ry, 0]}>
+        {/* foundation going down into the slope */}
+        <mesh position={[0, -6, 0]} material={toon(night ? '#3A3430' : '#D8D2C6')}><boxGeometry args={[b.w, 12, b.d]} /></mesh>
+        <mesh position={[0, b.h / 2, 0]} material={m} castShadow receiveShadow><boxGeometry args={[b.w, b.h, b.d]} /></mesh>
+        <mesh position={[0, b.h + 0.4, 0]} material={toon(night ? (b.red ? '#C8282A' : '#4A4038') : (b.red ? '#C8282A' : '#F4F2EC'))}><boxGeometry args={[b.w + 0.5, 0.8, b.d + 0.5]} /></mesh>
+        {night && <mesh position={[0, b.h + 0.9, -b.d / 2 - 0.1]} material={toon('#FFD070', { emissive: '#FFB040', ei: 0.9 })}><boxGeometry args={[b.w, 0.18, 0.18]} /></mesh>}
+        {hash(i, 9) > 0.6 && <mesh position={[0, b.h * 0.5, -b.d / 2 - 0.6]} material={toon(night ? '#FFC870' : '#ECE8E0', { emissive: night ? '#FFA040' : undefined, ei: night ? 0.4 : 0 })}><boxGeometry args={[b.w * 0.8, 0.3, 1.2]} /></mesh>}
+      </group>; })}
+    {/* the holy cave shrine on the upper-left with saffron flag */}
+    <group position={[cx - 70, trikutaH(cx - 70, cz + 70, k), cz + 70]}>
+      <mesh position={[0, 5, 0]} material={toon(night ? '#E8A040' : '#F2EEE4', { emissive: night ? '#FF9030' : undefined, ei: night ? 0.5 : 0 })}><coneGeometry args={[4, 12, 8]} /></mesh>
+      <mesh position={[0, 15, 0]} material={toon('#7A5A3A')}><cylinderGeometry args={[0.15, 0.15, 8, 6]} /></mesh>
+      <mesh position={[1.4, 18, 0]} material={toon('#F2731C')}><boxGeometry args={[2.8, 1.5, 0.1]} /></mesh>
+    </group>
+    {night && <sprite position={[cx, trikutaH(cx, cz + 50, k) + 30, cz + 40]} scale={[200, 90, 1]}><spriteMaterial map={glowTex()} color="#FFB050" transparent opacity={0.3} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>}
+  </group>;
+};
 export const BhawanSet: React.FC<{ f: number; night?: boolean }> = ({ f, night }) => {
   const sp = useMemo(() => pineSpots(90, 31, [-300, 300], [-120, 300]), []);
   const front = useMemo(() => [[-170, -60, 120, 90, 11], [170, -40, 130, 100, 12], [260, 80, 120, 120, 14], [-260, 90, 120, 130, 15]].map(([x, z, r, h, sd]) => ({ x, z, r, h, g: ridgeGeo(r, h, sd, night) })), [night]);
   return <>{!night && <Clouds f={f} time="day" radius={1000} height={620} />}
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, 0]} material={toon(night ? '#141C14' : '#4A7438')}><planeGeometry args={[8000, 8000]} /></mesh>
     {/* the Trikuta mountain: the Bhawan sits high on its slope, the peak rises behind it */}
-    <TrikutaHills night={night} k={1} /><RidgesAround night={night} />
+    <TrikutaHills night={night} k={0.55} /><RidgesAround night={night} />
     {/* lower hills below / in front */}
     {front.map((q, i) => <mesh key={i} geometry={q.g} position={[q.x, q.h / 2 - 20, q.z]} material={toon('#ffffff', { vc: true, flat: true })} />)}
     {!night && <GreenPines spots={sp} />}
-    <Bhawan f={f} night={night} at={[0, 104, 400]} s={1.7} />
+    <BhawanSlope f={f} night={night} cx={0} cz={360} k={0.55} />
   </>;
 };
 /* ---------------- Garbh Joon cave (photo 5) ---------------- */
