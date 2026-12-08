@@ -93,7 +93,7 @@ const S5 = SC((f, d, t) => ({
   body: <>{forest(f)}<Pinned f={f} t={t} /></> }));
 // 6 · 12.26-15.9 Shani Dham on Saturday: devotees pouring oil
 const S6 = SC((f, d) => { const a = f / d * 0.5; return {
-  cam: { pos: [Math.sin(a - 0.3) * 40, 26 - f / d * 8, -Math.cos(a - 0.3) * 40], look: [0, 4, 0], fov: 44 },
+  cam: { pos: [Math.sin(a - 0.3) * 40, 36 - f / d * 6, -Math.cos(a - 0.3) * 40], look: [0, 5, 0], fov: 42 },
   body: <ShaniDham f={f} />,
   over: <Pill text="हर शनिवार" f={f} at={8} /> }; });
 // 7 · 15.9-19.44 close: oil running down the black shila, "पर क्यों?"
@@ -110,8 +110,8 @@ const S9 = SC((f, d, t) => ({
   over: <><NameTag f={f} text="हनुमान जी" x={300} y={260} at={8} /><text x={270} y={200} textAnchor="middle" fontFamily="Rozha" fontSize={44} fill="#FFD23A" stroke="#7A3A00" strokeWidth={2} opacity={interpolate(f, [20, 40], [0, 0.9], cl)}>राम</text></> }));
 // 10 · 25.32-28.26 proud Shani descends from a darkening sky
 const S10 = SC((f, d, t) => { const k = Math.min(1, f / (d * 0.8)); return { sky: SKY_SH, fog: FOG_SH, dim: 0.8,
-  cam: sh(f, d, { pos: [0, 8, -40], look: [0, 14, 0], fov: 46 }, { pos: [0, 7, -34], look: [0, 10, 0], fov: 44 }),
-  body: <>{forest(f)}<Shani f={f} t={t} at={[-7, 24 * (1 - k), 4]} rotY={-0.3} expr="fierce" arms={S_PROUD} /><ShaniAura f={f} at={[-7, 24 * (1 - k) + 10, 6]} /><Crow at={[-12, 18 - k * 4, 2]} s={1.2} f={f} fly rotY={0.6} />
+  cam: sh(f, d, { pos: [0, 11, -34], look: [-2, 14, -4], fov: 46 }, { pos: [1, 9, -32], look: [0, 9, -2], fov: 46 }),
+  body: <>{forest(f)}<Shani f={f} t={t} at={[-4, 14 * (1 - k), -6]} rotY={-0.3} expr="fierce" arms={S_PROUD} /><ShaniAura f={f} at={[-4, 14 * (1 - k) + 10, -4]} /><Crow at={[-9, 18 - k * 4, -8]} s={1.2} f={f} fly rotY={0.6} />
     <RockSeat at={[8, 0, 2]} /><Hanuman f={f} t={t} at={[8, 2.2, 2]} sit arms={H_DHYAN} expr="calm" rotY={0.25} /></> }; });
 // 11 · 28.26-31.9 "हनुमान! अब तुम पर मेरी दृष्टि पड़ेगी" two-shot, Shani right, Hanuman left
 const S11 = SC((f, d, t) => ({ dim: 0.9,
@@ -144,9 +144,9 @@ const S16 = SC((f, d, t) => { const k = Math.min(1, f / d);
     post: shake(f, 10, 1)[0] > 99 ? null : null }; });
 // 17 · 47.8-49.77 low angle: Hanuman lifts the giant hill overhead, Shani squeezed between
 const S17 = SC((f, d, t) => { const k = Math.min(1, f / (d * 0.6));
-  return { cam: shk(sh(f, d, { pos: [0, 12, -60], look: [0, 15, 0], fov: 46 }, { pos: [0, 12, -54], look: [0, 16, 0], fov: 46 }), f, 24, 0.6),
+  return { cam: shk(sh(f, d, { pos: [0, 6, -44], look: [0, 14, 0], fov: 48 }, { pos: [0, 6, -40], look: [0, 14.5, 0], fov: 48 }), f, 24, 0.6),
     body: <>{forest(f)}<Hanuman f={f} t={t} at={[0, 0, 0]} arms={H_LIFT} expr="fierce" /><Shani f={f} t={t} at={[0, 13.4, 0.5]} s={0.3} expr="shock" arms={[{ sx: 0, sz: 150, el: 20 }, { sx: 0, sz: 150, el: 20 }]} />
-      <group scale={1.3}><Mountain at={[0, 11.5 + k * 3.1, 0]} /></group><Dust at={[0, 0, 0]} f={f} start={0} /></>,
+      <group scale={1.3}><Mountain at={[0, 13.6 + k * 2.6, 0]} /></group></>,
     over: <Impact f={f} at={24} x={270} y={300} /> }; });
 // 18 · 49.77-52.38 wide: Shani pinned under the hill, dust, boom
 const S18 = SC((f, d, t) => ({
@@ -170,13 +170,13 @@ const S22 = SC((f, d, t) => ({ dim: 0.9,
   body: <>{forest(f)}<ShaniLying f={f} expr="anguish" /></> }));
 // 23 · 64.0-66.9 Hanuman kneels and pours oil on the wounds
 const S23 = SC((f, d, t) => ({
-  cam: sh(f, d, { pos: [2, 10, -15], look: [1.5, 4, 2], fov: 42 }, { pos: [2, 9.4, -13.5], look: [1.5, 4, 2], fov: 40 }),
-  body: <>{forest(f)}<ShaniLying f={f} expr="sad" /><Hanuman f={f} t={t} at={[1.5, 0, 6]} rotY={0} kneel={1} arms={[{ sx: 70, sz: 10, el: 30 }, { sx: 40, sz: 20, el: 60 }]} expr="calm" />
-    <Lota at={[2.6, 6.2, 2.6]} s={0.7} tilt={0.9} /><OilStream from={[1.8, 6.8, 2.4]} to={[1.5, 2.6, 0]} f={f} /><Glow at={[1.5, 2.6, 0]} s={6} c="#FFD060" op={0.6} /></> }));
+  cam: sh(f, d, { pos: [3, 9, -14], look: [1.5, 3.5, 2], fov: 42 }, { pos: [3, 8.6, -12.5], look: [1.5, 3.5, 2], fov: 40 }),
+  body: <>{forest(f)}<ShaniLying f={f} expr="sad" /><Hanuman f={f} t={t} at={[1.5, 0, 5.5]} rotY={0} sit arms={[{ sx: 75, sz: 8, el: 20 }, { sx: 60, sz: 18, el: 40 }]} expr="calm" />
+    <Lota at={[2.4, 4.4, 2.6]} s={0.6} tilt={1.0} /><OilStream from={[1.6, 4.6, 2.4]} to={[1.5, 2.5, 0.2]} f={f} /><Glow at={[1.5, 2.6, 0]} s={6} c="#FFD060" op={0.6} /></> }));
 // 24 · 66.9-69.53 golden glow, pain gone, Shani sits up relieved
 const S24 = SC((f, d, t) => { const k = Math.min(1, f / (d * 0.7));
   return { cam: sh(f, d, { pos: [2, 10, -17], look: [1.5, 4, 2], fov: 42 }, { pos: [2, 9.6, -15.5], look: [1.5, 4.2, 2], fov: 40 }),
-    body: <>{forest(f)}<ShaniLying f={f} expr={k > 0.5 ? 'smile' : 'calm'} /><Glow at={[0, 3, -2]} s={10 + k * 6} c="#FFD060" op={0.6} /><Petals3D f={f} r={10} h={18} n={30} /><Hanuman f={f} t={t} at={[2, 0, 7]} rotY={0} arms={H_STAND} expr="smile" /></> }; });
+    body: <>{forest(f)}<ShaniLying f={f} expr={k > 0.5 ? 'smile' : 'calm'} /><Glow at={[0, 3, -2]} s={10 + k * 6} c="#FFD060" op={0.6} /><Petals3D f={f} r={10} h={18} n={30} /><Hanuman f={f} t={t} at={[1.5, 0, 5.5]} rotY={0} sit arms={[BLESS, { sx: 60, sz: 18, el: 40 }]} expr="smile" /></> }; });
 // 25 · 69.53-70.93 "यही था जवाब" both standing, golden sky, impact
 const S25 = SC((f, d, t) => ({ sky: SKY_GOLD, fog: FOG_G,
   cam: sh(f, d, { pos: [0, 9, -36], look: [0, 9, 0], fov: 44 }, { pos: [0, 9, -33], look: [0, 9, 0], fov: 44 }),
@@ -192,7 +192,7 @@ const S27 = SC((f, d, t) => ({ sky: SKY_GOLD, fog: FOG_G,
   body: <>{forest(f)}<Shani f={f} t={t} at={[0, 0, 0]} rotY={0} arms={S_ARMS} expr="smile" talk /><Glow at={[0, 11, 2]} s={10} c="#FFD060" op={0.35} /></> }));
 // 28 · 76.1-79.76 "इसीलिए मान्यता है, शनिवार को तेल चढ़ाइए" Shani Dham again
 const S28 = SC((f, d) => { const a = -f / d * 0.5; return {
-  cam: { pos: [Math.sin(a + 0.4) * 30, 20, -Math.cos(a + 0.4) * 30], look: [0, 5, 0], fov: 42 },
+  cam: { pos: [Math.sin(a + 0.4) * 34, 32, -Math.cos(a + 0.4) * 34], look: [0, 5, 0], fov: 40 },
   body: <ShaniDham f={f} />,
   over: <Pill text="मान्यता" f={f} at={6} /> }; });
 // 29 · 79.76-84.52 Hanuman Chalisa: Shani bows to Hanuman, petals
@@ -202,7 +202,7 @@ const S29 = SC((f, d, t) => ({ sky: SKY_GOLD, fog: FOG_G,
   over: <Pill text="हनुमान चालीसा" f={f} at={60} /> }));
 // 30 · 84.52-88.78 share CTA: Shani Dham at dusk with lamps
 const S30 = SC((f, d) => ({ sky: 'linear-gradient(#E8906A 0%,#F2BE90 50%,#F6DEC0 100%)', fog: ['#F6DEC0', 400, 2600], dim: 0.85,
-  cam: sh(f, d, { pos: [10, 24, -36], look: [0, 5, 0], fov: 42 }, { pos: [8, 20, -30], look: [0, 6, 0], fov: 40 }),
+  cam: sh(f, d, { pos: [10, 34, -40], look: [0, 5, 0], fov: 40 }, { pos: [8, 30, -34], look: [0, 6, 0], fov: 38 }),
   body: <ShaniDham f={f} time="sunset" /> }));
 // 31 · 88.78-96.4 end card: both deities, follow pill
 const S31 = SC((f, d, t) => ({ sky: SKY_GOLD, fog: FOG_G,
