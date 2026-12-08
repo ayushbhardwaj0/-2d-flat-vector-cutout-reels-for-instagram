@@ -753,6 +753,19 @@ const Muzzle: React.FC<{ c: string; dark: string; talk: number }> = ({ c, dark, 
   </group>;
 };
 /** long vanara tail from the lower back, rising behind the body and curling at the tip; sways */
+const TuftLock: React.FC<{ c: string; f: number }> = ({ c, f }) => {
+  const L = 2.6, wv = Math.sin(f / 14) * 0.12;
+  const geos = useMemo(() => {
+    const body = new THREE.LatheGeometry([[0.01, 0.1], [0.3, 0.3], [0.5, 0.9], [0.48, 1.5], [0.3, 2.1], [0.01, L]].map(([r, y]) => new THREE.Vector2(r, y)), 20);
+    const strands = Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2, r = 0.5 + (i % 3) * 0.04;
+      return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(Math.cos(a) * 0.25, 0.25, Math.sin(a) * 0.25), new THREE.Vector3(Math.cos(a) * r, 1.0, Math.sin(a) * r), new THREE.Vector3(Math.cos(a + 0.3) * r * 0.85, 1.6, Math.sin(a + 0.3) * r * 0.85), new THREE.Vector3(0, L + 0.05, 0)]), 24, 0.035, 5); });
+    return { body, strands };
+  }, []);
+  return <group rotation={[wv, 0, wv * 0.6]}>
+    <Ink geo={geos.body} mat={toon(c)} w={0.03} />
+    {geos.strands.map((g2, i) => <mesh key={i} geometry={g2} material={toon(i % 2 ? '#3A2010' : '#7A4A22')} />)}
+  </group>;
+};
 const Tail: React.FC<{ c: string; b: number; f: number; tuft?: string }> = ({ c, b, f, tuft }) => {
   const sw = Math.round(Math.sin(f / 22) * 14) / 40;
   const { geoT, tip, dir } = useMemo(() => {
@@ -770,13 +783,8 @@ const Tail: React.FC<{ c: string; b: number; f: number; tuft?: string }> = ({ c,
     <group position={[tip.x, tip.y, tip.z]} rotation={[e.x, e.y, e.z]}>
       <Ink geo={useMemo(() => new THREE.SphereGeometry(1, 16, 12), [])} mat={toon(hc)} scale={[0.34, 0.45, 0.34]} position={[0, 0.25, 0]} w={0.03} />
       <mesh position={[0.32, 0.05, 0]} scale={[0.2, 0.24, 0.2]} material={toon('#F7CB55')}><sphereGeometry args={[1, 12, 10]} /></mesh><mesh position={[0.32, -0.16, 0]} scale={0.07} material={toon('#5A3A0A')}><sphereGeometry args={[1, 8, 6]} /></mesh>
-      {Array.from({ length: 40 }, (_, i) => {
-        const a = i * 2.4, ring = i < 10 ? 0.25 : i < 26 ? 0.55 : 0.85, len = 1.5 + ((i * 7) % 5) * 0.12 - ring * 0.25;
-        const wv = Math.sin(f / 9 + i) * 0.08;
-        return <group key={i} position={[Math.cos(a) * ring * 0.25, 0.3, Math.sin(a) * ring * 0.25]} rotation={[Math.sin(a) * ring * 0.9 + wv, 0, -Math.cos(a) * ring * 0.9 + wv]}>
-          <mesh position={[0, len / 2, 0]} material={toon(i % 3 ? hc : '#8A3A12')}><coneGeometry args={[0.1, len, 6]} /></mesh>
-        </group>;
-      })}
+      {/* tuft: a bushy lock of hair that swells and then gathers to ONE point at the end (like a brush tip) */}
+      <TuftLock c={hc} f={f} />
     </group>
   </group>;
 };
