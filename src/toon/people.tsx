@@ -726,7 +726,8 @@ const GadaH: React.FC = () => {
   const g = geo();
   const handle = useMemo(() => { const t = diamondTex(); t.repeat.set(2, 5); return toon('#FFFFFF', { map: t, key: 'gadaHandle' }); }, []);
   const R = 1.35, cy = 6.4;
-  return <group rotation={[Math.PI, 0, 0]}>
+  const meridian = useMemo(() => new THREE.TorusGeometry(R * 1.01, 0.045, 6, 64), []);
+  return <group rotation={[Math.PI, 0, 0]} scale={0.78}>
     {/* butt knob + collar */}
     <Ink geo={g.sph} mat={toon(GOLD)} scale={0.34} position={[0, -1.25, 0]} w={0.03} />
     <mesh geometry={g.cyl} scale={[0.42, 0.45, 0.42]} position={[0, -0.75, 0]} material={toon(GOLD_D)} />
@@ -740,7 +741,7 @@ const GadaH: React.FC = () => {
     <mesh scale={[1, 1, 1]} position={[0, 5.4, 0]} material={toon(GOLD_L)}><cylinderGeometry args={[0.7, 0.28, 0.5, 20]} /></mesh>
     {/* globe */}
     <Ink geo={g.sph} mat={toon(GOLD)} scale={[R, R * 1.02, R]} position={[0, cy, 0]} w={0.025} />
-    {[0, 1, 2, 3].map((k) => <mesh key={'m' + k} geometry={g.tor} scale={[R + 0.03, R * 1.02 + 0.03, 1.1]} position={[0, cy, 0]} rotation={[0, (k * Math.PI) / 4, 0]} material={toon(GOLD_D)} />)}
+    {[0, 1, 2, 3].map((k) => <mesh key={'m' + k} geometry={meridian} position={[0, cy, 0]} rotation={[0, (k * Math.PI) / 4, 0]} material={toon(GOLD_D)} />)}
     <mesh geometry={g.tor} scale={[R + 0.05, R + 0.05, 2.4]} position={[0, cy + 0.15, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />
     {/* arrow-ray ornaments radiating up from the lower globe in each segment */}
     {Array.from({ length: 8 }, (_, k) => { const a = ((k + 0.5) / 8) * Math.PI * 2; return <group key={'r' + k} rotation={[0, a, 0]}>
