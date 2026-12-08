@@ -748,8 +748,6 @@ const Muzzle: React.FC<{ c: string; dark: string; talk: number }> = ({ c, dark, 
     {[-1, 1].map((sd) => <mesh key={sd} geometry={g.sph} scale={[0.06, 0.035, 0.04]} position={[sd * 0.11, 0.24, -0.47]} material={toon('#3A1A10')} />)}
     <mesh geometry={g.tor} scale={[0.32, 0.12 + talk * 0.12, 0.3]} position={[0, -0.08 - talk * 0.08, -0.4]} rotation={[0.25, 0, Math.PI]} material={d} />
     {talk > 0.05 && <mesh geometry={g.sph} scale={[0.26, 0.08 + talk * 0.12, 0.08]} position={[0, -0.12 - talk * 0.08, -0.42]} material={toon('#5A1014')} />}
-    {/* cheek ruffs */}
-    {[-1, 1].map((sd) => <Ink key={'r' + sd} geo={g.sph} mat={m} scale={[0.3, 0.32, 0.26]} position={[sd * 0.62, 0.12, 0.22]} w={0.03} />)}
   </group>;
 };
 /** long vanara tail from the lower back, rising behind the body and curling at the tip; sways */
