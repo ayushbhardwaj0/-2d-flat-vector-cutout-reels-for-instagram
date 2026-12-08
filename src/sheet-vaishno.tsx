@@ -1,0 +1,33 @@
+// HD character sheet: Maa Vaishnavi (kanya form), Mahakali form, Bhairavnath, Pandit Shridhar — Trikuta hills
+import React from 'react';
+import { AbsoluteFill, Sequence, useCurrentFrame } from 'remotion';
+import { Scene3D, CamRig, V3, toon } from './toon/kit3d';
+import { Character, VAISHNAVI, MAHAKALI, BHAIRAV, SHRIDHAR, ArmPose } from './toon/people';
+import { SKY, SKY_FOG, Clouds } from './toon/sky';
+import { HimPeaks } from './toon/himsnow';
+import { GreenPines, pineSpots } from './toon/badri';
+import { Embers } from './toon/fx';
+
+const Label: React.FC<{ t: string; sub?: string }> = ({ t, sub }) => (
+  <g><rect x={40} y={850} width={460} height={sub ? 84 : 62} rx={14} fill="#140610" opacity={0.85} stroke="#C99A3A" strokeWidth={1.5} />
+    <text x={270} y={892} textAnchor="middle" fontFamily="Rozha" fontSize={32} fill="#F5C451">{t}</text>
+    {sub && <text x={270} y={920} textAnchor="middle" fontFamily="HindD" fontWeight={600} fontSize={13} fill="#E8D9C0">{sub}</text>}</g>);
+const lights = <><hemisphereLight args={['#FFFFFF', '#6A5A70', 1.35]} /><directionalLight position={[-60, 80, -100]} intensity={2.3} color="#FFF8F0" /><ambientLight intensity={0.4} /></>;
+const BLESS: ArmPose = { sx: 30, sz: 25, sy: -30, el: 110 };
+const Trikuta: React.FC<{ f: number }> = ({ f }) => { const sp = React.useMemo(() => pineSpots(50, 5, [-200, 200], [40, 300]), []);
+  return <><Clouds f={f} time="day" radius={700} height={220} /><mesh rotation={[-Math.PI / 2, 0, 0]} material={toon('#6E9A4E')}><planeGeometry args={[6000, 6000]} /></mesh><GreenPines spots={sp} /><HimPeaks dist={2600} spread={2} /></>; };
+const mk = (t: string, sub: string, body: (f: number) => React.ReactNode, cam: V3, look: V3, fov = 42, sky = SKY.day): React.FC => () => {
+  const f = useCurrentFrame() + 30;
+  return <Scene3D fadeIn={0} sky={sky} fog={[SKY_FOG.day, 900, 4200]} overlay={<Label t={t} sub={sub} />}><CamRig pullback={false} float={0} shot={{ pos: cam, look, fov }} />{lights}<Trikuta f={f} />{body(f)}</Scene3D>;
+};
+const KALI_ARMS: ArmPose[] = [{ sx: 30, sz: 25, sy: -30, el: 110 }, { sx: 12, sz: 30, el: 20, item: 'trishul', itemRot: [180, 0, 26] }, { sx: 30, sz: 60, sy: -30, el: 110, item: 'sword' }, { sx: 20, sz: 60, el: 40 }];
+const LIST: React.FC[] = [
+  mk('माँ वैष्णवी', 'कन्या रूप · लाल साड़ी · छोटा स्वर्ण मुकुट · आभा', (f) => <Character look={VAISHNAVI} f={f} expr="smile" blink pose={{ arms: [BLESS, { sx: 10, sz: 12, el: 20 }] }} />, [0, 9, -30], [0, 8, 0]),
+  mk('माँ वैष्णवी · क्लोज़अप', 'शांत, दिव्य मुख', (f) => <Character look={VAISHNAVI} f={f} expr="calm" pose={{ arms: [BLESS, { sx: 10, sz: 12, el: 20 }] }} />, [0, 11.6, -12], [0, 11, 0], 40),
+  mk('महाकाली रूप', 'गुफा के द्वार पर · खड्ग, त्रिशूल · क्रोध', (f) => <><Character look={MAHAKALI} f={f} expr="fierce" pose={{ arms: KALI_ARMS }} /><Embers f={f} r={10} h={18} n={30} /></>, [0, 9, -32], [0, 9, 0], 44, 'linear-gradient(#2A1418 0%,#6A2A22 50%,#C8704A 100%)'),
+  mk('भैरवनाथ', 'गोरखनाथ का शिष्य · नाथ योगी · कुंडल · रुद्राक्ष', (f) => <Character look={BHAIRAV} f={f} expr="angry" blink pose={{ arms: [{ sx: 40, sz: 30, el: 60 }, { sx: 12, sz: 30, el: 20, item: 'trishul', itemRot: [180, 0, 26] }] }} />, [0, 9, -30], [0, 8.5, 0]),
+  mk('भैरवनाथ · क्लोज़अप', 'घमंडी नज़र · जटा · दाढ़ी', (f) => <Character look={BHAIRAV} f={f} expr="angry" pose={{ arms: [{ sx: 40, sz: 30, el: 60 }, { sx: 12, sz: 30, el: 20 }] }} />, [0, 11.8, -12.5], [0, 11.3, 0], 40),
+  mk('भक्त श्रीधर', 'गरीब वैष्णव ब्राह्मण · जनेऊ · तिलक', (f) => <Character look={SHRIDHAR} f={f} expr="smile" blink pose={{ arms: [{ sx: 35, sz: -16, sy: 25, el: 100 }, { sx: 35, sz: -16, sy: 25, el: 100 }] }} />, [0, 9, -28], [0, 8, 0]),
+];
+export const VAISHNO_SHEET_N = LIST.length;
+export const VaishnoSheet: React.FC = () => <AbsoluteFill>{LIST.map((C, i) => <Sequence key={i} from={i * 10} durationInFrames={10}><C /></Sequence>)}</AbsoluteFill>;
