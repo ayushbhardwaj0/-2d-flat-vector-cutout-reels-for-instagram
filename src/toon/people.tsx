@@ -2,7 +2,7 @@
 // Faces -z (toward the camera, which stays at negative z). Origin = between the feet. A deity is ~12 units tall at s=1.
 import React, { useMemo, useRef, useLayoutEffect } from 'react';
 import * as THREE from 'three';
-import { toon, Ink, V3, glowTex, canvasTex , outlineMat } from './kit3d';
+import { toon, Ink, V3, glowTex, canvasTex , outlineMat, toonGrad } from './kit3d';
 
 const GOLD = '#E9A92E', GOLD_L = '#F7CB55', GOLD_D = '#B07A1A';
 /* ---------- shared geometry ---------- */
@@ -619,7 +619,7 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
 export type Look = {
   skin: string; skinD: string; build?: number; height?: number;
   head: Head; hair: string; tilak: 'vaishnav' | 'tripundra' | 'red' | 'none'; beard?: string; mustache?: string; mustacheUp?: boolean; fangs?: boolean; eyeC?: string; blind?: boolean; beardLong?: boolean;
-  dhoti: string; dhotiD: string; sash?: string; chest?: 'bare' | 'armor' | 'kavach' | 'robe' | 'drape'; robe?: string; drape?: string; quiver?: boolean; janeu?: boolean; mono?: string; malas?: number; heads?: number; hairOpen?: boolean; thirdEye?: boolean; rudraArms?: boolean; print?: 'leopard'; belt?: string; hoops?: boolean; faceSkins?: string[]; tilakC?: string; female?: boolean; blouse?: string; border?: string; gaja?: boolean; belly?: number; headScale?: number; onlyHead?: boolean; still?: boolean; crownScale?: number; beak?: string; hideHead?: boolean; neckC?: string; snake?: boolean; tiger?: boolean;
+  dhoti: string; dhotiD: string; sash?: string; chest?: 'bare' | 'armor' | 'kavach' | 'robe' | 'drape'; robe?: string; drape?: string; quiver?: boolean; janeu?: boolean; mono?: string; malas?: number; heads?: number; hairOpen?: boolean; thirdEye?: boolean; rudraArms?: boolean; print?: 'leopard'; belt?: string; hoops?: boolean; faceSkins?: string[]; tilakC?: string; female?: boolean; blouse?: string; border?: string; gaja?: boolean; belly?: number; headScale?: number; onlyHead?: boolean; still?: boolean; crownScale?: number; beak?: string; hideHead?: boolean; neckC?: string; snake?: boolean; tiger?: boolean; vanara?: string; tail?: string;
   necklace?: 'gold' | 'rudraksh' | 'vaijayanti' | 'garland' | 'none'; halo?: string; haloStyle?: 'ring' | 'sun' | 'glow';
 };
 export type Pose = { arms: ArmPose[]; kneel?: number; sit?: number; bench?: 'shiva' | 'devi'; benchH?: number; walk?: number; lean?: number; headTilt?: number; headTurn?: number; bob?: number };
@@ -699,6 +699,46 @@ const Beak: React.FC<{ c: string }> = ({ c }) => {
     <mesh geometry={g.cone} position={[0, -0.32, -0.2]} rotation={[-Math.PI / 2 - 0.15, 0, 0]} scale={[0.2, 0.45, 0.12]} material={toon('#E2CFA0')} />
     {[-1, 1].map((sd) => <mesh key={sd} geometry={g.box} position={[sd * 0.17, -0.24, -0.14]} rotation={[0.5, sd * 0.4, 0]} scale={[0.02, 0.02, 0.3]} material={toon('#5A3A1A')} />)}
     {[-1, 1].map((sd) => <mesh key={'n' + sd} geometry={g.sph} position={[sd * 0.09, 0.02, -0.3]} scale={[0.035, 0.015, 0.03]} material={toon('#3A2A1A')} />)}
+  </group>;
+};
+/** Vanara (Hanuman) muzzle: rounded protruding snout in a lighter colour, nostrils, smiling mouth line, lower jaw that opens with talk */
+const Muzzle: React.FC<{ c: string; dark: string; talk: number }> = ({ c, dark, talk }) => {
+  const g = geo(); const m = toon(c), d = toon(dark);
+  return <group position={[0, -0.42, -0.78]}>
+    <Ink geo={g.sph} mat={m} scale={[0.62, 0.42, 0.42]} position={[0, 0.06, -0.08]} w={0.03} />
+    <Ink geo={g.sph} mat={m} scale={[0.5, 0.26 + talk * 0.1, 0.36]} position={[0, -0.26 - talk * 0.16, -0.06]} w={0.03} />
+    {[-1, 1].map((sd) => <mesh key={sd} geometry={g.sph} scale={[0.06, 0.035, 0.04]} position={[sd * 0.11, 0.24, -0.47]} material={toon('#3A1A10')} />)}
+    <mesh geometry={g.tor} scale={[0.32, 0.12 + talk * 0.12, 0.3]} position={[0, -0.08 - talk * 0.08, -0.4]} rotation={[0.25, 0, Math.PI]} material={d} />
+    {talk > 0.05 && <mesh geometry={g.sph} scale={[0.26, 0.08 + talk * 0.12, 0.08]} position={[0, -0.12 - talk * 0.08, -0.42]} material={toon('#5A1014')} />}
+    {/* cheek ruffs */}
+    {[-1, 1].map((sd) => <Ink key={'r' + sd} geo={g.sph} mat={m} scale={[0.3, 0.32, 0.26]} position={[sd * 0.62, 0.12, 0.22]} w={0.03} />)}
+  </group>;
+};
+/** long vanara tail from the lower back, rising behind the body and curling at the tip; sways */
+const Tail: React.FC<{ c: string; b: number; f: number; tuft?: string }> = ({ c, b, f, tuft }) => {
+  const sw = Math.round(Math.sin(f / 22) * 14) / 40;
+  const { geoT, tip, dir } = useMemo(() => {
+    const raw = [[0, 0.4, 1.0], [0.3, 0.0, 2.2], [1.6 + sw * 0.5, 0.3, 3.2], [2.6 + sw, 1.8, 3.4], [3.0 + sw, 3.8, 3.0], [2.7 + sw, 5.8, 2.6], [1.9 + sw * 1.2, 7.1, 2.4], [1.1 + sw * 1.2, 7.7, 2.4]];
+    const pts = raw.map(([x, y, z]) => new THREE.Vector3(x * b, y, z * b));
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const t = new THREE.TubeGeometry(curve, 120, 0.2, 12);
+    return { geoT: t, tip: curve.getPoint(1), dir: curve.getTangent(1).normalize() };
+  }, [b, sw]);
+  // hair tuft at the end: a bulb + many tapering strands fanning out along the tail direction
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); const e = new THREE.Euler().setFromQuaternion(q);
+  const hc = tuft ?? c;
+  return <group>
+    <Ink geo={geoT} mat={toon(c)} w={0.04} />
+    <group position={[tip.x, tip.y, tip.z]} rotation={[e.x, e.y, e.z]}>
+      <Ink geo={useMemo(() => new THREE.SphereGeometry(1, 16, 12), [])} mat={toon(hc)} scale={[0.34, 0.45, 0.34]} position={[0, 0.25, 0]} w={0.03} />
+      {Array.from({ length: 40 }, (_, i) => {
+        const a = i * 2.4, ring = i < 10 ? 0.25 : i < 26 ? 0.55 : 0.85, len = 1.5 + ((i * 7) % 5) * 0.12 - ring * 0.25;
+        const wv = Math.sin(f / 9 + i) * 0.08;
+        return <group key={i} position={[Math.cos(a) * ring * 0.25, 0.3, Math.sin(a) * ring * 0.25]} rotation={[Math.sin(a) * ring * 0.9 + wv, 0, -Math.cos(a) * ring * 0.9 + wv]}>
+          <mesh position={[0, len / 2, 0]} material={toon(i % 3 ? hc : '#8A3A12')}><coneGeometry args={[0.1, len, 6]} /></mesh>
+        </group>;
+      })}
+    </group>
   </group>;
 };
 export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; rotY?: number; s?: number; expr?: Expr; talk?: number; blink?: boolean; look2?: number; tears?: number }> = ({ look: L, pose, f, at = [0, 0, 0], rotY = 0, s = 1, expr = 'calm', talk = 0, blink = false, look2 = 0, tears = 0 }) => {
@@ -827,6 +867,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
         {L.sash && L.chest !== 'drape' && <mesh geometry={g.box} scale={[0.5, 4.2 * h, 0.12]} position={[0, 2.3 * h, -1.05 * b]} rotation={[0, 0, 0.62]} material={toon(L.sash)} />}
         {/* necklace */}
         {L.necklace !== 'none' && <group position={[0, 3.2 * h, -0.25]}>{Array.from({ length: L.necklace === 'garland' ? 25 : 13 }, (_, i) => { const t = (i / (L.necklace === 'garland' ? 24 : 12)) * Math.PI; const c = L.necklace === 'rudraksh' ? '#6E3A1E' : L.necklace === 'vaijayanti' ? ['#E8402A', '#F4EEE2', '#E8A020', '#3AA04A'][i % 4] : L.necklace === 'garland' ? ['#F27AA6', '#FFFFFF', '#E8508A', '#FFE0EA'][i % 4] : GOLD; return <mesh key={i} geometry={g.sph} scale={L.necklace === 'garland' ? 0.24 : 0.17} position={[Math.cos(t) * 1.0 * b, -Math.sin(t) * (L.necklace === 'vaijayanti' ? 2.4 : L.necklace === 'garland' ? 2.7 : 1.0), -Math.sin(t) * 0.75 * b - 0.35]} material={toon(c)} />; })}</group>}
+        {L.tail && <Tail c={L.tail} b={b} f={f} tuft={L.skinD} />}
         {L.snake && <SnakeNeck b={b} h={h} f={f} hood={L.heads !== 5} />}
         {L.tiger && <group>{Array.from({ length: 14 }, (_, i) => { const k = i % 7, y = -0.9 - k * 0.47 * h, r = (1.33 + (1.52 - 1.33) * Math.min(1, (-y - 0.6) / (3.8 * h))) * b + 0.03, a = i < 7 ? -2.3 + (k % 3) * 0.45 : -1.25 - (k % 2) * 0.5; return <mesh key={i} geometry={stripeG} position={[0, y - (i < 7 ? 0 : 0.25), 0]} rotation={[Math.PI / 2 + (k % 2 ? 0.14 : -0.12), 0, a]} scale={[r, r, 1]} material={toon('#1E140C')} />; })}</group>}
         {/* neck + head */}
@@ -834,6 +875,7 @@ export const Character: React.FC<{ look: Look; pose: Pose; f: number; at?: V3; r
         <group name="HEAD" visible={!L.hideHead} position={[0, 5.3 * h + ((L.headScale ?? 1) - 1) * 0.95 + Math.sin(f / 30) * 0.03, 0]} rotation={[((pose.headTilt ?? 0) + nod) * Math.PI / 180, ((pose.headTurn ?? 0) + look) * Math.PI / 180, Math.sin(f / 61) * 0.02]} scale={L.headScale ?? 1}>
           {L.gaja ? <GajaHead skin={skin} skinD={L.skinD} f={f} blink={blink} /> : <Face fem={L.female} tilakC={L.tilakC} third={L.thirdEye} beardLong={L.beardLong ?? L.head === 'sage'} blind={L.blind} skin={skin} skinD={L.skinD} expr={expr} talk={talk} blink={blink} tilak={L.tilak} beard={L.beard} mustache={L.mustache} mustacheUp={L.mustacheUp} look={look2} fangs={L.fangs} eyeC={L.eyeC} tears={tears} f={f} />}
           {L.beak && <Beak c={L.beak} />}
+          {L.vanara && <Muzzle c={L.vanara} dark={L.skinD} talk={talk} />}
           {L.gaja ? <group position={[0, 0.75, 0.15]} scale={[0.95, 0.72, 0.95]}><Headwear kind={L.head} hair={L.skin} /></group> : (L.crownScale ? <group position={[0, (1 - L.crownScale) * 0.75, 0]} scale={[1, L.crownScale, 1]}><Headwear kind={L.head} hair={L.hair} hoops={L.hoops} open={L.hairOpen ?? L.head === 'sage'} /></group> : <Headwear kind={L.head} hair={L.hair} hoops={L.hoops} open={L.hairOpen ?? L.head === 'sage'} />)}
           {(L.heads ?? 1) >= 3 && (L.heads === 5 ? [[-1, 0], [1, 0], [-1, 1], [1, 1]] : [[-1, 0], [1, 0]]).map(([sd, o], k) => {
             const five = L.heads === 5, fs = five && L.faceSkins ? skinMat(L.faceSkins[k], '#FFE0C0') : skin;
@@ -921,3 +963,5 @@ export const INDRA: Look = { skin: '#EEC48E', skinD: '#D0A26E', head: 'kirit', h
 /** Standing Shiva gripping the trishul in his RIGHT hand (user, Dec 2026): upper arm down at his side, elbow bent forward,
  *  fist at the waist round the shaft, trishul straight upright beside him with its foot near the ground. Use as arms[1] for SHIVA. */
 export const TRI_HOLD: ArmPose = { sx: 0, sz: 14, el: 80, item: 'trishul', itemRot: [92, 0, 14] };
+// Hanuman: orange-red vanara face with pale muzzle, gold mukut, red-saffron dhoti, gold kavach-less bare muscular chest, janeu, gold armbands, long curled tail, gold gada; Ram-bhakt (vaishnav tilak in sindoor)
+export const HANUMAN: Look = { skin: '#E8742A', skinD: '#B8501A', head: 'mukut', hair: '#7A3A14', tilak: 'vaishnav', tilakC: '#D81E14', vanara: '#F2C08A', tail: '#E8742A', dhoti: '#C81E2A', dhotiD: '#981420', sash: '#F2A41E', chest: 'bare', janeu: true, necklace: 'gold', malas: 1, build: 1.22, height: 1.0 };
