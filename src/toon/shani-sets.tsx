@@ -6,7 +6,8 @@ import { toon, Ink, V3, hash, glowTex, canvasTex, toonGrad, Flame } from './kit3
 import { Clouds, SkyTime } from './sky';
 import { Valley, Pilgrim, Flag, Bell } from './kedar';
 import { GreenPines, pineSpots } from './badri';
-import { Character, SHANI, Expr, ArmPose } from './people';
+import { Character, SHANI, Expr, ArmPose, Look } from './people';
+import { NamaskarArms } from './ganesh';
 
 /* ---------------- forest clearing where Hanuman meditates ---------------- */
 export const ForestLights: React.FC<{ dim?: number }> = ({ dim = 1 }) => <>
@@ -64,7 +65,7 @@ export const ShaniLying: React.FC<{ f: number; at?: V3; rotY?: number; expr?: Ex
   <group position={at} rotation={[0, rotY, 0]}>
     {/* lying across the frame: feet to screen-right (-x), head to screen-left (+x), face up */}
     <group rotation={[0, Math.PI / 2, 0]}><group position={[0, 1.3, -6]} rotation={[Math.PI / 2 - raise, 0, 0]}>
-      <Character look={{ ...SHANI, still: true }} f={f} expr={expr} talk={talk} blink={blink} pose={{ arms: arms ?? [{ sx: 20, sz: 70, el: 20 }, { sx: 20, sz: 70, el: 20 }] }} />
+      <Character look={SHANI} f={f} expr={expr} talk={talk} blink={blink} pose={{ arms: arms ?? [{ sx: 20 + Math.sin(f / 11) * 8, sz: 70, el: 20 + Math.sin(f / 8) * 8 }, { sx: 20 + Math.sin(f / 13 + 2) * 8, sz: 70, el: 20 }], headTurn: Math.sin(f / 17) * 12, headTilt: Math.sin(f / 23) * 6 }} />
     </group></group>
   </group>;
 
@@ -113,14 +114,34 @@ export const ShaniShila: React.FC<{ at?: V3; f: number; wet?: number }> = ({ at 
     {Array.from({ length: 13 }, (_, i) => { const t = (i / 12) * Math.PI; return <mesh key={i} position={[Math.cos(t) * 1.35, 6.2 - Math.sin(t) * 1.8, -Math.sin(t) * 0.9]} scale={0.24} material={toon(i % 2 ? '#F2A020' : '#E8601E')}><sphereGeometry args={[1, 8, 6]} /></mesh>; })}
   </group>;
 };
-const Devotee: React.FC<{ at: V3; rotY: number; f: number; cloth: string; female?: boolean; seed: number; pour?: V3 }> = ({ at, rotY, f, cloth, female, seed, pour }) => <group>
-  <Pilgrim at={at} cloth={cloth} female={female} rotY={rotY} f={f} seed={seed} />
-  {pour && <><Lota at={[at[0] + Math.sin(rotY) * -1.8, at[1] + 7.2, at[2] - Math.cos(rotY) * 1.8]} s={0.7} tilt={-0.9 * Math.sign(Math.sin(rotY) || 1)} /><OilStream from={[at[0] + Math.sin(rotY) * -2.6, at[1] + 8.4, at[2] - Math.cos(rotY) * 2.6]} to={pour} f={f} w={0.1} /></>}
-</group>;
+type DevRole = 'pour' | 'touch' | 'pray' | 'hold';
+const MAN = (robe: string, skin = '#C98A5C', must = true): Look => ({ skin, skinD: '#A86E44', head: 'man', hair: '#17110E', tilak: 'red', mustache: must ? '#17110E' : undefined, dhoti: '#F4F0E6', dhotiD: '#D8CFBE', chest: 'robe', robe, necklace: 'none', build: 0.95 });
+const WOMAN = (saree: string, blouse: string, skin = '#D49A6E'): Look => ({ skin, skinD: '#B47A50', head: 'woman', hair: '#120C0A', tilak: 'none', female: true, dhoti: saree, dhotiD: saree, blouse, border: '#E8B02A', chest: 'drape', drape: saree, necklace: 'none', build: 0.9, height: 0.95 });
+/** a devotee (full character rig): faces the shila; pour = both hands tip a brass lota so oil flows onto the stone; touch = right hand rubs oil on the stone */
+const Devotee: React.FC<{ at: V3; f: number; look: Look; role: DevRole; dist?: number; seed: number }> = ({ at, f, look, role, dist = 4, seed }) => {
+  const rotY = Math.atan2(at[0], at[2]);
+  const rub = Math.sin(f / 5 + seed) * 6;
+  const arms: ArmPose[] = role === 'pour' ? [{ sx: 78, sz: -8, el: 35 }, { sx: 78, sz: -8, el: 35 }]
+    : role === 'touch' ? [{ sx: 10, sz: 10, el: 15 }, { sx: 80 + rub, sz: 5, el: 10 }]
+    : role === 'pray' ? [] : [{ sx: 55, sz: -5, el: 70 }, { sx: 10, sz: 10, el: 15 }];
+  const hy = (look.height ?? 1) * 8.6;
+  return <group position={at} rotation={[0, rotY, 0]}>
+    <Character look={look} f={f + seed * 13} expr={role === 'pray' ? 'calm' : 'smile'} blink={(f + seed * 7) % 96 < 4} pose={{ arms }} />
+    {role === 'pray' && <NamaskarArms skin={look.skin} skinD={look.skinD} b={look.build ?? 1} />}
+    {role === 'pour' && <><Lota at={[0.2, hy - 0.2, -3.2]} s={0.55} tilt={-1.15} /><OilStream from={[-0.7, hy + 0.5, -3.5]} to={[-0.3, hy - 1.2, -(dist - 1.4)]} f={f + seed} w={0.09} /></>}
+    {role === 'hold' && <Lota at={[-0.9, hy - 1.6, -2.4]} s={0.5} />}
+  </group>;
+};
 export const ShaniDham: React.FC<{ f: number; crowd?: boolean; time?: SkyTime; lamps?: boolean }> = ({ f, crowd = true, time = 'day', lamps = true }) => {
   const m = useMemo(() => { const t = marble(); t.repeat.set(6, 6); return t; }, []);
   const vill = useMemo(() => Array.from({ length: 22 }, (_, i) => ({ x: (hash(i, 1) - 0.5) * 300, z: 60 + hash(i, 2) * 160, w: 9 + hash(i, 3) * 8, h: 6 + hash(i, 4) * 8, c: ['#F4EEE2', '#EAD7B0', '#D8E4F0', '#F2DCC8', '#C8E0C0'][i % 5], r: ['#C8282A', '#2A6FD0', '#8A5A3A', '#E8A020'][i % 4] })), []);
-  const ring: [number, number, string, boolean][] = [[-7, -5, '#E07A1E', false], [6.5, -5.5, '#D4283A', true], [-9, 3, '#2E8050', false], [8.5, 3.5, '#F0A020', true], [-3, -9, '#3A5AA8', false], [3.5, -9.5, '#EDE2CC', true], [0, -14, '#C8282A', false], [-12, -10, '#7A3A9A', true], [12, -11, '#F4E8D8', false], [-5, -17, '#E8601E', false], [6, -18, '#2A6FD0', true]];
+  const inner: [V3, Look, DevRole, number][] = [
+    [[-3.9, 2.0, 1.4], MAN('#F2A020'), 'pour', 4.1], [[3.9, 2.0, 1.6], WOMAN('#C8202A', '#E8A020'), 'pour', 4.2], [[1.1, 2.0, 2.6], MAN('#F4F0E6', '#B87A50', false), 'touch', 2.8],
+  ];
+  const outer: [V3, Look, DevRole][] = [
+    [[-9, 1.2, 9], WOMAN('#2E8050', '#F2C020'), 'pray'], [[-3, 1.2, 11], MAN('#3A6AB8'), 'hold'], [[4, 1.2, 11.5], WOMAN('#D84A8A', '#3A2A8A'), 'hold'], [[10, 1.2, 9], MAN('#E8601E', '#B87A50'), 'pray'],
+    [[-11, 1.2, 2], MAN('#F4F0E6', '#C8905E', false), 'pray'], [[11.5, 1.2, 1.5], WOMAN('#F0A020', '#C8202A'), 'hold'], [[0, 1.2, 15], MAN('#7A3A9A'), 'pray'],
+  ];
   return <>
     <Clouds f={f} time={time} radius={800} height={240} />
     <Valley />
@@ -138,7 +159,7 @@ export const ShaniDham: React.FC<{ f: number; crowd?: boolean; time?: SkyTime; l
     <mesh position={[-6.2, 5.4, -6.2]} material={toon('#7A5A3A')}><boxGeometry args={[0.3, 6, 0.3]} /></mesh>
     <mesh position={[-6.2, 8.5, -5.4]} material={toon('#7A5A3A')}><boxGeometry args={[0.3, 0.3, 1.8]} /></mesh>
     {lamps && [[-3.5, -4.2], [3.5, -4.2], [-4.5, 0], [4.5, 0]].map(([x, z], i) => <group key={i}><mesh position={[x, 2.25, z]} scale={[0.6, 0.25, 0.6]} material={toon('#C8901E')}><sphereGeometry args={[1, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh><Flame at={[x, 2.5, z]} f={f} s={0.45} seed={i * 7} /></group>)}
-    {crowd && ring.map(([x, z, c, fem], i) => <Devotee key={i} at={[x, Math.abs(x) < 6 && Math.abs(z) < 6 ? 2.0 : 1.2, z]} rotY={Math.atan2(x, z)} f={f} cloth={c} female={fem} seed={i}
-      pour={i < 2 ? [x * 0.15, 8.4, z * 0.12] : undefined} />)}
+    {crowd && inner.map(([p, l, r, d], i) => <Devotee key={'in' + i} at={p} look={l} role={r} dist={d} f={f} seed={i} />)}
+    {crowd && outer.map(([p, l, r], i) => <Devotee key={'out' + i} at={p} look={l} role={r} f={f} seed={i + 5} />)}
   </>;
 };

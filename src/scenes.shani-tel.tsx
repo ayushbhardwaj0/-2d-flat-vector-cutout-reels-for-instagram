@@ -16,7 +16,9 @@ import { mouth, blinkAt } from './kit';
 type SP = { t0: number; dur: number };
 type Shot = { pos: V3; look: V3; fov?: number };
 const cl = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
-const sh = (f: number, dur: number, a: Shot, b: Shot) => shotPath(f, [[0, a], [dur, b]]);
+// constant-speed camera move (rule 44: no eased start/stop, which reads as a freeze on every cut)
+const lerpV = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+const sh = (f: number, dur: number, a: Shot, b: Shot): Shot => { const t = Math.min(1, Math.max(0, f / dur)); return { pos: lerpV(a.pos, b.pos, t), look: lerpV(a.look, b.look, t), fov: (a.fov ?? 50) + ((b.fov ?? 50) - (a.fov ?? 50)) * t }; };
 const shk = (s: Shot, f: number, at: number, amp = 0.7): Shot => ({ ...s, pos: addV(s.pos, shake(f, at, amp)) });
 
 const SKY_D = SKY.day, FOG_D: [string, number, number] = [SKY_FOG.day, 900, 4200];
@@ -52,7 +54,7 @@ const Shani: React.FC<{ f: number; t: number; at?: V3; rotY?: number; expr?: Exp
     {arms === 'namaskar' && <NamaskarArms skin={SHANI.skin} skinD={SHANI.skinD} b={SHANI.build ?? 1} />}</group>;
 /** Shani pinned under the mountain: lying with the hill over his chest and legs, head + one arm free */
 const Pinned: React.FC<{ f: number; t: number; talk?: boolean; expr?: Expr; lift?: number }> = ({ f, t, talk, expr = 'anguish', lift = 0 }) => <>
-  <ShaniLying f={f} at={[0, 0, 0]} expr={expr} talk={talk ? mouth('shani', t) : 0} blink={false} arms={[{ sx: 95, sz: 20, el: 25 }, { sx: 20, sz: 70, el: 20 }]} />
+  <ShaniLying f={f} at={[0, 0, 0]} expr={expr} talk={talk ? mouth('shani', t) : 0} blink={blinkAt(f + 5)} arms={[{ sx: 95 + Math.sin(f / 6) * 14, sz: 20 + Math.sin(f / 9) * 10, el: 25 + Math.sin(f / 5) * 15 }, { sx: 20 + Math.sin(f / 7 + 1) * 10, sz: 70, el: 20 + Math.sin(f / 4) * 12 }]} />
   <Mountain at={[-2.8, 3.0 + lift * 30, 0.8]} s={0.88} rot={[0.1, 0.4, 0]} />
 </>;
 const ShaniAura: React.FC<{ f: number; at: V3; s?: number }> = ({ f, at, s = 1 }) => <><Glow at={at} s={16 * s + Math.sin(f / 6) * 1.2} c="#5A6AFF" op={0.55} /><Embers f={f} centre={[at[0], at[1] - 8, at[2]]} r={7 * s} h={16} n={26} color="#8A9AFF" /></>;
@@ -62,7 +64,7 @@ type Body = (f: number, dur: number, t: number) => { cam: Shot; body: React.Reac
 const SC = (fn: Body): React.FC<SP> => ({ t0, dur }) => {
   const f = useCurrentFrame(), t = t0 + f / FPS, d = Math.max(1, Math.round(dur * FPS));
   const r = fn(f, d, t);
-  return <AbsoluteFill><Scene3D fadeIn={t0 === 0 ? 0 : 4} sky={r.sky ?? SKY_D} fog={r.fog ?? FOG_D} overlay={r.over}><CamRig shot={r.cam} /><ForestLights dim={r.dim ?? 1} />{r.body}</Scene3D>{r.post}</AbsoluteFill>;
+  return <AbsoluteFill><Scene3D fadeIn={t0 === 0 ? 0 : 4} sky={r.sky ?? SKY_D} fog={r.fog ?? FOG_D} overlay={r.over}><CamRig shot={r.cam} float={1.6} /><ForestLights dim={r.dim ?? 1} />{r.body}</Scene3D>{r.post}</AbsoluteFill>;
 };
 const forest = (f: number) => <><ForestSet f={f} /><Birds3D f={f} centre={[0, 0, 60]} n={7} r={60} h={40} /></>;
 

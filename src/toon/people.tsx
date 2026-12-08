@@ -517,7 +517,7 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
 };
 
 /* ---------- headwear ---------- */
-export type Head = 'hanuman' | 'kirit' | 'mukut' | 'asura' | 'sage' | 'deva' | 'helmet' | 'scarf' | 'band' | 'yama' | 'feather' | 'locks' | 'jata' | 'devi';
+export type Head = 'man' | 'woman' | 'hanuman' | 'kirit' | 'mukut' | 'asura' | 'sage' | 'deva' | 'helmet' | 'scarf' | 'band' | 'yama' | 'feather' | 'locks' | 'jata' | 'devi';
 const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boolean; simple?: boolean }> = ({ kind, hair, open, hoops, simple }) => {
   const g = geo();
   const hairM = toon(hair);
@@ -591,6 +591,19 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
           {Array.from({ length: 7 }, (_, i) => <mesh key={'d' + i} geometry={g.sph} scale={0.05 + (i % 3) * 0.015} position={[Math.cos(i * 0.9) * 0.28, 0.55 + (i % 4) * 0.14, Math.sin(i * 0.9) * 0.2]} material={toon('#E4F4FF', { emissive: '#9AD0F8', ei: 0.5 })} />)}</group>}
         <mesh geometry={g.sph} scale={[1.35, 3.4, 0.7]} position={[0, -2.6, 0.85]} material={hairM} />
         {[-1, 1].map((sd) => <group key={sd}>{[0, 1, 2, 3].map((k) => <mesh key={k} geometry={g.cap} scale={[0.22, 1.9 + k * 0.35, 0.22]} position={[sd * (1.05 + k * 0.17), -2.4 - k * 0.3, 0.45 + k * 0.2]} rotation={[0.12, 0, sd * (0.1 + k * 0.08)]} material={hairM} />)}</group>)}
+      </>}
+      {kind === 'man' && <>{/* present-day man: short neat black hair with a side part, slight volume on top, trimmed sideburns */}
+        <mesh geometry={g.halfS} scale={[1.08, 0.98, 1.07]} position={[0, 0.3, 0.12]} rotation={[-0.42, 0, 0]} material={hairM} />
+        <mesh geometry={g.sph} scale={[0.62, 0.3, 0.55]} position={[-0.25, 1.05, -0.25]} rotation={[0, 0, 0.25]} material={hairM} />
+        <mesh geometry={g.sph} scale={[1.02, 0.95, 0.85]} position={[0, -0.05, 0.38]} material={hairM} />
+        {[-1, 1].map((sd) => <mesh key={sd} geometry={g.box} scale={[0.1, 0.42, 0.22]} position={[sd * 1.0, -0.15, -0.2]} material={hairM} />)}
+      </>}
+      {kind === 'woman' && <>{/* present-day woman: neat black hair, middle parting with sindoor, low bun with a gajra (white flower string) */}
+        <mesh geometry={g.halfS} scale={[1.08, 0.98, 1.08]} position={[0, 0.28, 0.12]} rotation={[-0.5, 0, 0]} material={hairM} />
+        <mesh geometry={g.box} scale={[0.06, 0.02, 0.3]} position={[0, 0.98, -0.82]} rotation={[-1.0, 0, 0]} material={toon('#D8141E')} />
+        <mesh geometry={g.sph} scale={[1.04, 1.0, 0.9]} position={[0, -0.05, 0.36]} material={hairM} />
+        <mesh geometry={g.sph} scale={[0.62, 0.55, 0.5]} position={[0, -0.45, 1.15]} material={hairM} />
+        {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return <mesh key={i} geometry={g.sph} scale={0.1} position={[Math.cos(a) * 0.6, -0.45 + Math.sin(a) * 0.52, 1.3]} material={toon('#FFFFFF')} />; })}
       </>}
       {kind === 'devi' && <>{/* Devi: neat black hair with a middle parting filled with sindoor, small jewelled gold crown, long hair to the waist, gold maang-tikka */}
         <mesh geometry={g.halfS} scale={[1.07, 0.97, 1.07]} position={[0, 0.28, 0.12]} rotation={[-0.5, 0, 0]} material={hairM} />
