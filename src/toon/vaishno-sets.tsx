@@ -22,7 +22,7 @@ export const TrikutaHills: React.FC<{ night?: boolean; k?: number }> = ({ night,
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(1400, 900, 140, 90); g.rotateX(-Math.PI / 2);
     const p = g.attributes.position as THREE.BufferAttribute; const col: number[] = [];
-    const green = new THREE.Color(night ? '#1A2A1A' : '#4E7A3A'), rock = new THREE.Color(night ? '#2A2622' : '#8A7A66'), dk = new THREE.Color(night ? '#141C14' : '#3A6230');
+    const green = new THREE.Color(night ? '#3A5A44' : '#4E7A3A'), rock = new THREE.Color(night ? '#5A5660' : '#8A7A66'), dk = new THREE.Color(night ? '#2A4232' : '#3A6230');
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i) + 450; const t = Math.max(0, z) / 900;
       const y = (t * t * 520 + (fbm(x / 60, z / 60) - 0.5) * 60 * t + Math.abs(Math.sin(x / 90)) * 40 * t) * k;
@@ -37,7 +37,7 @@ export const TrikutaHills: React.FC<{ night?: boolean; k?: number }> = ({ night,
 /* green-brown Shivalik ridges all around (so the Bhawan sits in a bowl of mountains) */
 const ridgeGeo = (r: number, h: number, seed: number, night?: boolean) => {
   const g = new THREE.ConeGeometry(r, h, 48, 24, true); const p = g.attributes.position as THREE.BufferAttribute; const col: number[] = [];
-  const green = new THREE.Color(night ? '#16221A' : '#4A7438'), dk = new THREE.Color(night ? '#101812' : '#355A2C'), rock = new THREE.Color(night ? '#24201C' : '#8A7A64');
+  const green = new THREE.Color(night ? '#344E3E' : '#4A7438'), dk = new THREE.Color(night ? '#24382C' : '#355A2C'), rock = new THREE.Color(night ? '#4E4A54' : '#8A7A64');
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), t = (y + h / 2) / h, a = Math.atan2(z, x);
     const n = fbm(a * 2.4 + seed, t * 5 + seed) - 0.5, k = 1 + n * 0.5;
@@ -281,5 +281,92 @@ export const BhairavShrine: React.FC<{ f: number }> = ({ f }) => {
     {/* diya */}
     <mesh position={[0, 0.4, -3]} scale={[1, 0.4, 1]} material={toon('#C8901E')}><sphereGeometry args={[1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
     <sprite position={[0, 1.1, -3]} scale={[1.4 * flick, 2, 1]}><spriteMaterial map={glowTex()} color="#FFB040" transparent depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>
+  </>;
+};
+
+/* ---------------- Trikuta forest trail (chase scenes) ---------------- */
+export const TrikutaForest: React.FC<{ f: number; time?: SkyTime; dense?: boolean }> = ({ f, time = 'day', dense = true }) => {
+  const sp = useMemo(() => pineSpots(dense ? 130 : 70, 41, [-180, 180], [-40, 260]).filter(([x]) => Math.abs(x) > 14), [dense]);
+  const night = time === 'night' || time === 'dusk';
+  return <>
+    <Clouds f={f} time={time} radius={700} height={260} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.5, 0]} material={toon(night ? '#2E3A26' : '#5E8A44')}><planeGeometry args={[6000, 6000]} /></mesh>
+    <RidgesAround night={night} />
+    {/* winding dirt path going up the hill */}
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.4, 60]} material={toon(night ? '#4A3A2A' : '#A8865A')}><planeGeometry args={[9, 260]} /></mesh>
+    <GreenPines spots={sp} />
+    {Array.from({ length: 16 }, (_, i) => <mesh key={i} position={[(i % 2 ? 1 : -1) * (6 + hash(i) * 4), 0.6, -10 + i * 12]} scale={[1.6 + hash(i, 2), 1 + hash(i, 3), 1.4]} material={toon(night ? '#3A3632' : '#8E867A', { flat: true })}><dodecahedronGeometry args={[1, 0]} /></mesh>)}
+  </>;
+};
+
+/* ---------------- Hansali village: Shridhar's hut + the bhandara ---------------- */
+const Hut: React.FC<{ at: V3; s?: number; rotY?: number }> = ({ at, s = 1, rotY = 0 }) => <group position={at} scale={s} rotation={[0, rotY, 0]}>
+  <mesh position={[0, 3, 0]} material={toon('#B8865A')} castShadow receiveShadow><boxGeometry args={[9, 6, 7]} /></mesh>
+  <mesh position={[0, 8, 0]} rotation={[0, Math.PI / 4, 0]} material={toon('#C8A050', { flat: true })} castShadow><coneGeometry args={[7.2, 4.5, 4]} /></mesh>
+  <mesh position={[0, 2.2, -3.55]} material={toon('#4A2E1A')}><boxGeometry args={[2.4, 4.2, 0.2]} /></mesh>
+  <mesh position={[2.8, 3.6, -3.55]} material={toon('#2A1A10')}><boxGeometry args={[1.4, 1.4, 0.2]} /></mesh>
+  <mesh position={[0, 0.05, -5]} rotation={[-Math.PI / 2, 0, 0]} material={toon('#D8C49A')}><circleGeometry args={[3, 24]} /></mesh>
+</group>;
+const Leaf: React.FC<{ at: V3 }> = ({ at }) => <group position={at}><mesh rotation={[-Math.PI / 2, 0, 0]} material={toon('#3E8A3A')}><circleGeometry args={[0.9, 16]} /></mesh>
+  {[[0.2, 0.1, '#F2C040'], [-0.3, 0, '#E8E0C8'], [0.1, -0.35, '#C8641A']].map(([x, z, c], i) => <mesh key={i} position={[x as number, 0.12, z as number]} scale={[0.28, 0.12, 0.28]} material={toon(c as string)}><sphereGeometry args={[1, 10, 8]} /></mesh>)}</group>;
+export const Village: React.FC<{ f: number; bhandara?: boolean }> = ({ f, bhandara = true }) => {
+  const sp = useMemo(() => pineSpots(60, 51, [-220, 220], [60, 300]), []);
+  return <>
+    <Clouds f={f} time="day" radius={800} height={300} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]} material={toon('#8AA656')}><planeGeometry args={[6000, 6000]} /></mesh>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.2, 0]} material={toon('#C8A878')}><circleGeometry args={[40, 40]} /></mesh>
+    <TrikutaHills k={0.7} /><RidgesAround />
+    <GreenPines spots={sp} />
+    <Hut at={[-18, 0, 16]} rotY={0.3} /><Hut at={[18, 0, 20]} rotY={-0.4} s={0.9} /><Hut at={[0, 0, 32]} s={1.1} />
+    {bhandara && <>
+      {/* big cooking pots on wood fires */}
+      {[[-26, -2], [-30, 6]].map(([x, z], i) => <group key={i} position={[x, 0, z]}><mesh position={[0, 2.2, 0]} scale={[2.6, 2, 2.6]} material={toon('#8A6A3A')}><sphereGeometry args={[1, 18, 12]} /></mesh>
+        <mesh position={[0, 3.8, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon('#6A4A2A')}><torusGeometry args={[2.2, 0.25, 8, 20]} /></mesh>
+        <sprite position={[0, 0.8, -1]} scale={[3, 3, 1]}><spriteMaterial map={glowTex()} color="#FF8A30" transparent depthWrite={false} blending={THREE.AdditiveBlending} /></sprite></group>)}
+      {/* rows of leaf plates (pattal) on the ground */}
+      {Array.from({ length: 3 }, (_, r) => Array.from({ length: 8 }, (_, i) => <Leaf key={r + '-' + i} at={[-14 + i * 4, 0.05, -6 + r * 7]} />))}
+      {/* festoon of mango leaves (toran) */}
+      {Array.from({ length: 18 }, (_, i) => <mesh key={'t' + i} position={[-16 + i * 1.9, 9 - Math.sin(i / 17 * Math.PI) * 2, 26]} scale={[0.4, 0.9, 0.1]} material={toon(i % 3 ? '#3E8A3A' : '#F28A1E')}><sphereGeometry args={[1, 8, 6]} /></mesh>)}
+    </>}
+  </>;
+};
+
+/* ---------------- holy cave mouth on Trikuta (confrontation) + cave interior (tapasya) ---------------- */
+const lumpGeo = () => { const g = new THREE.IcosahedronGeometry(1, 3); const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)); const k = 1 + (fbm(v.x * 2 + 5, v.y * 2 + v.z) - 0.5) * 0.55; p.setXYZ(i, v.x * k, v.y * k, v.z * k); } g.computeVertexNormals(); return g; };
+export const CaveMouth: React.FC<{ f: number; storm?: boolean }> = ({ f, storm = true }) => {
+  const lump = useMemo(lumpGeo, []);
+  const rock = useMemo(() => { const t = rockTex(); t.repeat.set(3, 3); return toon('#FFFFFF', { map: t, flat: true, key: 'cmr' }); }, []);
+  return <>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.3, 0]} material={toon(storm ? '#3A3A30' : '#6E8A4E')}><planeGeometry args={[4000, 4000]} /></mesh>
+    <RidgesAround night={storm} />
+    {/* cliff with the cave opening */}
+    <mesh geometry={lump} material={rock} position={[-14, 10, 16]} scale={[14, 14, 10]} />
+    {/* right cliff = exact mirror of the left one */}
+    <group scale={[-1, 1, 1]}><mesh geometry={lump} material={rock} position={[-14, 10, 16]} scale={[14, 14, 10]} /></group>
+    <mesh geometry={lump} material={rock} position={[0, 22, 18]} scale={[20, 9, 10]} />
+    {/* arched cave opening at ground level */}
+    <mesh position={[0, 3.6, 10.6]} material={toon('#0A0806')}><boxGeometry args={[8, 7.2, 2]} /></mesh>
+    <mesh position={[0, 7.2, 10.6]} rotation={[Math.PI / 2, 0, 0]} material={toon('#0A0806')}><cylinderGeometry args={[4, 4, 2, 28, 1, false, 0, Math.PI]} /></mesh>
+    {Array.from({ length: 9 }, (_, i) => { const a = Math.PI * i / 8; return <mesh key={'a' + i} position={[Math.cos(a) * 4.6, (i === 0 || i === 8 ? 1.2 : 7.2 + Math.sin(a) * 4.6), 9.6]} scale={[1.3, 1.1, 1]} material={rock}><dodecahedronGeometry args={[1, 0]} /></mesh>; })}
+    {[2.4, 4.6].map((y) => [-1, 1].map((sd) => <mesh key={y + '' + sd} position={[sd * 4.7, y, 9.6]} scale={[1.2, 1.2, 1]} material={rock}><dodecahedronGeometry args={[1, 0]} /></mesh>))}
+    <sprite position={[0, 4.6, 9.4]} scale={[10, 10, 1]}><spriteMaterial map={glowTex()} color="#FFB060" transparent opacity={0.55} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>
+    {Array.from({ length: 12 }, (_, i) => <mesh key={i} position={[(hash(i) - 0.5) * 34, 0.6, -4 + hash(i, 2) * 10]} scale={[1.4 + hash(i, 3), 0.9, 1.2]} material={rock}><dodecahedronGeometry args={[1, 0]} /></mesh>)}
+  </>;
+};
+export const CaveInside: React.FC<{ f: number }> = ({ f }) => {
+  const lump = useMemo(lumpGeo, []);
+  const rock = useMemo(() => { const t = rockTex(); t.repeat.set(4, 4); return toon('#FFFFFF', { map: t, flat: true, key: 'cir' }); }, []);
+  const fl = 0.9 + Math.sin(f / 4) * 0.08;
+  return <>
+    <hemisphereLight args={['#FFE0B0', '#2A2018', 0.6]} /><pointLight position={[0, 8, -6]} intensity={70 * fl} distance={45} color="#FFC070" />
+    <mesh geometry={lump} material={rock} position={[0, 6, 17]} scale={[18, 14, 6]} />
+    <mesh geometry={lump} material={rock} position={[-12, 6, -2]} scale={[6, 12, 16]} />
+    <mesh geometry={lump} material={rock} position={[12, 6, -2]} scale={[6, 12, 16]} />
+    <mesh geometry={lump} material={rock} position={[0, 16, 0]} scale={[16, 5, 16]} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} material={toon('#4A3A30')}><circleGeometry args={[16, 30]} /></mesh>
+    {[-3.2, 3.2].map((x) => <group key={x} position={[x, 0, -1]}><mesh position={[0, 0.25, 0]} scale={[0.6, 0.25, 0.6]} material={toon('#9A5A2A')}><sphereGeometry args={[1, 14, 8]} /></mesh>
+      <mesh position={[0, 0.75 + Math.sin(f / 3 + x) * 0.04, 0]} scale={[0.13, 0.32, 0.13]} material={toon('#FFD060', { emissive: '#FFB030', ei: 1 })}><sphereGeometry args={[1, 10, 8]} /></mesh>
+      <sprite position={[0, 0.8, 0]} scale={[3 * fl, 3 * fl, 1]}><spriteMaterial map={glowTex()} color="#FFB040" transparent depthWrite={false} blending={THREE.AdditiveBlending} /></sprite></group>)}
+    <sprite position={[0, 6, 6]} scale={[16 * fl, 16 * fl, 1]}><spriteMaterial map={glowTex()} color="#FFD080" transparent opacity={0.45} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>
   </>;
 };
