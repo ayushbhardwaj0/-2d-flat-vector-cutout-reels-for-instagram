@@ -25,7 +25,8 @@ const shk = (s: Shot, f: number, at: number, amp = 0.6): Shot => ({ ...s, pos: a
 const NAMES = ['ram_p1', 'ram_p2', 'ram_p3', 'ram_p4', 'ram_p5', 'ram_p6', 'ram_t1', 'ram_t2', 'ram_t3', 'ram_t4', 'ram_t5',
   'lak_p1', 'lak_p2', 'lak_p3', 'lak_p4', 'lak_p5', 'lak_p6', 'lak_t1', 'lak_t2', 'lak_t3', 'lak_t5',
   'kal_p1', 'kal_p2', 'kal_p3', 'kal_p4', 'kal_p5', 'kal_p6', 'kal_t5', 'dur_p1', 'dur_p2', 'dur_p3', 'dur_p4', 'dur_p5', 'dur_p6',
-  'rishi_t1', 'rishi_t5', 'brahma_t1'];
+  'rishi_t1', 'rishi_t5', 'brahma_t1',
+  'patch/ram_p1_mouth', 'patch/ram_p4_mouth', 'patch/ram_p1_eyes', 'patch/ram_p6_mouth', 'patch/lak_p1_mouth', 'patch/kal_p1_mouth', 'patch/kal_p3_mouth', 'patch/dur_p1_mouth', 'patch/dur_p3_mouth', 'patch/dur_p4_mouth'];
 
 const SKY_NIGHT = 'linear-gradient(#050A1E 0%,#0E1A40 50%,#1E2E5E 100%)', FOG_NIGHT: [string, number, number] = ['#0E1630', 300, 2400];
 const SKY_HALL = '#2A1810', FOG_HALL: [string, number, number] = ['#2A1810', 80, 260];
@@ -66,11 +67,11 @@ const HALL = { sky: SKY_HALL, fog: FOG_HALL, light: <></> };
 // 1 · 0–2.2 cold open: Ram crying, calls "लक्ष्मण" (crying pose ↔ talk)
 const S1 = SC((f, d, t, tx) => ({ ...HALL,
   cam: shk(sh(f, d, { pos: [0, 8.6, -13], look: [0, 8.2, 0], fov: 40 }, { pos: [0, 8.6, -11.5], look: [0, 8.2, 0], fov: 38 }), f, 2, 0.4),
-  body: <><Hall f={f} /><Puppet tx={tx} img="ram_p3" talk="ram_p2" who="ram" t={t} f={f} h={11} /></>, over: <Impact f={f} at={2} x={270} y={380} color="#FFD8B0" /> }));
+  body: <><Hall f={f} /><Puppet tx={tx} img="ram_p4" lip="ram_p4_mouth" who="ram" t={t} f={f} h={11} /></>, over: <Impact f={f} at={2} x={270} y={380} color="#FFD8B0" /> }));
 // 2 · 2.2–5.2 "मैं तुम्हें मृत्युदंड देता हूँ" — Ram (left) & Lakshman bowing (right)
 const S2 = SC((f, d, t, tx) => ({ ...HALL,
   cam: shk(sh(f, d, { pos: [0, 7, -24], look: [0, 6.2, 0], fov: 42 }, { pos: [0, 7, -21], look: [0, 6.2, 0], fov: 42 }), f, 40, 0.5),
-  body: <><Hall f={f} /><Puppet tx={tx} img="ram_p6" talk="ram_p3" who="ram" t={t} f={f} at={[2.9, 0, 0]} h={11} /><Puppet tx={tx} img="lak_p3" f={f} at={[-2.9, 0, 0]} h={10.6} /></> }));
+  body: <><Hall f={f} /><Puppet tx={tx} img="ram_p6" lip="ram_p6_mouth" who="ram" t={t} f={f} at={[2.9, 0, 0]} h={11} /><Puppet tx={tx} img="lak_p3" f={f} at={[-2.9, 0, 0]} h={10.6} /></> }));
 // 3 · 5.2–8.2 "हाँ, ये शब्द खुद श्री राम के थे" — Lakshman, tears, smiling
 const S3 = SC((f, d, t, tx) => ({ ...HALL,
   cam: sh(f, d, { pos: [0.5, 7.8, -15], look: [0, 7, 0], fov: 40 }, { pos: [0.3, 7.8, -13], look: [0, 7.2, 0], fov: 40 }),
@@ -78,7 +79,7 @@ const S3 = SC((f, d, t, tx) => ({ ...HALL,
 // 4 · 8.2–12.8 flashback: the brothers walking through the forest of exile
 const S4 = SC((f, d, t, tx) => { const k = f / d; return {
   cam: sh(f, d, { pos: [-6, 7, -26], look: [0, 6, 2], fov: 44 }, { pos: [-3, 7, -23], look: [2, 6, 2], fov: 44 }),
-  body: <><ForestSet f={f} tree={false} /><Puppet tx={tx} img="ram_t3" f={f} at={[-3 + k * 3, 0, 0]} h={11} /><Puppet tx={tx} img="lak_t3" f={f} at={[3.5 + k * 3, 0, 1.5]} h={10.6} /></>,
+  body: <><ForestSet f={f} tree={false} /><Puppet tx={tx} img="ram_t3" walk={0.6} f={f} at={[-3 + k * 3, 0, 0]} h={11} /><Puppet tx={tx} img="lak_t3" walk={0.6} f={f} at={[3.5 + k * 3, 0, 1.5]} h={10.6} /></>,
   over: <Pill text="वनवास · 14 वर्ष" f={f} at={8} /> }; });
 // 5 · 12.8–16 "आखिर क्यों?" — Ram eyes closed in grief, slow push
 const S5 = SC((f, d, t, tx) => ({ ...HALL,
@@ -99,7 +100,7 @@ const S8 = SC((f, d) => ({ light: L_DAY,
 // 9 · 27.6–31.6 "एक दिन महल के द्वार पर एक तपस्वी आया" — Kaal walks to the gate
 const S9 = SC((f, d, t, tx) => { const k = f / d; return {
   cam: sh(f, d, { pos: [-14, 8, -40], look: [0, 7, -6], fov: 44 }, { pos: [-10, 8, -34], look: [0, 7, -6], fov: 44 }),
-  body: <><AyodhyaExterior f={f} time="day" /><Puppet tx={tx} img="kal_p4" f={f} at={[-10 + k * 9, 0, -10]} h={11} flip /></> }; });
+  body: <><AyodhyaExterior f={f} time="day" /><Puppet tx={tx} img="kal_p4" walk={0.5} f={f} at={[-10 + k * 9, 0, -10]} h={11} flip /></> }; });
 // 10 · 31.6–34.3 "आँखों में अजीब सी ठंडक थी" — close-up of Kaal
 const S10 = SC((f, d, t, tx) => ({ sky: SKY_NIGHT, fog: FOG_NIGHT, light: L_NIGHT,
   cam: sh(f, d, { pos: [0, 5.4, -11], look: [0, 5.2, 0], fov: 40 }, { pos: [0, 5.6, -9.5], look: [0, 5.6, 0], fov: 38 }),
@@ -107,12 +108,12 @@ const S10 = SC((f, d, t, tx) => ({ sky: SKY_NIGHT, fog: FOG_NIGHT, light: L_NIGH
 // 11 · 34.3–40.6 Kaal to Ram: "राम, मुझे आपसे अकेले में बात करनी है..." — two-shot in the hall
 const S11 = SC((f, d, t, tx) => ({ ...HALL,
   cam: sh(f, d, { pos: [0, 7, -25], look: [0, 6.3, 0], fov: 42 }, { pos: [-2, 7, -22], look: [-1, 6.3, 0], fov: 42 }),
-  body: <><Hall f={f} /><Puppet tx={tx} img="kal_p1" talk="kal_p2" who="kal" t={t} f={f} at={[-2.9, 0, 0]} h={11} /><Puppet tx={tx} img="ram_p1" f={f} at={[2.9, 0, 0]} h={11} /></>,
+  body: <><Hall f={f} /><Puppet tx={tx} img="kal_p1" lip="kal_p1_mouth" who="kal" t={t} f={f} at={[-2.9, 0, 0]} h={11} /><Puppet tx={tx} img="ram_p1" eyes="ram_p1_eyes" f={f} at={[2.9, 0, 0]} h={11} /></>,
   over: <NameTag f={f} text="तपस्वी" x={150} y={300} at={6} hold={60} /> }));
 // 12 · 40.6–43.5 "तो उसे मृत्युदंड देना होगा" — warning finger, close
 const S12 = SC((f, d, t, tx) => ({ ...HALL,
   cam: shk(sh(f, d, { pos: [0.4, 8, -15], look: [0, 7.2, 0], fov: 40 }, { pos: [0.2, 8.2, -12.5], look: [0, 7.6, 0], fov: 38 }), f, 6, 0.3),
-  body: <><Hall f={f} /><Puppet tx={tx} img="kal_p3" talk="kal_p2" who="kal" t={t} f={f} h={11} /></> }));
+  body: <><Hall f={f} /><Puppet tx={tx} img="kal_p3" lip="kal_p3_mouth" who="kal" t={t} f={f} h={11} /></> }));
 // 13 · 43.5–46.1 "राम ने वचन दे दिया" — Ram raises his hand
 const S13 = SC((f, d, t, tx) => ({ ...HALL,
   cam: sh(f, d, { pos: [0, 7.6, -16], look: [0, 6.8, 0], fov: 40 }, { pos: [0, 7.6, -14], look: [0, 7, 0], fov: 40 }),
@@ -134,21 +135,21 @@ const S16 = SC((f, d, t, tx) => ({ sky: SKY.krodh, fog: ['#3A1E22', 300, 2000], 
 // 17 · 54.0–56.2 "तभी द्वार पर पहुँचे महर्षि दुर्वासा" — Durvasa storms in
 const S17 = SC((f, d, t, tx) => { const k = f / d; return {
   cam: sh(f, d, { pos: [14, 8, -40], look: [0, 7, -8], fov: 44 }, { pos: [10, 8, -34], look: [0, 7, -8], fov: 44 }),
-  body: <><AyodhyaExterior f={f} time="day" /><Puppet tx={tx} img="dur_p5" f={f} at={[12 - k * 10, 0, -12]} h={11} /><Puppet tx={tx} img="lak_p1" f={f} at={[-3, 2.1, -3]} h={10.6} /></>,
+  body: <><AyodhyaExterior f={f} time="day" /><Puppet tx={tx} img="dur_p5" walk={1} f={f} at={[12 - k * 10, 0, -12]} h={11} /><Puppet tx={tx} img="lak_p1" f={f} at={[-3, 2.1, -3]} h={10.6} /></>,
   over: <NameTag f={f} text="महर्षि दुर्वासा" x={330} y={300} at={4} /> }; });
 // 18 · 56.2–60.6 "लक्ष्मण! मुझे अभी राम से मिलना है!" — confrontation at the gate
 const S18 = SC((f, d, t, tx) => ({
   cam: sh(f, d, { pos: [0, 7.6, -30], look: [0, 7, -4], fov: 42 }, { pos: [0, 7.6, -27], look: [0, 7, -4], fov: 42 }),
-  body: <><AyodhyaExterior f={f} time="day" /><Puppet tx={tx} img="dur_p3" talk="dur_p2" who="dur" t={t} f={f} at={[2.9, 0, -7]} h={11} /><Puppet tx={tx} img="lak_p1" f={f} at={[-2.9, 0, -6]} h={10.6} flip /></> }));
+  body: <><AyodhyaExterior f={f} time="day" /><Puppet tx={tx} img="dur_p3" lip="dur_p3_mouth" who="dur" t={t} f={f} at={[2.9, 0, -7]} h={11} /><Puppet tx={tx} img="lak_p1" f={f} at={[-2.9, 0, -6]} h={10.6} flip /></> }));
 // 19 · 60.6–63.4 "रोका तो पूरी अयोध्या को श्राप दे दूँगा!" — staff raised, angry sky
 const S19 = SC((f, d, t, tx) => ({ sky: SKY.krodh, fog: ['#5A2A1A', 400, 2400], light: L_STORM,
   cam: shk(sh(f, d, { pos: [0, 3.4, -20], look: [0, 9, -4], fov: 48 }, { pos: [0, 3.8, -17], look: [0, 9, -4], fov: 46 }), f, 4, 0.6),
-  body: <><AyodhyaExterior f={f} time="dusk" /><StormSky f={f} centre={[0, 30, 60]} mood="krodh" /><Puppet tx={tx} img="dur_p4" f={f} at={[0, 0, -6]} h={12} /><Lightning f={f} from={[20, 70, 40]} to={[8, 20, 20]} at={8} len={10} /></>,
+  body: <><AyodhyaExterior f={f} time="dusk" /><StormSky f={f} centre={[0, 30, 60]} mood="krodh" /><Puppet tx={tx} img="dur_p4" lip="dur_p4_mouth" who="dur" t={t} f={f} at={[0, 0, -6]} h={12} /><Lightning f={f} from={[20, 70, 40]} to={[8, 20, 20]} at={8} len={10} /></>,
   over: <Impact f={f} at={4} x={270} y={330} color="#FFB080" /> }));
 // 20 · 63.4–65.4 "एक तरफ भाई का वचन" — Ram & Kaal inside (brother's promise)
 const S20 = SC((f, d, t, tx) => ({ ...HALL,
   cam: sh(f, d, { pos: [0, 7, -24], look: [0, 6.3, 0], fov: 42 }, { pos: [0, 7, -22], look: [0, 6.3, 0], fov: 42 }),
-  body: <><Hall f={f} /><Puppet tx={tx} img="kal_p1" f={f} at={[-2.9, 0, 0]} h={11} /><Puppet tx={tx} img="ram_p1" f={f} at={[2.9, 0, 0]} h={11} /></> }));
+  body: <><Hall f={f} /><Puppet tx={tx} img="kal_p1" f={f} at={[-2.9, 0, 0]} h={11} /><Puppet tx={tx} img="ram_p1" eyes="ram_p1_eyes" f={f} at={[2.9, 0, 0]} h={11} /></> }));
 // 21 · 65.4–68.0 "दूसरी तरफ पूरी अयोध्या" — city wide under the angry sky
 const S21 = SC((f, d) => ({ sky: SKY.dusk, fog: ['#C88A7A', 500, 3000], light: L_SUNSET,
   cam: sh(f, d, { pos: [-30, 60, -150], look: [0, 10, 60], fov: 50 }, { pos: [-16, 50, -130], look: [0, 10, 60], fov: 50 }),
@@ -160,15 +161,15 @@ const S22 = SC((f, d, t, tx) => ({ sky: SKY.dusk, fog: ['#C88A7A', 300, 2400], l
 // 23 · 72.6–74.2 "वो भीतर चले गए" — Lakshman walks through the opened gate
 const S23 = SC((f, d, t, tx) => { const k = f / d; return {
   cam: sh(f, d, { pos: [-12, 8, -30], look: [0, 8, 2], fov: 44 }, { pos: [-9, 8, -26], look: [0, 8, 2], fov: 44 }),
-  body: <><AyodhyaExterior f={f} time="day" open /><Puppet tx={tx} img="lak_p6" f={f} at={[-4 + k * 4, 2.1, -4 + k * 5]} h={10.6} /></> }; });
+  body: <><AyodhyaExterior f={f} time="day" open /><Puppet tx={tx} img="lak_p6" walk={0.7} f={f} at={[-4 + k * 4, 2.1, -4 + k * 5]} h={10.6} /></> }; });
 // 24 · 74.2–77.7 "भैया, महर्षि दुर्वासा द्वार पर हैं" — Lakshman speaks, Ram turns
 const S24 = SC((f, d, t, tx) => ({ ...HALL,
   cam: sh(f, d, { pos: [0, 7, -24], look: [0, 6.3, 0], fov: 42 }, { pos: [0, 7, -21], look: [0, 6.3, 0], fov: 42 }),
-  body: <><Hall f={f} /><Puppet tx={tx} img="lak_p3" talk="lak_p2" who="lak" t={t} f={f} at={[-2.9, 0, 0]} h={10.6} /><Puppet tx={tx} img="ram_p1" f={f} at={[2.9, 0, 0]} h={11} /><Puppet tx={tx} img="kal_p1" f={f} at={[0, 0, 8]} h={11} opacity={Math.max(0, 1 - f / 40)} /></> }));
+  body: <><Hall f={f} /><Puppet tx={tx} img="lak_p1" lip="lak_p1_mouth" who="lak" t={t} f={f} at={[-2.9, 0, 0]} h={10.6} /><Puppet tx={tx} img="ram_p1" eyes="ram_p1_eyes" f={f} at={[2.9, 0, 0]} h={11} /><Puppet tx={tx} img="kal_p1" f={f} at={[0, 0, 8]} h={11} opacity={Math.max(0, 1 - f / 40)} /></> }));
 // 25 · 77.7–81.4 "राम जड़ हो गए। वचन टूट चुका था।" — Ram frozen, slow push + heartbeat shake
 const S25 = SC((f, d, t, tx) => ({ ...HALL,
   cam: shk(sh(f, d, { pos: [0, 8, -18], look: [0, 7.6, 0], fov: 40 }, { pos: [0, 8.6, -12], look: [0, 8.4, 0], fov: 36 }), f, 52, 0.4),
-  body: <><Hall f={f} /><Puppet tx={tx} img="ram_p1" f={f} h={11} sway={0.2} /></>, post: <Flash f={f} a={50} b={60} c="#000" peak={0.35} /> }));
+  body: <><Hall f={f} /><Puppet tx={tx} img="ram_p1" eyes="ram_p1_eyes" f={f} h={11} sway={0.2} /></>, post: <Flash f={f} a={50} b={60} c="#000" peak={0.35} /> }));
 // 26 · 81.4–86.0 "गुरु वशिष्ठ बोले: त्याग ही मृत्युदंड के बराबर है" — the guru
 const S26 = SC((f, d, t, tx) => ({ ...HALL,
   cam: sh(f, d, { pos: [0, 7.6, -17], look: [0, 7, 0], fov: 40 }, { pos: [0, 7.8, -14.5], look: [0, 7.2, 0], fov: 40 }),
@@ -176,15 +177,15 @@ const S26 = SC((f, d, t, tx) => ({ ...HALL,
 // 27 · 86.0–90.0 "लक्ष्मण, आज से मैं तुम्हारा त्याग करता हूँ" — Ram weeping
 const S27 = SC((f, d, t, tx) => ({ ...HALL,
   cam: sh(f, d, { pos: [0.4, 8.4, -14], look: [0, 8, 0], fov: 40 }, { pos: [0.2, 8.6, -12], look: [0, 8.2, 0], fov: 38 }),
-  body: <><Hall f={f} /><Puppet tx={tx} img="ram_p3" talk="ram_p2" who="ram" t={t} f={f} h={11} /></> }));
+  body: <><Hall f={f} /><Puppet tx={tx} img="ram_p4" lip="ram_p4_mouth" who="ram" t={t} f={f} h={11} /></> }));
 // 28 · 90.0–94.2 "भैया, आपका वचन मेरे प्राणों से बड़ा है" — Lakshman, tears, smiling
 const S28 = SC((f, d, t, tx) => ({ ...HALL,
   cam: sh(f, d, { pos: [-0.4, 8, -14], look: [0, 7.6, 0], fov: 40 }, { pos: [-0.2, 8.2, -12], look: [0, 7.8, 0], fov: 38 }),
-  body: <><Hall f={f} /><Puppet tx={tx} img="lak_p4" talk="lak_p2" who="lak" t={t} f={f} h={10.6} /></> }));
+  body: <><Hall f={f} /><Puppet tx={tx} img="lak_p1" lip="lak_p1_mouth" who="lak" t={t} f={f} h={10.6} /></> }));
 // 29 · 94.2–97.8 "लक्ष्मण सीधे सरयू के तट पर गए" — walking down the ghat at sunset
 const S29 = SC((f, d, t, tx) => { const k = f / d; return { sky: SKY.sunset, fog: [SKY_FOG.sunset, 400, 3000], light: L_SUNSET,
   cam: sh(f, d, { pos: [-16, 9, -20], look: [0, 4, 10], fov: 46 }, { pos: [-12, 8, -16], look: [2, 4, 12], fov: 46 }),
-  body: <><SarayuGhat f={f} time="sunset" /><Puppet tx={tx} img="lak_p6" f={f} at={[-4 + k * 6, 2.1 - k * 1.5, -2 + k * 6]} h={10.6} tint="#FFE4CC" /></>,
+  body: <><SarayuGhat f={f} time="sunset" /><Puppet tx={tx} img="lak_p6" walk={0.7} f={f} at={[-4 + k * 6, 2.1 - k * 1.5, -2 + k * 6]} h={10.6} tint="#FFE4CC" /></>,
   over: <Pill text="सरयू तट" f={f} at={6} /> }; });
 // 30 · 97.8–100.2 "ध्यान लगाया और जल में विलीन हो गए" — meditating on the water, fading into light
 const S30 = SC((f, d, t, tx) => { const k = interpolate(f, [d * 0.3, d], [1, 0], cl); return { sky: SKY.sunset, fog: [SKY_FOG.sunset, 400, 3000], light: L_SUNSET,
@@ -215,7 +216,7 @@ const S35 = SC((f, d, t, tx) => ({ sky: SKY_GOLD, fog: FOG_GOLD, light: <></>,
 // 36 · 115.0–118.8 "लक्ष्मण के बिना राम भी नहीं रुके" — Ram walks to the river
 const S36 = SC((f, d, t, tx) => { const k = f / d; return { sky: SKY.sunset, fog: [SKY_FOG.sunset, 400, 3000], light: L_SUNSET,
   cam: sh(f, d, { pos: [14, 8, -18], look: [0, 4, 10], fov: 46 }, { pos: [10, 8, -14], look: [-2, 4, 12], fov: 46 }),
-  body: <><SarayuGhat f={f} time="sunset" /><Puppet tx={tx} img="ram_t4" f={f} at={[3 - k * 4, 2.1 - k * 1.4, -2 + k * 6]} h={11} tint="#FFE4CC" flip /></> }; });
+  body: <><SarayuGhat f={f} time="sunset" /><Puppet tx={tx} img="ram_t4" walk={0.6} f={f} at={[3 - k * 4, 2.1 - k * 1.4, -2 + k * 6]} h={11} tint="#FFE4CC" flip /></> }; });
 // 37 · 118.8–122.6 "कुछ ही दिन बाद श्री राम भी सरयू में समा गए" — Ram glowing over the water
 const S37 = SC((f, d, t, tx) => { const k = interpolate(f, [d * 0.3, d], [1, 0.15], cl); return { sky: SKY_GOLD, fog: FOG_GOLD, light: L_SUNSET,
   cam: sh(f, d, { pos: [0, 6, -16], look: [0, 5, 14], fov: 44 }, { pos: [0, 8, -12], look: [0, 8, 14], fov: 42 }),
