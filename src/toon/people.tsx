@@ -90,7 +90,7 @@ const ribbon = (pts: V3[], w = 0.45, seg = 60) => {
 const arc = (r: number, tube: number, a: number) => new THREE.TorusGeometry(r, tube, 8, 28, a);
 
 /* ---------- items held in a hand (hand origin, item hangs along -y of the forearm unless rotated) ---------- */
-export type Item = 'gadaH' | 'spear' | 'shankh' | 'chakra' | 'gada' | 'padma' | 'sword' | 'hammer' | 'chisel' | 'scale' | 'book' | 'danda' | 'pasha' | 'bundle' | 'mala' | 'kamandal' | 'bow' | 'arrow' | 'flute' | 'trishul' | 'damru' | 'agni' | 'kapal' | 'parashu' | 'modak' | 'vajra' | 'shool' | 'none';
+export type Item = 'chakraV' | 'gadaH' | 'spear' | 'shankh' | 'chakra' | 'gada' | 'padma' | 'sword' | 'hammer' | 'chisel' | 'scale' | 'book' | 'danda' | 'pasha' | 'bundle' | 'mala' | 'kamandal' | 'bow' | 'arrow' | 'flute' | 'trishul' | 'damru' | 'agni' | 'kapal' | 'parashu' | 'modak' | 'vajra' | 'shool' | 'none';
 /** keeps its children flat (horizontal) in WORLD space whatever the arm pose, e.g. Sudarshan chakra spinning on the fingertip */
 const Level: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const r = useRef<THREE.Group>(null);
@@ -173,6 +173,19 @@ export const HandItem: React.FC<{ item: Item; f: number }> = ({ item, f }) => {
         <mesh geometry={g.cyl} scale={[0.12, 1, 0.12]} position={[0, 0, 0]} material={toon('#5A3418')} />
       </group>);
     case 'shankh': return <mesh geometry={conch} scale={0.9} position={[0, -0.9, -0.2]} rotation={[0, 0, 0.5]} material={toon('#F6F0E6')} />;
+    case 'chakraV': return ( // Sudarshan held UPRIGHT, facing the viewer (user: Mahakali), spinning in its own plane above the finger
+      <group>
+        <mesh geometry={g.cyl} scale={[0.09, 0.7, 0.09]} position={[0, -0.6, 0]} material={toon('#3A6FC8')} />
+        <group position={[0, -2.2, 0]}><Level>
+          <group rotation={[0, 0, f * 0.15]}>
+            <mesh geometry={g.tor} scale={1.1} material={toon(GOLD, { emissive: '#FFB020', ei: 0.35 })} />
+            {Array.from({ length: 8 }, (_, i) => <mesh key={i} geometry={g.box} scale={[0.06, 2.1, 0.06]} rotation={[0, 0, (i * Math.PI) / 8]} material={toon(GOLD_D)} />)}
+            {Array.from({ length: 12 }, (_, i) => <mesh key={'t' + i} geometry={g.cone} scale={[0.2, 0.35, 0.08]} position={[Math.cos(i * 0.5236) * 1.3, Math.sin(i * 0.5236) * 1.3, 0]} rotation={[0, 0, i * 0.5236 - Math.PI / 2]} material={toon(GOLD_L)} />)}
+            <mesh geometry={g.sph} scale={0.25} material={toon('#C81E2A')} />
+          </group>
+          <sprite scale={[5, 5, 1]}><spriteMaterial map={glowTex()} color="#FFD060" transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>
+        </Level></group>
+      </group>);
     case 'chakra': return (
       // Sudarshan: spins FLAT (horizontal) just above the raised index finger
       <group>
@@ -517,7 +530,7 @@ const Face: React.FC<{ blind?: boolean; skin: THREE.Material; skinD: string; exp
 };
 
 /* ---------- headwear ---------- */
-export type Head = 'man' | 'woman' | 'hanuman' | 'kirit' | 'mukut' | 'asura' | 'sage' | 'deva' | 'helmet' | 'scarf' | 'band' | 'yama' | 'feather' | 'locks' | 'jata' | 'devi';
+export type Head = 'kanya' | 'man' | 'woman' | 'hanuman' | 'kirit' | 'mukut' | 'asura' | 'sage' | 'deva' | 'helmet' | 'scarf' | 'band' | 'yama' | 'feather' | 'locks' | 'jata' | 'devi';
 const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boolean; simple?: boolean }> = ({ kind, hair, open, hoops, simple }) => {
   const g = geo();
   const hairM = toon(hair);
@@ -605,12 +618,13 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
         <mesh geometry={g.sph} scale={[0.62, 0.55, 0.5]} position={[0, -0.45, 1.15]} material={hairM} />
         {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return <mesh key={i} geometry={g.sph} scale={0.1} position={[Math.cos(a) * 0.6, -0.45 + Math.sin(a) * 0.52, 1.3]} material={toon('#FFFFFF')} />; })}
       </>}
-      {kind === 'devi' && <>{/* Devi: neat black hair with a middle parting filled with sindoor, small jewelled gold crown, long hair to the waist, gold maang-tikka */}
+      {(kind === 'devi' || kind === 'kanya') && <>{/* Devi: neat black hair with a middle parting filled with sindoor, small jewelled gold crown, long hair to the waist, gold maang-tikka */}
         <mesh geometry={g.halfS} scale={[1.07, 0.97, 1.07]} position={[0, 0.28, 0.12]} rotation={[-0.5, 0, 0]} material={hairM} />
         <mesh geometry={g.box} scale={[0.06, 0.02, 0.3]} position={[0, 0.98, -0.82]} rotation={[-1.0, 0, 0]} material={toon('#D8141E')} />
         <mesh geometry={g.sph} scale={[1.2, 2.9, 0.62]} position={[0, -2.1, 0.8]} material={hairM} />
         {[-1, 1].map((sd) => <group key={sd}><mesh geometry={g.cap} scale={[0.26, 1.7, 0.24]} position={[sd * 0.98, -1.75, 0.65]} rotation={[0.1, 0, sd * 0.08]} material={hairM} /><mesh geometry={g.cap} scale={[0.3, 1.5, 0.22]} position={[sd * 1.25, -2.4, 0.25]} rotation={[0.2, 0, sd * 0.2]} material={hairM} /></group>)}
-        <group position={[0, 0.5, 0.1]} scale={0.8}>{/* Devi mukut (user: 20% smaller): rounded gold cap with a tall arched front crest (prabha), red centre jewel, pearls, small finial */}
+        {kind === 'kanya' && <KanyaCrown />}
+        {kind === 'devi' && <group position={[0, 0.5, 0.1]} scale={0.8}>{/* Devi mukut (user: 20% smaller): rounded gold cap with a tall arched front crest (prabha), red centre jewel, pearls, small finial */}
           <Ink geo={dome} mat={toon(GOLD)} w={0.03} />
           <mesh geometry={g.tor} scale={[1.12, 1.12, 1.4]} position={[0, 0.2, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_L)} />
           <group position={[0, 0.45, -0.85]} rotation={[-0.2, 0, 0]} scale={0.78}>
@@ -630,7 +644,7 @@ const Headwear: React.FC<{ kind: Head; hair: string; open?: boolean; hoops?: boo
             {Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return <mesh key={'g' + i} geometry={g.sph} scale={0.09} position={[Math.cos(a) * 1.7, Math.sin(a) * 1.7, -0.06]} material={toon(i % 2 ? '#D3162A' : '#1E9A52')} />; })}
           </group>
           {Array.from({ length: 9 }, (_, i) => { const a = (i - 4) * 0.28; return <mesh key={'p' + i} geometry={g.sph} scale={0.08} position={[Math.sin(a) * 1.15, 0.12, -Math.cos(a) * 1.15]} material={toon('#FFF8EA')} />; })}
-        </group>
+        </group>}
         <mesh geometry={g.box} scale={[0.03, 0.4, 0.03]} position={[0, 0.88, -0.98]} rotation={[0.35, 0, 0]} material={toon(GOLD)} />
         <mesh geometry={g.sph} scale={[0.1, 0.12, 0.06]} position={[0, 0.66, -1.03]} material={toon(GOLD_L)} /><mesh geometry={g.sph} scale={0.05} position={[0, 0.66, -1.09]} material={toon('#D3162A')} />
       </>}
@@ -771,6 +785,23 @@ const GadaH: React.FC = () => {
     <mesh geometry={g.cyl} scale={[0.36, 0.22, 0.36]} position={[0, cy + R + 0.05, 0]} material={toon(GOLD_L)} />
     <mesh geometry={g.tor} scale={[0.36, 0.36, 1.2]} position={[0, cy + R + 0.16, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon(GOLD_D)} />
     <mesh geometry={g.cone} scale={[0.22, 0.95, 0.22]} position={[0, cy + R + 0.65, 0]} material={toon(GOLD)} />
+  </group>;
+};
+/** Kanya (Bal) Vaishnavi crown (user reference photo): tall pointed jewelled gold kirit plate, rows of red and green gems,
+ *  pearl edge, gold band round the head, small finial */
+const KanyaCrown: React.FC = () => {
+  const g = geo();
+  const plate = useMemo(() => { const sh = new THREE.Shape(); // (whole crown scaled 0.6 below) sh.moveTo(-1.15, 0); sh.bezierCurveTo(-1.25, 1.1, -0.9, 1.9, 0, 2.9); sh.bezierCurveTo(0.9, 1.9, 1.25, 1.1, 1.15, 0); sh.lineTo(-1.15, 0);
+    return new THREE.ExtrudeGeometry(sh, { depth: 0.18, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.05, bevelSegments: 2 }); }, []);
+  const gems: [number, number, string, number][] = [[0, 0.55, '#D3162A', 0.2], [-0.55, 0.45, '#1E9A52', 0.13], [0.55, 0.45, '#1E9A52', 0.13], [0, 1.25, '#1E9A52', 0.16], [-0.42, 1.1, '#D3162A', 0.12], [0.42, 1.1, '#D3162A', 0.12], [0, 1.9, '#D3162A', 0.15], [-0.85, 0.85, '#D3162A', 0.1], [0.85, 0.85, '#D3162A', 0.1], [0, 2.45, '#1E9A52', 0.1]];
+  return <group position={[0, 0.55, 0]} scale={[1, 0.62, 1]}>
+    <mesh geometry={g.tor} scale={[1.1, 1.1, 1.6]} position={[0, 0.05, 0.05]} rotation={[Math.PI / 2 - 0.12, 0, 0]} material={toon(GOLD)} />
+    <group position={[0, -0.05, -0.92]} rotation={[-0.18, 0, 0]}>
+      <Ink geo={g.sph} mat={toon('#D89A22')} scale={[1.18, 1.45, 0.12]} position={[0, 1.05, 0.02]} w={0.03} /><Ink geo={g.cone} mat={toon('#D89A22')} scale={[0.85, 1.5, 0.12]} position={[0, 2.35, 0.02]} w={0.03} />
+      {gems.map(([x, y, c, r], i) => <mesh key={i} geometry={g.sph} scale={[r, r * 1.25, r * 0.6]} position={[x, y, -0.18]} material={toon(c)} />)}
+      {Array.from({ length: 22 }, (_, i) => { const t = i / 21, a = Math.PI * t; const x = -Math.cos(a) * 1.08, y = Math.sin(a) * 2.6 * (0.55 + 0.45 * Math.sin(a)); return <mesh key={'p' + i} geometry={g.sph} scale={0.06} position={[x, y, -0.16]} material={toon('#FFF8EA')} />; })}
+      <mesh geometry={g.cone} scale={[0.12, 0.5, 0.12]} position={[0, 3.15, 0]} material={toon(GOLD_L)} />
+    </group>
   </group>;
 };
 const Beak: React.FC<{ c: string }> = ({ c }) => {
@@ -1061,13 +1092,15 @@ export const TRI_HOLD: ArmPose = { sx: 0, sz: 14, el: 80, item: 'trishul', itemR
 // Hanuman: orange-red vanara face with pale muzzle, gold mukut, red-saffron dhoti, gold kavach-less bare muscular chest, janeu, gold armbands, long curled tail, gold gada; Ram-bhakt (vaishnav tilak in sindoor)
 export const HANUMAN: Look = { skin: '#D9A066', skinD: '#B47E48', head: 'hanuman', hair: '#8A5A2E', tilak: 'vaishnav', tilakC: '#D81E14', vanara: '#EFA58E', tail: '#C8925A', dhoti: '#E8601E', dhotiD: '#2E8A3A', sash: '#E8508A', chest: 'bare', janeu: true, necklace: 'garland', malas: 1, build: 1.22, height: 1.0 };
 // Maa Vaishnavi (Vaishno Devi, kanya / sadhvi form): young goddess, red saree with gold border, small jewelled crown, no third eye, soft halo
-export const VAISHNAVI: Look = { skin: '#F4CCA8', skinD: '#DAA886', head: 'devi', hair: '#140C0A', tilak: 'none', female: true, dhoti: '#D8141E', dhotiD: '#A80E16', blouse: '#E8A020', border: '#E8B02A', chest: 'drape', drape: '#C8101A', necklace: 'none', halo: '#FFE7A0', haloStyle: 'glow', height: 0.62, build: 0.78, headScale: 1.38, crownScale: 0.7 };
+export const VAISHNAVI: Look = { skin: '#F4CCA8', skinD: '#DAA886', head: 'kanya', hair: '#140C0A', tilak: 'none', female: true, dhoti: '#D8141E', dhotiD: '#A80E16', blouse: '#C8101A', border: '#E8B02A', chest: 'drape', drape: '#C8101A', necklace: 'gold', halo: '#FFE7A0', haloStyle: 'ring', height: 0.74, build: 0.74, headScale: 1.06 };
 // grown divine form (for wide shots of the goddess, not the kanya)
-export const VAISHNAVI_DEVI: Look = { ...VAISHNAVI, height: 0.96, build: 1, headScale: 1, crownScale: undefined };
+export const VAISHNAVI_DEVI: Look = { ...VAISHNAVI, head: 'devi', height: 0.96, build: 1, headScale: 1 };
 // Mahakali form taken at the cave: deep blue-black skin, open wild hair, red-gold attire, fierce, four arms (khadga, trishul, abhaya, varada)
 export const MAHAKALI: Look = { skin: '#2A2E48', skinD: '#1C2034', head: 'devi', hair: '#0A0608', hairOpen: true, tilak: 'none', thirdEye: true, female: true, eyeC: '#B0141E', dhoti: '#8A0E14', dhotiD: '#5A0A0E', blouse: '#C8101A', border: '#E8B02A', chest: 'drape', drape: '#A00E16', necklace: 'garland', halo: '#FF6A2A', haloStyle: 'glow', build: 1.05, height: 1.05 };
 // Bhairavnath: Nath-yogi tantrik, disciple of Gorakhnath: black matted top-knot, beard, big Nath kundal earrings, tripundra, maroon/saffron robes, rudraksh
 export const BHAIRAV: Look = { skin: '#A8724A', skinD: '#88583A', head: 'sage', hair: '#1E140E', hoops: true, tilak: 'tripundra', beard: '#1E140E', mustache: '#1E140E', beardLong: true, eyeC: '#5A1410', dhoti: '#C8541A', dhotiD: '#9A3E12', chest: 'drape', drape: '#6A2416', necklace: 'rudraksh', malas: 2, build: 1.12, height: 1.04 };
 // Pandit Shridhar: poor Vaishnav brahmin devotee of Hansali village: grey top-knot, short grey beard, Vaishnav tilak, white dhoti, janeu, tulsi mala
 export const SHRIDHAR: Look = { skin: '#C8906A', skinD: '#A8704A', head: 'sage', hair: '#B8B2A8', tilak: 'vaishnav', beard: '#C8C2B8', mustache: '#C8C2B8', dhoti: '#F2EEE4', dhotiD: '#D8CFBE', chest: 'drape', drape: '#F0E8D4', janeu: true, necklace: 'rudraksh', build: 0.95 };
+// Guru Gorakhnath (user reference): youthful yogi, long dark wavy hair, no beard, tripundra + red dot, gold kundal, red robe, rudraksh, halo
+export const GORAKH: Look = { skin: '#EAC09A', skinD: '#CCA07A', head: 'sage', hair: '#2A1A10', hairOpen: true, hoops: true, tilak: 'tripundra', dhoti: '#D8301E', dhotiD: '#A82214', chest: 'drape', drape: '#D8301E', necklace: 'rudraksh', malas: 3, halo: '#FFD060', haloStyle: 'sun', build: 1.0 };
 

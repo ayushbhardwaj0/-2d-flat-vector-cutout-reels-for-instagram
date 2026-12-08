@@ -1,0 +1,215 @@
+// Vaishno Devi sets built from the user's reference photos (Dec 2026):
+//  KatraGate  - white marble entrance: central shikhara, pink-lit domed chhatris, colonnade, red "स्वागतम्" board, pilgrims
+//  Bhawan     - white multi-storey buildings stacked on a steep Trikuta slope; day (white) / night (warm lit windows)
+//  GarbhJoon  - marble steps going down to a narrow rough-rock cave mouth, steel railing, donation box
+//  BhairavShrine - Bhairon Ghati murti: dark stone face, silver eyes, orange tilak, red-gold chunari, rudraksh mala, two iron trishuls
+//  Lion3D     - Mata's lion (standing / sitting)
+import React, { useMemo } from 'react';
+import * as THREE from 'three';
+import { toon, Ink, V3, hash, canvasTex, toonGrad, glowTex, fbm } from './kit3d';
+import { Clouds, SkyTime } from './sky';
+import { GreenPines, pineSpots } from './badri';
+import { Character } from './people';
+import { MAN, WOMAN } from './shani-sets';
+
+const GOLD = '#E9A92E', GOLD_L = '#F7CB55', MARBLE = '#F4F1EA', PINK = '#F2A6D6';
+
+/* ---------------- Trikuta mountains: steep green-brown slopes ---------------- */
+export const TrikutaHills: React.FC<{ night?: boolean }> = ({ night }) => {
+  const geo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(1400, 900, 140, 90); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position as THREE.BufferAttribute; const col: number[] = [];
+    const green = new THREE.Color(night ? '#1A2A1A' : '#4E7A3A'), rock = new THREE.Color(night ? '#2A2622' : '#8A7A66'), dk = new THREE.Color(night ? '#141C14' : '#3A6230');
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i) + 450; const t = Math.max(0, z) / 900;
+      const y = t * t * 520 + (fbm(x / 60, z / 60) - 0.5) * 60 * t + Math.abs(Math.sin(x / 90)) * 40 * t;
+      p.setY(i, y); p.setZ(i, z);
+      const c = fbm(x / 30, z / 30) > 0.58 && t > 0.3 ? rock : hash(Math.round(x / 15), Math.round(z / 15)) > 0.5 ? green : dk; col.push(c.r, c.g, c.b);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+  }, [night]);
+  return <mesh geometry={geo} position={[0, 0, 40]} material={toon('#ffffff', { vc: true, flat: true })} receiveShadow />;
+};
+
+/* ---------------- Lion ---------------- */
+export const Lion3D: React.FC<{ at: V3; s?: number; rotY?: number; f: number; sit?: boolean; roar?: number }> = ({ at, s = 1, rotY = 0, f, sit, roar = 0 }) => {
+  const fur = toon('#D8A04A'), furD = toon('#B8802E'), mane = toon('#9A5A1E'), maneL = toon('#B87028');
+  const breathe = Math.sin(f / 18) * 0.04, tail = Math.sin(f / 12) * 0.3;
+  const sphere = useMemo(() => new THREE.SphereGeometry(1, 20, 14), []);
+  return <group position={at} rotation={[0, rotY, 0]} scale={s}>
+    {/* body */}
+    <Ink geo={sphere} mat={fur} scale={[1.5, 1.35 + breathe, 3.0]} position={[0, sit ? 2.3 : 3.6, 0.6]} rotation={[sit ? -0.45 : 0, 0, 0]} w={0.03} />
+    {/* legs */}
+    {[[-0.85, -1.6], [0.85, -1.6], [-0.85, 2.4], [0.85, 2.4]].map(([x, z], i) => { const back = z > 0; const h = sit && back ? 1.2 : 3.2;
+      return <group key={i}><mesh geometry={sphere} material={i < 2 ? fur : furD} scale={[0.45, h / 2, 0.5]} position={[x, h / 2, sit && back ? z - 0.6 : z]} /><mesh geometry={sphere} material={furD} scale={[0.5, 0.25, 0.7]} position={[x, 0.22, (sit && back ? z - 0.6 : z) - 0.25]} /></group>; })}
+    {/* mane: layered tufts around the head */}
+    <group position={[0, sit ? 4.6 : 5.0, -2.1]}>
+      {Array.from({ length: 26 }, (_, i) => { const a = (i / 26) * Math.PI * 2, r = 1.55 + (i % 3) * 0.12;
+        return <mesh key={i} geometry={sphere} material={i % 2 ? mane : maneL} scale={[0.7, 0.75, 0.9]} position={[Math.cos(a) * r, Math.sin(a) * r, 0.5]} />; })}
+      <Ink geo={sphere} mat={mane} scale={[1.75, 1.8, 1.3]} position={[0, 0, 0.75]} w={0.03} />
+      {/* face */}
+      <Ink geo={sphere} mat={fur} scale={[1.05, 1.1, 1.0]} position={[0, 0.05, -0.35]} w={0.03} />
+      <mesh geometry={sphere} material={toon('#F0D0A0')} scale={[0.62, 0.48 + roar * 0.2, 0.55]} position={[0, -0.45 - roar * 0.15, -1.05]} />
+      <mesh geometry={sphere} material={toon('#5A3420')} scale={[0.26, 0.17, 0.15]} position={[0, -0.12, -1.55]} />
+      {roar > 0.1 && <mesh geometry={sphere} material={toon('#6A1414')} scale={[0.35, 0.22 * roar + 0.05, 0.1]} position={[0, -0.75, -1.5]} />}
+      {[-1, 1].map((sd) => <group key={sd}>
+        <mesh geometry={sphere} material={toon('#E8B020')} scale={[0.17, 0.14, 0.08]} position={[sd * 0.38, 0.35, -1.25]} />
+        <mesh geometry={sphere} material={toon('#1A100A')} scale={[0.07, 0.11, 0.05]} position={[sd * 0.38, 0.35, -1.31]} />
+        <mesh geometry={sphere} material={fur} scale={[0.3, 0.32, 0.18]} position={[sd * 0.8, 1.0, -0.4]} />
+      </group>)}
+    </group>
+    {/* tail with dark tuft */}
+    <group position={[0, sit ? 1.6 : 3.8, 3.5]} rotation={[0.9 + tail * 0.2, tail, 0]}>
+      <mesh geometry={sphere} material={fur} scale={[0.14, 1.6, 0.14]} position={[0, 1.5, 0]} />
+      <mesh geometry={sphere} material={mane} scale={[0.32, 0.45, 0.32]} position={[0, 3.1, 0]} />
+    </group>
+  </group>;
+};
+
+/* ---------------- Katra entrance gate (photo 1) ---------------- */
+const shikharaGeo = (r: number, h: number) => { const pts: THREE.Vector2[] = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push(new THREE.Vector2(r * Math.pow(1 - t, 0.75) * (1 + 0.06 * Math.sin(t * 40)), t * h)); } return new THREE.LatheGeometry(pts, 16); };
+const Chhatri: React.FC<{ at: V3; s?: number }> = ({ at, s = 1 }) => <group position={at} scale={s}>
+  <mesh position={[0, 1.2, 0]} material={toon(PINK, { emissive: '#F080C0', ei: 0.35 })}><boxGeometry args={[4.4, 2.4, 4.4]} /></mesh>
+  {[-1, 1].map((sd) => <mesh key={sd} position={[sd * 1.2, 1.1, -2.22]} material={toon('#5A3A4A')}><boxGeometry args={[1.0, 1.4, 0.1]} /></mesh>)}
+  <mesh position={[0, 2.6, 0]} material={toon(MARBLE)}><boxGeometry args={[5, 0.4, 5]} /></mesh>
+  <mesh position={[0, 3.4, 0]} scale={[2.2, 1.6, 2.2]} material={toon(MARBLE)}><sphereGeometry args={[1, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
+  <mesh position={[0, 5.2, 0]} material={toon(GOLD_L)}><coneGeometry args={[0.18, 0.9, 10]} /></mesh>
+</group>;
+const sevaTex = () => canvasTex('swagatam', 512, (c, S) => { c.fillStyle = '#B8121A'; c.fillRect(0, 0, S, S); c.fillStyle = '#FFE8C0'; c.font = `700 ${S * 0.3}px Hind, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('स्वागतम्', S / 2, S * 0.58); c.font = `700 ${S * 0.11}px Hind, sans-serif`; c.fillText('जय माता दी', S / 2, S * 0.22); });
+export const KatraGate: React.FC<{ f: number; crowd?: boolean; time?: SkyTime }> = ({ f, crowd = true, time = 'dusk' }) => {
+  const sh = useMemo(() => shikharaGeo(6.5, 16), []), board = useMemo(() => sevaTex(), []);
+  const pil = toon('#F4EEDF', { emissive: '#FFE0A0', ei: 0.18 });
+  const P: [number, number, string, boolean][] = useMemo(() => Array.from({ length: 12 }, (_, i) => [(i % 2 ? 1 : -1) * (9 + hash(i, 1) * 8), -4 - hash(i, 2) * 16, ['#C8282A', '#2A3A6A', '#E8A020', '#3A3A3A', '#D84A8A', '#2E8050', '#F4E8D8'][i % 7], i % 3 === 0]), []);
+  return <>
+    <Clouds f={f} time={time} radius={800} height={260} />
+    <TrikutaHills />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, -20]} receiveShadow><planeGeometry args={[80, 60]} /><meshToonMaterial color="#8A8680" gradientMap={toonGrad()} /></mesh>
+    {/* plinth + colonnade */}
+    <mesh position={[0, 0.6, 2]} material={toon(MARBLE)} receiveShadow><boxGeometry args={[34, 1.2, 12]} /></mesh>
+    {[-12, -7.5, -3, 3, 7.5, 12].map((x) => <group key={x}><mesh position={[x, 5.4, -3]} material={pil} castShadow><cylinderGeometry args={[0.7, 0.8, 8.4, 14]} /></mesh>
+      <mesh position={[x, 9.8, -3]} material={toon(MARBLE)}><boxGeometry args={[2.2, 0.6, 2.2]} /></mesh><mesh position={[x, 1.6, -3]} material={toon(MARBLE)}><boxGeometry args={[1.9, 0.8, 1.9]} /></mesh></group>)}
+    <mesh position={[0, 10.6, 0]} material={toon(MARBLE)} castShadow><boxGeometry args={[30, 1.4, 9]} /></mesh>
+    <mesh position={[0, 11.5, -4.4]} material={toon('#FFF4D8', { emissive: '#FFD890', ei: 0.4 })}><boxGeometry args={[30, 0.3, 0.3]} /></mesh>
+    {/* back wall with door + red board */}
+    <mesh position={[0, 5.4, 3.5]} material={toon('#E8E2D6')}><boxGeometry args={[28, 9, 1]} /></mesh>
+    <mesh position={[0, 3.4, 2.9]} material={toon('#4A3A2A', { emissive: '#FFB060', ei: 0.25 })}><boxGeometry args={[9, 5, 0.3]} /></mesh>
+    <mesh position={[0, 8.2, 2.85]} rotation={[0, Math.PI, 0]}><planeGeometry args={[11, 2.6]} /><meshBasicMaterial map={board} side={THREE.DoubleSide} /></mesh>
+    {/* upper storey + chhatris + central shikhara */}
+    <mesh position={[0, 12.6, 1]} material={toon(MARBLE)} castShadow><boxGeometry args={[20, 2.6, 7]} /></mesh>
+    {[-12.5, -6.5, 6.5, 12.5].map((x, i) => <Chhatri key={x} at={[x, 11.3, i % 3 === 0 ? -1 : -2.6]} s={i % 3 === 0 ? 0.95 : 0.8} />)}
+    <mesh geometry={sh} position={[0, 13.9, 1.5]} material={toon(MARBLE)} castShadow />
+    <mesh position={[0, 13.9 + 8, -3.2]} material={toon(PINK, { emissive: '#F080C0', ei: 0.4 })}><boxGeometry args={[1.6, 1.8, 0.3]} /></mesh>
+    <mesh position={[0, 30.6, 1.5]} material={toon(GOLD_L)}><coneGeometry args={[0.45, 2.2, 12]} /></mesh>
+    <mesh position={[0, 29.4, 1.5]} material={toon(GOLD)}><sphereGeometry args={[0.6, 12, 10]} /></mesh>
+    {/* railing on the right */}
+    {Array.from({ length: 10 }, (_, i) => <mesh key={i} position={[17, 1.4, -6 - i * 3]} material={toon('#F4F4F4')}><boxGeometry args={[0.2, 2.8, 0.2]} /></mesh>)}
+    <mesh position={[17, 2.6, -19.5]} material={toon('#C8202A')}><boxGeometry args={[0.25, 0.25, 28]} /></mesh>
+    {crowd && P.map(([x, z, c, fem], i) => <Character key={i} look={fem ? WOMAN(c, '#C8202A') : MAN(c)} f={f + i * 7} at={[x, 0, z]} rotY={(i % 2 ? 0.3 : -0.3)} expr="smile" pose={{ arms: [{ sx: 10, sz: 10, el: 15 }, { sx: 10, sz: 10, el: 15 }], walk: 0.6 }} />)}
+  </>;
+};
+
+/* ---------------- Bhawan: white buildings stacked on the slope (photos 2, 3) ---------------- */
+const windowsTex = (night: boolean) => canvasTex('bhawanWin' + night, 256, (c, S) => {
+  c.fillStyle = night ? '#3A3028' : '#F4F2EC'; c.fillRect(0, 0, S, S);
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) {
+    const x = 10 + k * 41, y = 12 + r * 62;
+    c.fillStyle = night ? (hash(r, k) > 0.15 ? '#FFC060' : '#6A4A2A') : '#5A6A7A'; c.fillRect(x, y, 26, 34);
+    c.fillStyle = night ? '#FFE6A0' : '#E8E4DA'; c.fillRect(x - 3, y + 36, 32, 5);
+  }
+  c.fillStyle = night ? '#FFB040' : '#DCD8CE'; for (let r = 0; r < 4; r++) c.fillRect(0, 54 + r * 62, S, 4);
+});
+export const Bhawan: React.FC<{ f: number; night?: boolean; at?: V3; s?: number }> = ({ f, night = false, at = [0, 0, 0], s = 1 }) => {
+  const day = useMemo(() => windowsTex(false), []), nt = useMemo(() => windowsTex(true), []);
+  const tex = night ? nt : day;
+  const blocks = useMemo(() => {
+    const out: { p: V3; w: number; h: number; d: number }[] = [];
+    for (let row = 0; row < 4; row++) for (let i = 0; i < 6 - row; i++) {
+      const w = 10 + hash(row, i) * 8, h = 8 + hash(i, row, 3) * 8;
+      out.push({ p: [(i - (5 - row) / 2) * 13 + (hash(i, row, 5) - 0.5) * 4, row * 9 + h / 2, row * 10], w, h, d: 9 });
+    }
+    return out;
+  }, []);
+  return <group position={at} scale={s}>
+    {blocks.map((b, i) => { const m = toon('#FFFFFF', { map: tex, emissive: night ? '#FFB050' : undefined, ei: night ? 0.35 : 0, key: 'bw' + night + i % 3 });
+      tex.repeat.set(Math.round(b.w / 8), Math.round(b.h / 6));
+      return <group key={i}><mesh position={b.p} material={m} castShadow receiveShadow><boxGeometry args={[b.w, b.h, b.d]} /></mesh>
+        <mesh position={[b.p[0], b.p[1] + b.h / 2 + 0.3, b.p[2]]} material={toon(night ? (i % 4 === 0 ? '#C8282A' : '#4A4038') : (i % 4 === 0 ? '#C8282A' : '#EAE6DE'))}><boxGeometry args={[b.w + 0.6, 0.6, b.d + 0.6]} /></mesh>
+        {night && <mesh position={[b.p[0], b.p[1] + b.h / 2 + 0.7, b.p[2] - b.d / 2]} material={toon('#FFD070', { emissive: '#FFB040', ei: 0.9 })}><boxGeometry args={[b.w, 0.15, 0.15]} /></mesh>}</group>; })}
+    {/* small temple shikhara with saffron flag on the left (cave shrine top) */}
+    <mesh position={[-40, 26, 22]} material={toon(night ? '#E8A040' : '#F2EEE4', { emissive: night ? '#FF9030' : undefined, ei: night ? 0.5 : 0 })}><coneGeometry args={[3, 8, 8]} /></mesh>
+    <mesh position={[-40, 33, 22]} material={toon('#7A5A3A')}><cylinderGeometry args={[0.12, 0.12, 6, 6]} /></mesh>
+    <mesh position={[-39, 35, 22]} material={toon('#F2731C')}><boxGeometry args={[2.2, 1.2, 0.1]} /></mesh>
+    {night && <sprite position={[0, 20, 0]} scale={[120, 60, 1]}><spriteMaterial map={glowTex()} color="#FFB050" transparent opacity={0.35} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>}
+  </group>;
+};
+export const BhawanSet: React.FC<{ f: number; night?: boolean }> = ({ f, night }) => {
+  const sp = useMemo(() => pineSpots(80, 31, [-260, 260], [-60, 260]), []);
+  return <>{!night && <Clouds f={f} time="day" radius={700} height={300} />}<TrikutaHills night={night} />{!night && <GreenPines spots={sp} />}<Bhawan f={f} night={night} at={[0, 40, 120]} s={1.2} /></>;
+};
+
+/* ---------------- Garbh Joon cave (photo 5) ---------------- */
+const rockTex = () => canvasTex('gjRock', 512, (c, S) => { c.fillStyle = '#6A5A54'; c.fillRect(0, 0, S, S); for (let i = 0; i < 1600; i++) { const v = hash(i) ; c.fillStyle = `rgba(${120 + v * 80 | 0},${100 + v * 60 | 0},${90 + v * 60 | 0},0.5)`; c.beginPath(); c.arc(hash(i, 2) * S, hash(i, 3) * S, 2 + hash(i, 4) * 8, 0, 7); c.fill(); } c.fillStyle = 'rgba(220,90,30,0.6)'; for (let i = 0; i < 20; i++) c.fillRect(hash(i, 9) * S, hash(i, 8) * S, 14, 8); });
+export const GarbhJoon: React.FC<{ f: number; glow?: number }> = ({ f, glow = 0.6 }) => {
+  const rock = useMemo(() => { const t = rockTex(); t.repeat.set(2, 2); return toon('#FFFFFF', { map: t, flat: true, key: 'gjr' }); }, []);
+  const lump = useMemo(() => { const g = new THREE.IcosahedronGeometry(1, 3); const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)); const k = 1 + (fbm(v.x * 2 + 5, v.y * 2 + v.z) - 0.5) * 0.5; p.setXYZ(i, v.x * k, v.y * k, v.z * k); } g.computeVertexNormals(); return g; }, []);
+  return <>
+    <hemisphereLight args={['#FFF4E0', '#3A302A', 0.9]} /><pointLight position={[0, 8, -6]} intensity={60} distance={40} color="#FFE8C0" />
+    {/* white marble walls + descending steps */}
+    <mesh position={[-5, 6, 0]} material={toon('#ECE8E2')}><boxGeometry args={[0.6, 14, 30]} /></mesh>
+    <mesh position={[5.4, 6, 0]} material={toon('#E4E0DA')}><boxGeometry args={[0.6, 14, 30]} /></mesh>
+    {Array.from({ length: 10 }, (_, i) => <mesh key={i} position={[0, 2 - i * 0.5 + 0.25, -10 + i * 1.6]} material={toon(i % 2 ? '#E8E6E2' : '#DEDCD8')} receiveShadow><boxGeometry args={[10, 0.5, 1.6]} /></mesh>)}
+    <mesh position={[0, -3.2, 10]} material={toon('#D8D6D2')}><boxGeometry args={[10, 0.4, 12]} /></mesh>
+    {/* steel railing */}
+    {Array.from({ length: 6 }, (_, i) => <mesh key={'r' + i} position={[-3.6, 3 - i * 0.8, -9 + i * 2.6]} material={toon('#C8CCD4')}><cylinderGeometry args={[0.08, 0.08, 2.4, 8]} /></mesh>)}
+    <mesh position={[-3.6, 3.2, -2.6]} rotation={[Math.atan2(0.8, 2.6) + Math.PI / 2, 0, 0]} material={toon('#D8DCE4')}><cylinderGeometry args={[0.1, 0.1, 14, 8]} /></mesh>
+    {/* donation box */}
+    <group position={[-3.4, 2.2, -12]}><mesh material={toon('#2A1E1E')}><boxGeometry args={[2.6, 4.4, 2]} /></mesh><mesh position={[0, 2.6, 0]} material={toon('#3A2A2A')}><coneGeometry args={[1.6, 1, 4]} /></mesh><mesh position={[0, 3.6, 0]} material={toon(GOLD_L)}><coneGeometry args={[0.2, 1, 8]} /></mesh></group>
+    {/* rough rock overhang forming the low narrow mouth */}
+    <mesh geometry={lump} material={rock} position={[2.5, 4.2, 9]} scale={[6, 3.2, 4]} />
+    <mesh geometry={lump} material={rock} position={[5.5, 1, 6]} scale={[2.4, 6, 4]} />
+    <mesh geometry={lump} material={rock} position={[-2.6, 6.5, 11]} scale={[5, 3, 4]} />
+    {/* the opening: dark with a warm inner glow */}
+    <mesh position={[0.6, -1.2, 9.6]} material={toon('#120C0A')}><boxGeometry args={[3.6, 2.6, 0.4]} /></mesh>
+    <sprite position={[0.6, -1, 9.2]} scale={[6 * glow, 5 * glow, 1]}><spriteMaterial map={glowTex()} color="#FFB060" transparent opacity={0.8} depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>
+    {/* marigold petals on the rock */}
+    {Array.from({ length: 10 }, (_, i) => <mesh key={'m' + i} position={[-1 + hash(i) * 5, 2 + hash(i, 2) * 3, 6.6 + hash(i, 3)]} scale={0.25} material={toon('#F28A1E')}><sphereGeometry args={[1, 8, 6]} /></mesh>)}
+  </>;
+};
+
+/* ---------------- Bhairav murti at Bhairon Ghati (photo 7) ---------------- */
+const chunariTex = () => canvasTex('chunari', 256, (c, S) => { c.fillStyle = '#D8201A'; c.fillRect(0, 0, S, S); c.fillStyle = '#F2C040'; for (let y = 8; y < S; y += 16) for (let x = (y / 16) % 2 ? 8 : 0; x < S; x += 16) { c.beginPath(); c.arc(x, y, 2.5, 0, 7); c.fill(); } c.fillStyle = '#F2D060'; for (let y = 0; y < S; y += 64) c.fillRect(0, y, S, 6); });
+const Trishul: React.FC<{ at: V3; h?: number }> = ({ at, h = 14 }) => <group position={at}>
+  <mesh position={[0, h / 2, 0]} material={toon('#2A2624')}><cylinderGeometry args={[0.14, 0.18, h, 8]} /></mesh>
+  <mesh position={[0, h + 0.9, 0]} material={toon('#2A2624')}><coneGeometry args={[0.22, 2.2, 8]} /></mesh>
+  <mesh position={[0, h - 0.2, 0]} material={toon('#2A2624')}><boxGeometry args={[2.4, 0.25, 0.25]} /></mesh>
+  {[-1, 1].map((sd) => <mesh key={sd} position={[sd * 1.15, h + 0.6, 0]} rotation={[0, 0, sd * -0.15]} material={toon('#2A2624')}><coneGeometry args={[0.18, 1.8, 8]} /></mesh>)}
+  <mesh position={[0.2, h - 1.6, 0]} scale={[0.25, 1.2, 0.1]} material={toon('#C8201A')}><sphereGeometry args={[1, 8, 6]} /></mesh>
+</group>;
+export const BhairavShrine: React.FC<{ f: number }> = ({ f }) => {
+  const ch = useMemo(() => chunariTex(), []);
+  const flick = 0.85 + Math.sin(f / 3) * 0.08;
+  return <>
+    <hemisphereLight args={['#E0E4F0', '#3A3040', 0.8]} /><pointLight position={[0, 9, -10]} intensity={80 * flick} distance={50} color="#FFC890" />
+    {/* blue-grey plastered niche */}
+    <mesh position={[0, 8, 4]} material={toon('#7A8494')}><boxGeometry args={[30, 24, 1]} /></mesh>
+    <mesh position={[0, -0.5, -4]} material={toon('#5A6070')}><boxGeometry args={[30, 1, 16]} /></mesh>
+    <Trishul at={[-8, 0, 2]} /><Trishul at={[8, 0, 2]} />
+    {/* chunari draped in a tall arch */}
+    <mesh position={[0, 8.8, 2.4]} scale={[3.0, 3.8, 0.5]}><sphereGeometry args={[1, 24, 18]} /><meshToonMaterial map={ch} gradientMap={toonGrad()} side={THREE.DoubleSide} /></mesh>
+    <mesh position={[0, 3.3, 1.4]}><cylinderGeometry args={[2.6, 3.8, 6.6, 24, 1, true]} /><meshToonMaterial map={ch} color="#E8E0E0" gradientMap={toonGrad()} side={THREE.DoubleSide} /></mesh>
+    {/* dark stone face (the severed-head murti) */}
+    <group position={[0, 8.4, 0.6]}>
+      <Ink geo={useMemo(() => new THREE.SphereGeometry(1, 24, 18), [])} mat={toon('#2A201C')} scale={[1.8, 2.2, 1.4]} w={0.03} />
+      <mesh position={[0, 1.05, -1.28]} scale={[1.1, 0.25, 0.15]} material={toon('#F28A1E')}><sphereGeometry args={[1, 16, 10]} /></mesh>
+      <mesh position={[0, 1.3, -1.35]} scale={[0.18, 0.3, 0.12]} material={toon('#D8201A')}><sphereGeometry args={[1, 10, 8]} /></mesh>
+      {[-1, 1].map((sd) => <group key={sd}><mesh position={[sd * 0.62, 0.35, -1.3]} scale={[0.32, 0.22, 0.12]} material={toon('#E8ECF4', { emissive: '#FFFFFF', ei: 0.3 })}><sphereGeometry args={[1, 14, 10]} /></mesh>
+        <mesh position={[sd * 0.62, 0.35, -1.4]} scale={[0.1, 0.12, 0.06]} material={toon('#B8201A')}><sphereGeometry args={[1, 10, 8]} /></mesh></group>)}
+      <mesh position={[0, -0.75, -1.3]} scale={[0.6, 0.14, 0.12]} material={toon('#F4F2EC')}><sphereGeometry args={[1, 14, 8]} /></mesh>
+      {/* rudraksh mala */}
+      {Array.from({ length: 17 }, (_, i) => { const t = (i / 16) * Math.PI; return <mesh key={i} position={[Math.cos(t) * 1.9, -0.6 - Math.sin(t) * 2.6, -1.3]} scale={0.26} material={toon('#5A3420')}><sphereGeometry args={[1, 10, 8]} /></mesh>; })}
+    </group>
+    {/* diya */}
+    <mesh position={[0, 0.4, -3]} scale={[1, 0.4, 1]} material={toon('#C8901E')}><sphereGeometry args={[1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
+    <sprite position={[0, 1.1, -3]} scale={[1.4 * flick, 2, 1]}><spriteMaterial map={glowTex()} color="#FFB040" transparent depthWrite={false} blending={THREE.AdditiveBlending} /></sprite>
+  </>;
+};

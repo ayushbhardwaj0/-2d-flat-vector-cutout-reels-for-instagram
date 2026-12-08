@@ -115,8 +115,8 @@ export const ShaniShila: React.FC<{ at?: V3; f: number; wet?: number }> = ({ at 
   </group>;
 };
 type DevRole = 'pour' | 'touch' | 'pray' | 'hold';
-const MAN = (robe: string, skin = '#C98A5C', must = true): Look => ({ skin, skinD: '#A86E44', head: 'man', hair: '#17110E', tilak: 'red', mustache: must ? '#17110E' : undefined, dhoti: '#F4F0E6', dhotiD: '#D8CFBE', chest: 'robe', robe, necklace: 'none', build: 0.95 });
-const WOMAN = (saree: string, blouse: string, skin = '#D49A6E'): Look => ({ skin, skinD: '#B47A50', head: 'woman', hair: '#120C0A', tilak: 'none', female: true, dhoti: saree, dhotiD: saree, blouse, border: '#E8B02A', chest: 'drape', drape: saree, necklace: 'none', build: 0.9, height: 0.95 });
+export const MAN = (robe: string, skin = '#C98A5C', must = true): Look => ({ skin, skinD: '#A86E44', head: 'man', hair: '#17110E', tilak: 'red', mustache: must ? '#17110E' : undefined, dhoti: '#F4F0E6', dhotiD: '#D8CFBE', chest: 'robe', robe, necklace: 'none', build: 0.95 });
+export const WOMAN = (saree: string, blouse: string, skin = '#D49A6E'): Look => ({ skin, skinD: '#B47A50', head: 'woman', hair: '#120C0A', tilak: 'none', female: true, dhoti: saree, dhotiD: saree, blouse, border: '#E8B02A', chest: 'drape', drape: saree, necklace: 'none', build: 0.9, height: 0.95 });
 /** a devotee (full character rig): faces the shila; pour = both hands tip a brass lota so oil flows onto the stone; touch = right hand rubs oil on the stone */
 const Devotee: React.FC<{ at: V3; f: number; look: Look; role: DevRole; dist?: number; seed: number }> = ({ at, f, look, role, dist = 4, seed }) => {
   const rotY = Math.atan2(at[0], at[2]);
