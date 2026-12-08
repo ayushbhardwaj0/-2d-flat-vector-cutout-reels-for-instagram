@@ -15,20 +15,40 @@ import { MAN, WOMAN } from './shani-sets';
 const GOLD = '#E9A92E', GOLD_L = '#F7CB55', MARBLE = '#F4F1EA', PINK = '#F2A6D6';
 
 /* ---------------- Trikuta mountains: steep green-brown slopes ---------------- */
-export const TrikutaHills: React.FC<{ night?: boolean }> = ({ night }) => {
+export const TrikutaHills: React.FC<{ night?: boolean; k?: number }> = ({ night, k = 1 }) => {
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(1400, 900, 140, 90); g.rotateX(-Math.PI / 2);
     const p = g.attributes.position as THREE.BufferAttribute; const col: number[] = [];
     const green = new THREE.Color(night ? '#1A2A1A' : '#4E7A3A'), rock = new THREE.Color(night ? '#2A2622' : '#8A7A66'), dk = new THREE.Color(night ? '#141C14' : '#3A6230');
     for (let i = 0; i < p.count; i++) {
       const x = p.getX(i), z = p.getZ(i) + 450; const t = Math.max(0, z) / 900;
-      const y = t * t * 520 + (fbm(x / 60, z / 60) - 0.5) * 60 * t + Math.abs(Math.sin(x / 90)) * 40 * t;
+      const y = (t * t * 520 + (fbm(x / 60, z / 60) - 0.5) * 60 * t + Math.abs(Math.sin(x / 90)) * 40 * t) * k;
       p.setY(i, y); p.setZ(i, z);
       const c = fbm(x / 30, z / 30) > 0.58 && t > 0.3 ? rock : hash(Math.round(x / 15), Math.round(z / 15)) > 0.5 ? green : dk; col.push(c.r, c.g, c.b);
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
-  }, [night]);
+  }, [night, k]);
   return <mesh geometry={geo} position={[0, 0, 40]} material={toon('#ffffff', { vc: true, flat: true })} receiveShadow />;
+};
+
+/* green-brown Shivalik ridges all around (so the Bhawan sits in a bowl of mountains) */
+const ridgeGeo = (r: number, h: number, seed: number, night?: boolean) => {
+  const g = new THREE.ConeGeometry(r, h, 48, 24, true); const p = g.attributes.position as THREE.BufferAttribute; const col: number[] = [];
+  const green = new THREE.Color(night ? '#16221A' : '#4A7438'), dk = new THREE.Color(night ? '#101812' : '#355A2C'), rock = new THREE.Color(night ? '#24201C' : '#8A7A64');
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), t = (y + h / 2) / h, a = Math.atan2(z, x);
+    const n = fbm(a * 2.4 + seed, t * 5 + seed) - 0.5, k = 1 + n * 0.5;
+    p.setX(i, x * k); p.setZ(i, z * k); p.setY(i, y + n * h * 0.1);
+    const c = t > 0.55 && fbm(a * 7 + seed, t * 12) > 0.55 ? rock : fbm(a * 9, t * 9 + seed) > 0.5 ? green : dk; col.push(c.r, c.g, c.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+};
+export const RidgesAround: React.FC<{ night?: boolean }> = ({ night }) => {
+  const list = useMemo(() => [
+    [-330, 300, 240, 300, 1], [330, 300, 240, 320, 2], [0, 620, 360, 420, 3], [-600, 520, 300, 360, 4], [600, 520, 300, 380, 5],
+    [-470, 0, 200, 200, 6], [480, 20, 200, 220, 7], [-240, 820, 340, 460, 8], [260, 840, 340, 480, 9],
+  ].map(([x, z, r, h, sd]) => ({ x, z, r, h, g: ridgeGeo(r, h, sd, night) })), [night]);
+  return <>{list.map((q, i) => <mesh key={i} geometry={q.g} position={[q.x, q.h / 2 - 30, q.z]} material={toon('#ffffff', { vc: true, flat: true })} />)}</>;
 };
 
 /* ---------------- Lion ---------------- */
@@ -144,7 +164,7 @@ export const Bhawan: React.FC<{ f: number; night?: boolean; at?: V3; s?: number 
 };
 export const BhawanSet: React.FC<{ f: number; night?: boolean }> = ({ f, night }) => {
   const sp = useMemo(() => pineSpots(80, 31, [-260, 260], [-60, 260]), []);
-  return <>{!night && <Clouds f={f} time="day" radius={700} height={300} />}<TrikutaHills night={night} />{!night && <GreenPines spots={sp} />}<Bhawan f={f} night={night} at={[0, 40, 120]} s={1.2} /></>;
+  return <>{!night && <Clouds f={f} time="day" radius={900} height={420} />}<mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2, 0]} material={toon(night ? '#141C14' : '#4A7438')}><planeGeometry args={[8000, 8000]} /></mesh><TrikutaHills night={night} k={0.45} /><RidgesAround night={night} />{!night && <GreenPines spots={sp} />}<Bhawan f={f} night={night} at={[0, 26, 140]} s={1.2} /></>;
 };
 
 /* ---------------- Garbh Joon cave (photo 5) ---------------- */
