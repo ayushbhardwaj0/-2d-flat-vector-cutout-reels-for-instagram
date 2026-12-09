@@ -315,7 +315,9 @@ export const Palm: React.FC<{ skin: string; line: string }> = ({ skin, line }) =
   </g>
 );
 
-export type ShivP = { x: number; y: number; s?: number; f: number; blink?: boolean; calm?: boolean; thirdEye?: number; look?: number; halo?: number; bless?: number; sit?: boolean; talk?: number };
+export type ShivP = { x: number; y: number; s?: number; f: number; blink?: boolean; calm?: boolean; thirdEye?: number; look?: number; halo?: number; bless?: number; sit?: boolean; talk?: number;
+  /** Sadashiva etc: skin palette, neck colour, seat, extra layers behind the body / behind the main head, replacement for the two main arms */
+  pal?: { skin: string; skinD: string; line: string; sole?: string }; neck?: string; seat?: 'rock' | 'lotus'; backLayer?: React.ReactNode; behindHead?: React.ReactNode; mainArms?: React.ReactNode };
 /** gyan mudra hand resting on the knee (thumb + index ring) */
 export const Mudra: React.FC<{ skin: string; line: string }> = ({ skin, line }) => (
   <g>
@@ -328,8 +330,8 @@ export const Mudra: React.FC<{ skin: string; line: string }> = ({ skin, line }) 
 /** Shiv: light-blue skin, jata with moon + Ganga, tripundra + third eye, neelkanth with snake, rudraksh, trishul with damru, tiger-skin.
  *  sit = padmasana meditation on a rock with tiger-skin, hands in gyan mudra on the knees, trishul planted beside (origin = ground under the rock).
  *  calm = half-closed meditative eyes; thirdEye 0..1 = third eye opens with red-fire glow (anger); bless 0..1 raises the right hand (standing only). */
-export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = false, thirdEye = 0, look = 0, halo = 0, bless = 1, sit = false, talk = 0 }) => {
-  const sk = PS.skin, ln = PS.line;
+export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = false, thirdEye = 0, look = 0, halo = 0, bless = 1, sit = false, talk = 0, pal, neck = '#3E5FA8', seat = 'rock', backLayer, behindHead, mainArms }) => {
+  const sk = pal?.skin ?? PS.skin, ln = pal?.line ?? PS.line, skD = pal?.skinD ?? PS.skinD, sole = pal?.sole ?? '#B9CFF0';
   const sw = Math.sin(f / 26) * (sit ? 0.8 : 2.5), br = Math.sin(f / 32) * (sit ? 1.6 : 1.2);
   const ganga = Array.from({ length: 6 }).map((_, i) => ((f * 2 + i * 14) % 84));
   const dy = sit ? 150 : 0;
@@ -338,7 +340,8 @@ export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = fa
   ));
   return (
     <g transform={`translate(${x},${y}) scale(${s})`}>
-      {sit && (
+      {sit && seat === 'lotus' && <LotusSeat f={f} />}
+      {sit && seat === 'rock' && (
         <>
           <g transform="translate(-150,-300)"><Trishul f={f} /></g>
           <path d="M-150 0 Q-160 -46 -110 -62 Q0 -84 110 -62 Q160 -46 150 0Z" fill="#7D8696" stroke="#4E5666" strokeWidth={1.5} />
@@ -358,6 +361,7 @@ export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = fa
           </g>
         )}
         <path d="M-42 -500 Q-74 -420 -70 -300 L-46 -310 L-36 -410 L36 -410 L46 -310 L70 -300 Q74 -420 42 -500Z" fill={PS.jata} />
+        {backLayer}
         {[-60, -52, 52, 60].map((hx, i) => <path key={i} d={`M${hx} -420 Q${hx + (hx < 0 ? -4 : 4)} -360 ${hx} -310`} stroke={PS.jataL} strokeWidth={2} fill="none" />)}
         {!sit && <Arm x={-50} y={-384} a1={42 + sw * 0.4} a2={-46} skin={sk} line={ln} band={PS.rud} item={<Trishul f={f} />} />}
         {!sit && (
@@ -374,8 +378,8 @@ export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = fa
         )}
         <g transform={`translate(0,${-br})`}>
           <path d="M-54 -396 Q-62 -330 -36 -266 L36 -266 Q62 -330 54 -396 Q0 -410 -54 -396Z" fill={sk} stroke={ln} strokeWidth={1.4} />
-          <path d="M-32 -352 Q-17 -340 -4 -352 M32 -352 Q17 -340 4 -352" stroke={PS.skinD} strokeWidth={1.4} fill="none" />
-          <ellipse cx={0} cy={-296} rx={2} ry={3} fill={PS.skinD} />
+          <path d="M-32 -352 Q-17 -340 -4 -352 M32 -352 Q17 -340 4 -352" stroke={skD} strokeWidth={1.4} fill="none" />
+          <ellipse cx={0} cy={-296} rx={2} ry={3} fill={skD} />
           {[-332, -326, -320].map((yy) => <path key={yy} d={`M-24 ${yy} Q0 ${yy + 3} 24 ${yy}`} stroke={PS.ash} strokeWidth={1.6} fill="none" opacity={0.7} />)}
           <path d="M-40 -394 Q-6 -330 30 -268" stroke={PS.ash} strokeWidth={2} fill="none" />
           <rect x={-42} y={-278} width={84} height={11} rx={4} fill={PS.rud} />
@@ -393,17 +397,19 @@ export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = fa
             <path d="M30 -276 Q90 -270 112 -232 Q118 -212 96 -206 Q60 -222 20 -230Z" fill={sk} stroke={ln} strokeWidth={1.4} />
             <path d="M-44 -280 L44 -280 L58 -246 Q0 -232 -58 -246Z" fill={PS.tiger} stroke="#B86A1A" strokeWidth={1.2} />
             {stripes([[-34, -268], [-6, -262], [24, -268], [44, -254]], 3.4)}
-            <path d="M-104 -214 Q-40 -238 34 -232 L38 -214 Q-30 -216 -98 -200Z" fill={PS.skinD} stroke={ln} strokeWidth={1.3} />
+            <path d="M-104 -214 Q-40 -238 34 -232 L38 -214 Q-30 -216 -98 -200Z" fill={skD} stroke={ln} strokeWidth={1.3} />
             <path d="M104 -224 Q40 -246 -34 -240 L-38 -222 Q30 -226 98 -210Z" fill={sk} stroke={ln} strokeWidth={1.3} />
-            <ellipse cx={36} cy={-224} rx={14} ry={8} fill="#B9CFF0" stroke={ln} strokeWidth={1.2} transform="rotate(-10,36,-224)" />
-            <ellipse cx={-36} cy={-232} rx={14} ry={8} fill="#B9CFF0" stroke={ln} strokeWidth={1.2} transform="rotate(10,-36,-232)" />
+            <ellipse cx={36} cy={-224} rx={14} ry={8} fill={sole} stroke={ln} strokeWidth={1.2} transform="rotate(-10,36,-224)" />
+            <ellipse cx={-36} cy={-232} rx={14} ry={8} fill={sole} stroke={ln} strokeWidth={1.2} transform="rotate(10,-36,-232)" />
             {[[-96, -214], [96, -222]].map(([ax, ay], i) => <g key={i}>{[-6, 0, 6].map((d) => <circle key={d} cx={ax + d * 0.6} cy={ay + d} r={2.4} fill={PS.rud} />)}</g>)}
+            {mainArms ?? <>
             <Arm x={-50} y={-384} a1={24 + sw * 0.2} a2={-6} skin={sk} line={ln} band={PS.rud} item={<Mudra skin={sk} line={ln} />} />
             <Arm x={50} y={-384} a1={-24 - sw * 0.2} a2={6} skin={sk} line={ln} band={PS.rud} item={<g transform="scale(-1,1)"><Mudra skin={sk} line={ln} /></g>} />
+            </>}
           </>
         )}
         {!sit && <Arm x={50} y={-384} a1={-28 - 30 * bless + sw * 0.3} a2={-110 * bless - 20} skin={sk} line={ln} band={PS.rud} item={<Palm skin={sk} line={ln} />} />}
-        <rect x={-12} y={-432} width={24} height={40} fill="#3E5FA8" />
+        <rect x={-12} y={-432} width={24} height={40} fill={neck} />
         <path d="M-22 -402 Q0 -388 22 -402 Q30 -410 26 -418" stroke={PS.snake} strokeWidth={7} fill="none" strokeLinecap="round" />
         <path d="M-22 -402 Q-30 -410 -26 -420" stroke={PS.snakeD} strokeWidth={6} fill="none" strokeLinecap="round" />
         <g transform={`translate(28,${-424 + Math.sin(f / 10) * 1.5})`}>
@@ -411,11 +417,12 @@ export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = fa
           <circle cx={3} cy={-2} r={1.4} fill="#111" />
           <path d={`M8 1 l6 ${Math.sin(f / 2) > 0 ? 2 : -1} m-6 -2 l6 -2`} stroke="#D2352B" strokeWidth={1} />
         </g>
+        {behindHead}
         <g transform={`translate(0,-470) rotate(${sw * 0.4})`}>
           <ellipse rx={34} ry={42} fill={sk} stroke={ln} strokeWidth={1.4} />
           <FaceShade />
-          <ellipse cx={-34} cy={4} rx={6} ry={10} fill={PS.skinD} />
-          <ellipse cx={34} cy={4} rx={6} ry={10} fill={PS.skinD} />
+          <ellipse cx={-34} cy={4} rx={6} ry={10} fill={skD} />
+          <ellipse cx={34} cy={4} rx={6} ry={10} fill={skD} />
           <circle cx={-36} cy={18} r={6} fill="none" stroke={P.gold} strokeWidth={2.4} />
           <circle cx={36} cy={18} r={6} fill="none" stroke={P.gold} strokeWidth={2.4} />
           <path d="M-34 -14 Q-40 30 -48 70 L-38 72 Q-30 30 -28 -6Z M34 -14 Q40 30 48 70 L38 72 Q30 30 28 -6Z" fill={PS.jata} />
@@ -429,7 +436,7 @@ export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = fa
               <path d="M-11 0 Q0 -9 11 0" stroke="#100c18" strokeWidth={calm ? 3 : 2} fill="none" />
             </g>
           ))}
-          <path d="M0 4 Q-4 16 -1 19 Q2 20 4 18" stroke={PS.skinD} strokeWidth={1.8} fill="none" strokeLinecap="round" />
+          <path d="M0 4 Q-4 16 -1 19 Q2 20 4 18" stroke={skD} strokeWidth={1.8} fill="none" strokeLinecap="round" />
           <Mouth lip="#8E4A5A" talk={talk} calm={calm} />
           {[-32, -27, -22].map((yy) => <path key={yy} d={`M-18 ${yy} Q0 ${yy - 3} 18 ${yy}`} stroke={PS.ash} strokeWidth={2} fill="none" />)}
           {thirdEye > 0 && <circle cy={-27} r={18 * thirdEye} fill="url(#fireGlow)" opacity={thirdEye} />}
@@ -450,6 +457,18 @@ export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = fa
     </g>
   );
 };
+
+/** big golden lotus seat (origin = ground under it) */
+export const LotusSeat: React.FC<{ f: number }> = ({ f }) => (
+  <g>
+    <ellipse cx={0} cy={-6} rx={190} ry={30} fill="url(#softGlow)" opacity={0.7} />
+    {[-150, -105, -60, -15, 30, 75, 120].map((x, i) => <path key={'b' + i} transform={`translate(${x + 15},-16)`} d="M-26 0 Q-22 -40 0 -58 Q22 -40 26 0 Q0 10 -26 0Z" fill="url(#rGold)" stroke="#9A6414" strokeWidth={1.2} />)}
+    {[-126, -84, -42, 0, 42, 84, 126].map((x, i) => <path key={'f' + i} transform={`translate(${x},-6)`} d="M-24 0 Q-20 -44 0 -64 Q20 -44 24 0 Q0 12 -24 0Z" fill="#F6A6C4" stroke="#B84D78" strokeWidth={1.2} />)}
+    {[-126, -84, -42, 0, 42, 84, 126].map((x, i) => <path key={'v' + i} d={`M${x} -12 L${x} -50`} stroke="#E07AA2" strokeWidth={1.4} />)}
+    <ellipse cx={0} cy={-58} rx={150} ry={16} fill="url(#rGold)" stroke="#9A6414" strokeWidth={1.2} opacity={0.95} />
+    <ellipse cx={0} cy={-62} rx={150} ry={60} fill="url(#haloGlow)" opacity={0.25 + 0.1 * Math.sin(f / 14)} />
+  </g>
+);
 
 /** floating glowing Om for meditation scenes */
 export const Om: React.FC<{ x: number; y: number; f: number; k?: number; size?: number }> = ({ x, y, f, k = 1, size = 54 }) => (
