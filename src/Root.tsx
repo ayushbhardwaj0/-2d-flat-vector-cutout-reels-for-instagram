@@ -14,6 +14,7 @@ import { ShaniThumb } from './thumb-shani';
 import { VaishnoThumb } from './thumb-vaishno';
 import { CutoutTest } from './cutout-test';
 import { RamLakThumb } from './thumb-ramlak';
+import { RamLak2DThumb } from './thumb-ramlak2d';
 import { VaishnoSheet, VAISHNO_SHEET_N } from './sheet-vaishno';
 export const Root: React.FC = () => (<>
   <Composition id="Sadashiv2DSheet" component={Sadashiv2DSheet} durationInFrames={SADA2D_SHEET_N * 10} fps={30} width={1080} height={1920} />
@@ -25,6 +26,7 @@ export const Root: React.FC = () => (<>
   <Composition id="BadriDemo" component={BadriDemo} durationInFrames={BADRI_TOTAL} fps={30} width={1080} height={1920} />
   <Composition id="PanchSheet" component={PanchSheet} durationInFrames={PANCH_SHEET_N * 10} fps={30} width={1080} height={1920} />
   <Composition id="HanumanSheet" component={HanumanSheet} durationInFrames={HANUMAN_SHEET_N * 10} fps={30} width={1080} height={1920} />
+  <Composition id="RamLak2DThumb" component={RamLak2DThumb} durationInFrames={10} fps={30} width={1080} height={1920} />
   <Composition id="RamLakThumb" component={RamLakThumb} durationInFrames={10} fps={30} width={1080} height={1920} />
   <Composition id="CutoutTest" component={CutoutTest} durationInFrames={90} fps={30} width={1080} height={1920} />
   <Composition id="VaishnoThumb" component={VaishnoThumb} durationInFrames={10} fps={30} width={1080} height={1920} />
