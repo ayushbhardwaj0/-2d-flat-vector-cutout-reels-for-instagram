@@ -6,6 +6,7 @@ import { TOTAL } from './data';
 import { CosmosDemo, COSMOS_TOTAL } from './cosmos';
 import { BadriDemo, BADRI_TOTAL } from './badri-demo';
 import { HanumanSheet, HANUMAN_SHEET_N } from './sheet-hanuman';
+import { PanchSheet, PANCH_SHEET_N } from './sheet-panch';
 import { ShaniThumb } from './thumb-shani';
 import { VaishnoThumb } from './thumb-vaishno';
 import { CutoutTest } from './cutout-test';
@@ -15,6 +16,7 @@ export const Root: React.FC = () => (<>
   <Composition id="StoryVideo" component={Video} durationInFrames={T(TOTAL)} fps={FPS} width={1080} height={1920} />
   <Composition id="CosmosDemo" component={CosmosDemo} durationInFrames={COSMOS_TOTAL} fps={30} width={1080} height={1920} />
   <Composition id="BadriDemo" component={BadriDemo} durationInFrames={BADRI_TOTAL} fps={30} width={1080} height={1920} />
+  <Composition id="PanchSheet" component={PanchSheet} durationInFrames={PANCH_SHEET_N * 10} fps={30} width={1080} height={1920} />
   <Composition id="HanumanSheet" component={HanumanSheet} durationInFrames={HANUMAN_SHEET_N * 10} fps={30} width={1080} height={1920} />
   <Composition id="RamLakThumb" component={RamLakThumb} durationInFrames={10} fps={30} width={1080} height={1920} />
   <Composition id="CutoutTest" component={CutoutTest} durationInFrames={90} fps={30} width={1080} height={1920} />
