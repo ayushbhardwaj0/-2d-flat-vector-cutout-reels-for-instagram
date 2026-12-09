@@ -1,7 +1,7 @@
 // Mythology kit: flat-vector puppet characters (separate rotating parts) + backgrounds + particles.
 // Design space 540x960. Characters are drawn with origin at their FEET centre (0,0), y going up negative.
 import React from 'react';
-import { RDefs, Mouth, FaceShade, Sparkle, Talk, RoyalMukut } from './royal';
+import { RDefs, Mouth, FaceShade, Sparkle, Talk, RoyalMukut, autoBlink } from './royal';
 
 export const P = {
   // gold/gems are glossy animated gradients (defined in royal.tsx RDefs, included by <Defs/>)
@@ -76,10 +76,11 @@ export const Padma: React.FC<{ s?: number }> = ({ s = 1 }) => (
 );
 
 export type VishnuP = { x: number; y: number; s?: number; f: number; blink?: boolean; chakraGlow?: number; armsUp?: number; look?: number; halo?: number; talk?: number };
-export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakraGlow = 0.6, armsUp = 0.6, look = 0, halo = 0, talk = 0 }) => {
+export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink: blinkP, chakraGlow = 0.6, armsUp = 0.6, look = 0, halo = 0, talk = 0 }) => {
   const sk = P.vSkin, ln = P.vLine;
+  const blink = blinkP ?? autoBlink(f, Math.round(x) + 3);
   const sw = Math.sin(f / 24) * 3;
-  const br = Math.sin(f / 30) * 1.2;
+  const br = Math.sin(f / 30) * 2.4;
   const up = 112 + armsUp * 28;
   const mala = Array.from({ length: 26 }).map((_, i) => {
     const t = i / 25, side = t < 0.5 ? -1 : 1, u = t < 0.5 ? t * 2 : (1 - t) * 2;
@@ -128,7 +129,7 @@ export const Vishnu: React.FC<VishnuP> = ({ x, y, s = 1, f, blink = false, chakr
       <Arm x={-50} y={-380} a1={14 + sw * 0.5} a2={-36} skin={sk} line={ln} item={<Padma />} />
       <Arm x={50} y={-380} a1={-14 + sw * 0.5} a2={30} skin={sk} line={ln} item={<Gada />} />
       <rect x={-11} y={-428} width={22} height={34} fill={P.vSkinD} />
-      <g transform={`translate(0,-466) rotate(${sw * 0.4})`}>
+      <g transform={`translate(${Math.sin(f / 47) * 1.5},${-466 - br * 0.7}) rotate(${sw * 0.4})`}>
         <ellipse rx={34} ry={42} fill={sk} stroke={ln} strokeWidth={1.4} />
         <FaceShade />
         <ellipse cx={-34} cy={4} rx={6} ry={10} fill={P.vSkinD} />
@@ -330,9 +331,10 @@ export const Mudra: React.FC<{ skin: string; line: string }> = ({ skin, line }) 
 /** Shiv: light-blue skin, jata with moon + Ganga, tripundra + third eye, neelkanth with snake, rudraksh, trishul with damru, tiger-skin.
  *  sit = padmasana meditation on a rock with tiger-skin, hands in gyan mudra on the knees, trishul planted beside (origin = ground under the rock).
  *  calm = half-closed meditative eyes; thirdEye 0..1 = third eye opens with red-fire glow (anger); bless 0..1 raises the right hand (standing only). */
-export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = false, thirdEye = 0, look = 0, halo = 0, bless = 1, sit = false, talk = 0, pal, neck = '#3E5FA8', seat = 'rock', backLayer, behindHead, mainArms }) => {
+export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink: blinkP, calm = false, thirdEye = 0, look = 0, halo = 0, bless = 1, sit = false, talk = 0, pal, neck = '#3E5FA8', seat = 'rock', backLayer, behindHead, mainArms }) => {
+  const blink = blinkP ?? autoBlink(f, Math.round(x) + 11);
   const sk = pal?.skin ?? PS.skin, ln = pal?.line ?? PS.line, skD = pal?.skinD ?? PS.skinD, sole = pal?.sole ?? '#B9CFF0';
-  const sw = Math.sin(f / 26) * (sit ? 0.8 : 2.5), br = Math.sin(f / 32) * (sit ? 1.6 : 1.2);
+  const sw = Math.sin(f / 26) * (sit ? 1.2 : 2.5), br = Math.sin(f / 32) * 2.6;
   const ganga = Array.from({ length: 6 }).map((_, i) => ((f * 2 + i * 14) % 84));
   const dy = sit ? 150 : 0;
   const stripes = (pts: number[][], w = 4.2) => pts.map(([sx, sy], i) => (
@@ -417,8 +419,8 @@ export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink = false, calm = fa
           <circle cx={3} cy={-2} r={1.4} fill="#111" />
           <path d={`M8 1 l6 ${Math.sin(f / 2) > 0 ? 2 : -1} m-6 -2 l6 -2`} stroke="#D2352B" strokeWidth={1} />
         </g>
-        {behindHead}
-        <g transform={`translate(0,-470) rotate(${sw * 0.4})`}>
+        <g transform={`translate(0,${-br * 0.7})`}>{behindHead}</g>
+        <g transform={`translate(${Math.sin(f / 47) * 1.4},${-470 - br * 0.7}) rotate(${sw * 0.4})`}>
           <ellipse rx={34} ry={42} fill={sk} stroke={ln} strokeWidth={1.4} />
           <FaceShade />
           <ellipse cx={-34} cy={4} rx={6} ry={10} fill={skD} />

@@ -80,6 +80,13 @@ export const FaceShade: React.FC<{ rx?: number; ry?: number }> = ({ rx = 34, ry 
 /* ---------- lip-sync ---------- */
 /** current mouth opening 0..1 for the character being drawn (set by <Talk value>) */
 export const TalkCtx = createContext(0);
+/** natural irregular blinking: every ~2-4 s, 4 frames, different rhythm per character (seed), occasional double blink */
+export const autoBlink = (f: number, seed = 0) => {
+  const h = (k: number) => { const x = Math.sin(k * 12.9898 + seed * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const g = f + seed * 37, k = Math.floor(g / 96), st = k * 96 + h(k) * 70, d = g - st;
+  return (d >= 0 && d < 4) || (h(k + 0.5) > 0.75 && d >= 9 && d < 12);
+};
+export const SeedCtx = createContext(0);
 export const Talk: React.FC<{ value: number; children: React.ReactNode }> = ({ value, children }) => <TalkCtx.Provider value={value}>{children}</TalkCtx.Provider>;
 /** Mouth centred at (0,y). talk 0 = closed lips; >0 opens with the voice (teeth, dark inside, tongue). */
 export const Mouth: React.FC<{ y?: number; lip?: string; w?: number; talk?: number; calm?: boolean }> = ({ y = 28, lip = '#9E3E52', w = 8, talk, calm }) => {

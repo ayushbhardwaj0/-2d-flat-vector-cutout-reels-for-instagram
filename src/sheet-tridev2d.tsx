@@ -104,3 +104,32 @@ export const TridevSheet2D: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+/** 8 s motion test: breathing, blinking, sway, camera push / drift (no story) */
+export const BreathTest: React.FC = () => {
+  useFonts();
+  const fr = useCurrentFrame(), f = fr, A = fr < 120;
+  const k = A ? fr / 120 : (fr - 120) / 120;
+  const e = k * k * (3 - 2 * k);
+  const zoom = A ? 1 + 0.18 * e : 1.25 - 0.2 * e, cx = A ? 270 - 20 * e : 270, cy = A ? 560 : 500 - 30 * e;
+  return (
+    <AbsoluteFill style={{ background: '#05040c' }}>
+      <CosmosBg f={f} zoom={1 + 0.05 * e} />
+      <svg viewBox="0 0 540 960" width={1080} height={1920} style={{ position: 'absolute', inset: 0 }}>
+        <Defs />
+        <g transform={`translate(270,480) scale(${zoom}) translate(${-cx},${-cy + 80})`}>
+          {A ? <>
+            <DivineAura f={f} cx={270} cy={470} r={300} />
+            <Sadashiv2D x={180} y={800} s={0.6} f={f} />
+            <ellipse cx={400} cy={796} rx={80} ry={14} fill="url(#softGlow)" opacity={0.9} />
+            <Figure x={400} y={790} s={0.62} f={f} look={AMBIKA} />
+          </> : <>
+            <DivineAura f={f} cx={270} cy={430} r={280} />
+            <ellipse cx={270} cy={812} rx={120} ry={18} fill="url(#softGlow)" opacity={0.9} />
+            <Vishnu x={270} y={808} s={0.9} f={f} halo={1} armsUp={0.5} chakraGlow={1} />
+          </>}
+        </g>
+      </svg>
+    </AbsoluteFill>
+  );
+};

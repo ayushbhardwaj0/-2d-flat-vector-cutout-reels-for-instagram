@@ -1,8 +1,9 @@
 // More deities, built on one shared body rig so all characters match Vishnu/Shiv.
 // Origin = feet centre (0,0); y negative upward. Head centre at (0,-466). Shoulders at (+-50,-384).
-import React from 'react';
+import React, { useContext } from 'react';
+import { useCurrentFrame } from 'remotion';
 import { P, Arm, Shankh, Chakra, Gada, Padma, Trishul, Palm } from './deva';
-import { Mouth, FaceShade, Sparkle, Talk, Kavach, RoyalMukut } from './royal';
+import { Mouth, FaceShade, Sparkle, Talk, Kavach, RoyalMukut, autoBlink, SeedCtx } from './royal';
 
 export const Sword: React.FC = () => (
   <g>
@@ -102,13 +103,13 @@ export type Look = {
   chest?: 'gold' | 'rudraksh' | 'armor' | 'kavach' | 'none';
 };
 export const Figure: React.FC<{ x: number; y: number; s?: number; f: number; look: Look; talk?: number }> = ({ x, y, s = 1, f, look: L, talk = 0 }) => {
-  const br = Math.sin(f / 30) * 1.2;
-  const sw = Math.sin(f / 24) * 2;
+  const br = Math.sin(f / 30) * 2.4;
+  const sw = Math.sin(f / 24) * 2.4;
   const arm = (a: ArmSpec, i: number) => <Arm key={i} x={a.x} y={a.y ?? -384} a1={a.a1 + sw * 0.4} a2={a.a2} skin={L.skin} line={L.line} item={a.item} />;
   const shoulders = L.female ? 44 : 52;
   return (
     <g transform={`translate(${x},${y}) scale(${s})`}>
-      {L.back}
+      <SeedCtx.Provider value={Math.round(x) + 7}><g transform={`translate(0,${-br * 0.7})`}>{L.back}</g></SeedCtx.Provider>
       {L.arms.filter((a) => !a.front).map(arm)}
       {L.base}
       {(L.lower === 'langot' || L.lower === 'short') && (
@@ -175,14 +176,16 @@ export const Figure: React.FC<{ x: number; y: number; s?: number; f: number; loo
       </g>
       {L.arms.filter((a) => a.front).map(arm)}
       <rect x={-11} y={-430} width={22} height={36} fill={L.skinD} />
-      <g transform={`translate(0,-466) rotate(${sw * 0.3})`}><Talk value={talk}>{L.head}</Talk></g>
+      <SeedCtx.Provider value={Math.round(x)}><g transform={`translate(${Math.sin(f / 47) * 1.5},${-466 - br * 0.7}) rotate(${sw * 0.35})`}><Talk value={talk}>{L.head}</Talk></g></SeedCtx.Provider>
       {L.front}
     </g>
   );
 };
 
 type FaceP = { skin: string; skinD: string; line: string; hair?: string; eyes?: 'normal' | 'calm' | 'angry' | 'big'; tilak?: 'vaishnav' | 'bindi' | 'red' | 'none' | 'tripundra'; beard?: string; mustache?: string; fangs?: boolean; lip?: string; earring?: boolean; female?: boolean; blink?: boolean; noHairTop?: boolean; laugh?: boolean };
-export const Face: React.FC<FaceP & { children?: React.ReactNode }> = ({ skin, skinD, line, hair = '#1A1630', eyes = 'normal', tilak = 'none', beard, mustache, fangs, lip = '#9E3E52', earring = true, female, blink, noHairTop, laugh, children }) => (
+export const Face: React.FC<FaceP & { children?: React.ReactNode }> = ({ skin, skinD, line, hair = '#1A1630', eyes = 'normal', tilak = 'none', beard, mustache, fangs, lip = '#9E3E52', earring = true, female, blink, noHairTop, laugh, children }) => {
+  const fr = useCurrentFrame(), seed = useContext(SeedCtx), bl = blink ?? autoBlink(fr, seed);
+  return (
   <g>
     <ellipse rx={female ? 32 : 34} ry={female ? 40 : 42} fill={skin} stroke={line} strokeWidth={1.4} />
     <FaceShade rx={female ? 32 : 34} ry={female ? 40 : 42} />
@@ -192,7 +195,7 @@ export const Face: React.FC<FaceP & { children?: React.ReactNode }> = ({ skin, s
     {!noHairTop && <path d="M-33 -14 Q-38 30 -44 60 L-35 62 Q-30 30 -27 -6Z M33 -14 Q38 30 44 60 L35 62 Q30 30 27 -6Z" fill={hair} />}
     <path d={eyes === 'angry' ? 'M-25 -16 L-5 -8 M25 -16 L5 -8' : 'M-24 -10 Q-14 -16 -5 -11 M24 -10 Q14 -16 5 -11'} stroke={beard && !mustache ? beard : hair} strokeWidth={eyes === 'angry' ? 3.4 : 2.4} fill="none" strokeLinecap="round" />
     {[-14, 14].map((ex) => (
-      <g key={ex} transform={`translate(${ex},0) scale(1,${blink ? 0.08 : laugh ? 0.3 : eyes === 'calm' ? 0.4 : 1})`}>
+      <g key={ex} transform={`translate(${ex},0) scale(1,${bl ? 0.08 : laugh ? 0.3 : eyes === 'calm' ? 0.4 : 1})`}>
         <path d={eyes === 'big' ? 'M-11 0 Q0 -10 11 0 Q0 7 -11 0Z' : 'M-10 0 Q0 -8 10 0 Q0 6 -10 0Z'} fill={eyes === 'angry' ? '#FFE0C8' : '#fff'} />
         <circle cy={0} r={4.3} fill={eyes === 'angry' ? '#B01E14' : '#1A1220'} />
         <circle cx={1.4} cy={-1.6} r={1.2} fill="#fff" />
@@ -213,6 +216,7 @@ export const Face: React.FC<FaceP & { children?: React.ReactNode }> = ({ skin, s
     {children}
   </g>
 );
+};
 /** Every crowned deity wears the same glossy jewelled gold dome crown as Ravan (RoyalMukut). */
 export const Mukut: React.FC<{ y?: number; w?: number; h?: number }> = ({ y = -32, w = 38, h = 44 }) => (
   <RoyalMukut y={y + 2} w={Math.max(w, 34) + 2} h={Math.max(h, 40)} />

@@ -5,7 +5,7 @@ import React from 'react';
 import { AbsoluteFill, useCurrentFrame, Img, staticFile } from 'remotion';
 import { Defs, Arm, Shiv, PS, Trishul, Palm, Padma, Om, Flame } from './deva';
 import { Pasha, JapMala, Kamandal } from './deva2';
-import { Mouth, FaceShade } from './royal';
+import { Mouth, FaceShade, autoBlink } from './royal';
 import { useFonts } from './chrome';
 
 export const SADA_PAL = { skin: '#F6F2EA', skinD: '#DCD3C6', line: '#8A8C98', sole: '#EFE6DA' };
@@ -60,10 +60,10 @@ const SideHead: React.FC<{ side: 1 | -1; calm: boolean; blink: boolean; f: numbe
 };
 
 /** the four side heads, outer pair first (behind), placed around the centre head at (0,-470) */
-const SideHeads: React.FC<{ calm: boolean; blink: boolean; f: number }> = ({ calm, blink, f }) => (
+const SideHeads: React.FC<{ calm: boolean; blink?: boolean; f: number }> = ({ calm, blink, f }) => (
   <g>
-    {([-1, 1] as const).map((d) => <g key={'o' + d} transform={`translate(${d * 122},-440) rotate(${d * 14}) scale(0.7)`}><SideHead side={d} calm={calm} blink={blink} f={f} /></g>)}
-    {([-1, 1] as const).map((d) => <g key={'i' + d} transform={`translate(${d * 68},-458) rotate(${d * 7}) scale(0.82)`}><SideHead side={d} calm={calm} blink={blink} f={f} /></g>)}
+    {([-1, 1] as const).map((d) => <g key={'o' + d} transform={`translate(${d * 122},-440) rotate(${d * 14}) scale(0.7)`}><SideHead side={d} calm={calm} blink={blink ?? autoBlink(f, 40 + d * 9)} f={f} /></g>)}
+    {([-1, 1] as const).map((d) => <g key={'i' + d} transform={`translate(${d * 68},-458) rotate(${d * 7}) scale(0.82)`}><SideHead side={d} calm={calm} blink={blink ?? autoBlink(f, 60 + d * 13)} f={f} /></g>)}
   </g>
 );
 
@@ -83,7 +83,7 @@ const BackArms: React.FC<{ f: number; standing?: boolean }> = ({ f, standing }) 
 
 export type SadaP = { x: number; y: number; s?: number; f: number; sit?: boolean; calm?: boolean; blink?: boolean; halo?: number; talk?: number; thirdEye?: number; look?: number };
 /** Sadashiva 2D. sit = padmasana on a golden lotus (origin = ground under the lotus); else standing (origin = feet). */
-export const Sadashiv2D: React.FC<SadaP> = ({ x, y, s = 1, f, sit = true, calm = true, blink = false, halo = 1, talk = 0, thirdEye = 0, look = 0 }) => {
+export const Sadashiv2D: React.FC<SadaP> = ({ x, y, s = 1, f, sit = true, calm = true, blink, halo = 1, talk = 0, thirdEye = 0, look = 0 }) => {
   const sk = SADA_PAL.skin, ln = SADA_PAL.line, sw = Math.sin(f / 26) * 0.8;
   const mainArms = (
     <>
