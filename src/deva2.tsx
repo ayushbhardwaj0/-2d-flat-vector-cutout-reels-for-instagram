@@ -235,7 +235,7 @@ export const PeacockFeather: React.FC<{ f: number }> = ({ f }) => (
     <ellipse cy={-70} rx={3.4} ry={4.6} fill="#1A2A66" />
   </g>
 );
-const LongHair: React.FC<{ c: string; w?: number; to?: number }> = ({ c, w = 62, to = -300 }) => (
+export const LongHair: React.FC<{ c: string; w?: number; to?: number }> = ({ c, w = 62, to = -300 }) => (
   <path d={`M-40 -490 Q-${w + 8} -420 -${w} ${to} L-38 ${to - 10} L-30 -400 L30 -400 L38 ${to - 10} L${w} ${to} Q${w + 8} -420 40 -490Z`} fill={c} />
 );
 

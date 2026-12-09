@@ -1,6 +1,7 @@
 import React from 'react';
 import { Composition } from 'remotion';
 import { Sadashiv2DSheet, SADA2D_SHEET_N } from './sadashiv2d';
+import { RamLak2DSheet, RAMLAK2D_SHEET_N } from './ramlak2d';
 import { TridevSheet2D, TRIDEV2D_SHEET_N, BreathTest } from './sheet-tridev2d';
 import { Video } from './Video';
 import { FPS, T } from './theme';
@@ -18,6 +19,7 @@ export const Root: React.FC = () => (<>
   <Composition id="Sadashiv2DSheet" component={Sadashiv2DSheet} durationInFrames={SADA2D_SHEET_N * 10} fps={30} width={1080} height={1920} />
   <Composition id="TridevSheet2D" component={TridevSheet2D} durationInFrames={TRIDEV2D_SHEET_N * 10} fps={30} width={1080} height={1920} />
   <Composition id="BreathTest" component={BreathTest} durationInFrames={240} fps={30} width={1080} height={1920} />
+  <Composition id="RamLak2DSheet" component={RamLak2DSheet} durationInFrames={RAMLAK2D_SHEET_N * 10} fps={30} width={1080} height={1920} />
   <Composition id="StoryVideo" component={Video} durationInFrames={T(TOTAL)} fps={FPS} width={1080} height={1920} />
   <Composition id="CosmosDemo" component={CosmosDemo} durationInFrames={COSMOS_TOTAL} fps={30} width={1080} height={1920} />
   <Composition id="BadriDemo" component={BadriDemo} durationInFrames={BADRI_TOTAL} fps={30} width={1080} height={1920} />
