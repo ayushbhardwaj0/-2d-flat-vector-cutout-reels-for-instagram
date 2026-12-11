@@ -317,6 +317,8 @@ export const Palm: React.FC<{ skin: string; line: string }> = ({ skin, line }) =
 );
 
 export type ShivP = { x: number; y: number; s?: number; f: number; blink?: boolean; calm?: boolean; thirdEye?: number; look?: number; halo?: number; bless?: number; sit?: boolean; talk?: number;
+  /** standing pose of the trishul arm: hold (default), raise (over the head, wind-up), empty (thrown: arm forward, open hand) */
+  trishulArm?: 'hold' | 'raise' | 'empty';
   /** Sadashiva etc: skin palette, neck colour, seat, extra layers behind the body / behind the main head, replacement for the two main arms */
   pal?: { skin: string; skinD: string; line: string; sole?: string }; neck?: string; seat?: 'rock' | 'lotus'; backLayer?: React.ReactNode; behindHead?: React.ReactNode; mainArms?: React.ReactNode };
 /** gyan mudra hand resting on the knee (thumb + index ring) */
@@ -331,7 +333,7 @@ export const Mudra: React.FC<{ skin: string; line: string }> = ({ skin, line }) 
 /** Shiv: light-blue skin, jata with moon + Ganga, tripundra + third eye, neelkanth with snake, rudraksh, trishul with damru, tiger-skin.
  *  sit = padmasana meditation on a rock with tiger-skin, hands in gyan mudra on the knees, trishul planted beside (origin = ground under the rock).
  *  calm = half-closed meditative eyes; thirdEye 0..1 = third eye opens with red-fire glow (anger); bless 0..1 raises the right hand (standing only). */
-export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink: blinkP, calm = false, thirdEye = 0, look = 0, halo = 0, bless = 1, sit = false, talk = 0, pal, neck = '#3E5FA8', seat = 'rock', backLayer, behindHead, mainArms }) => {
+export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink: blinkP, calm = false, thirdEye = 0, look = 0, halo = 0, bless = 1, sit = false, talk = 0, trishulArm = 'hold', pal, neck = '#3E5FA8', seat = 'rock', backLayer, behindHead, mainArms }) => {
   const blink = blinkP ?? autoBlink(f, Math.round(x) + 11);
   const sk = pal?.skin ?? PS.skin, ln = pal?.line ?? PS.line, skD = pal?.skinD ?? PS.skinD, sole = pal?.sole ?? '#B9CFF0';
   const sw = Math.sin(f / 26) * (sit ? 1.2 : 2.5), br = Math.sin(f / 32) * 2.6;
@@ -365,7 +367,9 @@ export const Shiv: React.FC<ShivP> = ({ x, y, s = 1, f, blink: blinkP, calm = fa
         <path d="M-42 -500 Q-74 -420 -70 -300 L-46 -310 L-36 -410 L36 -410 L46 -310 L70 -300 Q74 -420 42 -500Z" fill={PS.jata} />
         {backLayer}
         {[-60, -52, 52, 60].map((hx, i) => <path key={i} d={`M${hx} -420 Q${hx + (hx < 0 ? -4 : 4)} -360 ${hx} -310`} stroke={PS.jataL} strokeWidth={2} fill="none" />)}
-        {!sit && <Arm x={-50} y={-384} a1={42 + sw * 0.4} a2={-46} skin={sk} line={ln} band={PS.rud} item={<Trishul f={f} />} />}
+        {!sit && trishulArm === 'hold' && <Arm x={-50} y={-384} a1={42 + sw * 0.4} a2={-46} skin={sk} line={ln} band={PS.rud} item={<Trishul f={f} />} />}
+        {!sit && trishulArm === 'raise' && <Arm x={-50} y={-384} a1={158} a2={-12} skin={sk} line={ln} band={PS.rud} item={<Trishul f={f} />} />}
+        {!sit && trishulArm === 'empty' && <Arm x={-50} y={-384} a1={112} a2={-8} skin={sk} line={ln} band={PS.rud} item={<Palm skin={sk} line={ln} />} />}
         {!sit && (
           <>
             <rect x={-28} y={-150} width={22} height={130} rx={10} fill={sk} stroke={ln} strokeWidth={1.3} />
