@@ -51,7 +51,7 @@ const HURT: ArmPose = { sx: 30, sz: 10, sy: 30, el: 120 };
 const RUN: ArmPose[] = [{ sx: 40, sz: 10, el: 60 }, { sx: -30, sz: 10, el: 60 }];
 
 /* ---------- sets ---------- */
-const VILLAGERS = [MAN('#8A6A4A'), WOMAN('#8A3A2A', '#6A5A3A'), MAN('#6A5A4A', '#B87A50', false), WOMAN('#5A6A3A', '#8A6A2A'), MAN('#7A4A3A'), WOMAN('#6A3A5A', '#8A6A3A')];
+export const VILLAGERS = [MAN('#8A6A4A'), WOMAN('#8A3A2A', '#6A5A3A'), MAN('#6A5A4A', '#B87A50', false), WOMAN('#5A6A3A', '#8A6A2A'), MAN('#7A4A3A'), WOMAN('#6A3A5A', '#8A6A3A')];
 /** procedural sun-baked cracked clay: polygon plates with deep dark cracks + pale lifted edges */
 const crackTex = () => canvasTex('annaCrack', 1024, (g, S) => {
   g.fillStyle = '#B98A5C'; g.fillRect(0, 0, S, S);
@@ -64,14 +64,14 @@ const crackTex = () => canvasTex('annaCrack', 1024, (g, S) => {
     if (e < 3.2) { D[o] = 52; D[o + 1] = 30; D[o + 2] = 14; } else if (e < 6) { D[o] *= 1.12; D[o + 1] *= 1.1; D[o + 2] *= 1.05; } else { D[o] *= sh; D[o + 1] *= sh; D[o + 2] *= sh; } }
   g.putImageData(id, 0, 0);
 });
-const CrackClay: React.FC<{ rep?: number }> = ({ rep = 70 }) => { const t = crackTex(); const m = useMemo(() => { const c = t.clone(); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(rep, rep); c.anisotropy = 8; c.colorSpace = THREE.SRGBColorSpace; c.needsUpdate = true; return c; }, [t, rep]);
+export const CrackClay: React.FC<{ rep?: number }> = ({ rep = 70 }) => { const t = crackTex(); const m = useMemo(() => { const c = t.clone(); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(rep, rep); c.anisotropy = 8; c.colorSpace = THREE.SRGBColorSpace; c.needsUpdate = true; return c; }, [t, rep]);
   return <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[3000, 3000]} /><meshLambertMaterial map={m} /></mesh>; };
-const Bones: React.FC<{ at: V3; rot?: number }> = ({ at, rot = 0 }) => <group position={at} rotation={[0, rot, 0]}>
+export const Bones: React.FC<{ at: V3; rot?: number }> = ({ at, rot = 0 }) => <group position={at} rotation={[0, rot, 0]}>
   <mesh position={[0, 0.5, 0]} scale={[1.1, 0.8, 1.6]} material={toon('#EDE4CF')}><sphereGeometry args={[1, 12, 8]} /></mesh>
   {[-1, 1].map((sd) => <mesh key={sd} position={[sd * 0.9, 1.1, -0.6]} rotation={[0.5, 0, sd * 0.9]} material={toon('#EDE4CF')}><coneGeometry args={[0.18, 1.8, 6]} /></mesh>)}
   {Array.from({ length: 6 }).map((_, i) => <mesh key={i} position={[0, 0.5, 2 + i * 0.55]} rotation={[0, 0, Math.PI / 2]} material={toon('#E2D8C0')}><torusGeometry args={[0.9, 0.09, 5, 12, Math.PI]} /></mesh>)}
 </group>;
-const DustHaze: React.FC<{ f: number; n?: number; r?: number }> = ({ f, n = 26, r = 80 }) => <>{Array.from({ length: n }).map((_, i) => { const x = (hash(i, 21) - 0.5) * r * 2 + ((f * 0.25 + i * 13) % 40) - 20, z = (hash(i, 22) - 0.2) * r * 2;
+export const DustHaze: React.FC<{ f: number; n?: number; r?: number }> = ({ f, n = 26, r = 80 }) => <>{Array.from({ length: n }).map((_, i) => { const x = (hash(i, 21) - 0.5) * r * 2 + ((f * 0.25 + i * 13) % 40) - 20, z = (hash(i, 22) - 0.2) * r * 2;
   return <sprite key={i} position={[x, 1.5 + hash(i, 23) * 4, z]} scale={[18, 6, 1]}><spriteMaterial map={glowTex()} color="#E8C8A0" transparent opacity={0.28} depthWrite={false} /></sprite>; })}</>;
 /** starving villagers: sitting hunched with empty bowls, one lying on the ground, one mother holding her head */
 const Starving: React.FC<{ f: number; at?: V3; rot?: number }> = ({ f, at = [0, 0, 0], rot = 0 }) => <group position={at} rotation={[0, rot, 0]}>

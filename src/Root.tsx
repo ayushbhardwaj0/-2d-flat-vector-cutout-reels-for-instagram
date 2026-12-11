@@ -11,6 +11,7 @@ import { BadriDemo, BADRI_TOTAL } from './badri-demo';
 import { HanumanSheet, HANUMAN_SHEET_N } from './sheet-hanuman';
 import { PanchSheet, PANCH_SHEET_N } from './sheet-panch';
 import { ShaniThumb } from './thumb-shani';
+import { AnnaThumb } from './thumb-anna';
 import { VaishnoThumb } from './thumb-vaishno';
 import { CutoutTest } from './cutout-test';
 import { RamLakThumb } from './thumb-ramlak';
@@ -38,6 +39,7 @@ export const Root: React.FC = () => (<>
   <Composition id="RamLakThumb" component={RamLakThumb} durationInFrames={10} fps={30} width={1080} height={1920} />
   <Composition id="CutoutTest" component={CutoutTest} durationInFrames={90} fps={30} width={1080} height={1920} />
   <Composition id="VaishnoThumb" component={VaishnoThumb} durationInFrames={10} fps={30} width={1080} height={1920} />
+  <Composition id="AnnaThumb" component={AnnaThumb} durationInFrames={10} fps={30} width={1080} height={1920} />
   <Composition id="ShaniThumb" component={ShaniThumb} durationInFrames={10} fps={30} width={1080} height={1920} />
   <Composition id="VaishnoSheet" component={VaishnoSheet} durationInFrames={VAISHNO_SHEET_N * 10} fps={30} width={1080} height={1920} />
 </>);
