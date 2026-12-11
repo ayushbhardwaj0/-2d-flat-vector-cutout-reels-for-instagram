@@ -18,6 +18,7 @@ import { RamLak2DThumb } from './thumb-ramlak2d';
 import { CutoutExport, CUTOUTS } from './cutout-export';
 import { PPTest, PP_TOTAL } from './pp-test';
 import { AnnapurnaSheet, ANNA_SHEET_N } from './sheet-annapurna';
+import { AnnaFxTest, ANNA_FX_TOTAL } from './anna-fx-test';
 import { VaishnoSheet, VAISHNO_SHEET_N } from './sheet-vaishno';
 export const Root: React.FC = () => (<>
   <Composition id="Sadashiv2DSheet" component={Sadashiv2DSheet} durationInFrames={SADA2D_SHEET_N * 10} fps={30} width={1080} height={1920} />
@@ -29,6 +30,7 @@ export const Root: React.FC = () => (<>
   <Composition id="BadriDemo" component={BadriDemo} durationInFrames={BADRI_TOTAL} fps={30} width={1080} height={1920} />
   <Composition id="PanchSheet" component={PanchSheet} durationInFrames={PANCH_SHEET_N * 10} fps={30} width={1080} height={1920} />
   <Composition id="HanumanSheet" component={HanumanSheet} durationInFrames={HANUMAN_SHEET_N * 10} fps={30} width={1080} height={1920} />
+  <Composition id="AnnaFxTest" component={AnnaFxTest} durationInFrames={ANNA_FX_TOTAL} fps={30} width={1080} height={1920} />
   <Composition id="AnnapurnaSheet" component={AnnapurnaSheet} durationInFrames={ANNA_SHEET_N * 10} fps={30} width={1080} height={1920} />
   <Composition id="PPTest" component={PPTest} durationInFrames={PP_TOTAL} fps={30} width={1080} height={1920} />
   <Composition id="CutoutExport" component={CutoutExport} durationInFrames={CUTOUTS.length} fps={30} width={1080} height={1920} />

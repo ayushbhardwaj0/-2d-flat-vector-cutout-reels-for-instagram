@@ -123,7 +123,7 @@ const TagTitle: React.FC<{ title: string; len: number; instant?: boolean }> = ({
   );
 };
 
-export const Overlay: React.FC = () => {
+export const Overlay: React.FC<{ caps?: typeof CAPS; titles?: typeof TITLES }> = ({ caps = CAPS, titles = TITLES }) => {
   const f = useCurrentFrame();
   return (
     <AbsoluteFill>
@@ -133,13 +133,13 @@ export const Overlay: React.FC = () => {
           {PAGE_NAME !== '' && (
             <div style={{ position: 'absolute', left: '50%', top: 14, transform: 'translateX(-50%)', fontFamily: 'HindD', fontWeight: 600, fontSize: 12, color: '#ffffffaa', whiteSpace: 'nowrap' }}>@{PAGE_NAME}</div>
           )}
-          {TITLES.map((x, i) => (
+          {titles.map((x, i) => (
             <Sequence key={`t${i}`} from={T(x.s)} durationInFrames={T(x.e) - T(x.s)}>
               {TITLE_STYLE === 'tag' ? <TagTitle title={x.title} len={T(x.e) - T(x.s)} instant={x.s === 0} /> : <Title label={x.label} title={x.title} />}
             </Sequence>
           ))}
-          {CAPS.map((c, i) => {
-            const nxt = CAPS[i + 1]?.s ?? 1e9;
+          {caps.map((c, i) => {
+            const nxt = caps[i + 1]?.s ?? 1e9;
             const len = Math.max(4, Math.min(T(c.e + 0.15), T(nxt)) - T(c.s));
             return (
               <Sequence key={i} from={T(c.s)} durationInFrames={len}>

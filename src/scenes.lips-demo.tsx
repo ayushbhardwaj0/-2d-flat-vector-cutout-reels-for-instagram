@@ -4,7 +4,7 @@ import { useCurrentFrame } from 'remotion';
 import { Scene3D, CamRig, shotPath } from './toon/kit3d';
 import { Character, MANDAVYA, YAMA, GASP } from './toon/people';
 import { Yamlok } from './toon/vidura';
-import { Impact, shake, addV, NameTag, Embers } from './toon/fx';
+import { Impact, shake, addV, NameTag, Embers, FollowPill } from './toon/fx';
 import { FPS } from './theme';
 import { mouth, blinkAt } from './kit';
 type SP = { t0: number; dur: number };
@@ -25,7 +25,7 @@ const B: React.FC<SP> = ({ dur }) => { const f = useCurrentFrame();
 /* the curse: pointing finger, impact, shake, embers */
 const C: React.FC<SP> = ({ t0, dur }) => { const f = useCurrentFrame(), t = t0 + f / FPS;
   const base = shotPath(f, [[0, { pos: [-13, 11, -12], look: [0, 10, 10], fov: 48 }], [dur, { pos: [-9, 11, -6], look: [0, 11, 12], fov: 44 }]]);
-  return <Scene3D sky={SKY_YAM} fog={FOG} fadeOut={8} dur={dur} overlay={<Impact f={f} at={4} x={300} y={330} color="#FF8A3A" />}>
+  return <Scene3D sky={SKY_YAM} fog={FOG} fadeOut={8} dur={dur} overlay={<><Impact f={f} at={4} x={300} y={330} color="#FF8A3A" /><FollowPill f={f} at={70} /></>}>
     <CamRig shot={{ ...base, pos: addV(base.pos, shake(f, 4, 0.8)) }} /><Yamlok f={f} /><Embers f={f} r={26} n={90} />
     <Character look={YAMA} f={f} at={[0, 6.8, 16]} s={0.95} expr="sad" tears={Math.min(1, f / 40)} pose={{ kneel: 1, headTilt: 12, arms: [{ sx: 25, sz: 12, el: 40, item: 'pasha' }, { sx: 15, sz: 14, el: 25, item: 'danda', itemRot: [160, 0, 0] }] }} />
     <Character look={MANDAVYA} f={f} rotY={Math.PI - 0.2} expr="fierce" talk={mouth('mandavya', t)} pose={{ arms: [{ sz: 10, el: 15 }, { sx: 88, sz: 8, el: 4 }] }} /></Scene3D>; };
