@@ -90,7 +90,7 @@ const ribbon = (pts: V3[], w = 0.45, seg = 60) => {
 const arc = (r: number, tube: number, a: number) => new THREE.TorusGeometry(r, tube, 8, 28, a);
 
 /* ---------- items held in a hand (hand origin, item hangs along -y of the forearm unless rotated) ---------- */
-export type Item = 'chakraV' | 'gadaH' | 'spear' | 'shankh' | 'chakra' | 'gada' | 'padma' | 'sword' | 'hammer' | 'chisel' | 'scale' | 'book' | 'danda' | 'pasha' | 'bundle' | 'mala' | 'kamandal' | 'bow' | 'arrow' | 'flute' | 'trishul' | 'damru' | 'agni' | 'kapal' | 'parashu' | 'modak' | 'vajra' | 'shool' | 'none';
+export type Item = 'chakraV' | 'gadaH' | 'spear' | 'shankh' | 'chakra' | 'gada' | 'padma' | 'sword' | 'hammer' | 'chisel' | 'scale' | 'book' | 'danda' | 'pasha' | 'bundle' | 'mala' | 'kamandal' | 'bow' | 'arrow' | 'flute' | 'trishul' | 'damru' | 'agni' | 'kapal' | 'parashu' | 'modak' | 'vajra' | 'shool' | 'annapot' | 'ladle' | 'bhiksha' | 'none';
 /** keeps its children flat (horizontal) in WORLD space whatever the arm pose, e.g. Sudarshan chakra spinning on the fingertip */
 const Level: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const r = useRef<THREE.Group>(null);
@@ -268,6 +268,28 @@ export const HandItem: React.FC<{ item: Item; f: number }> = ({ item, f }) => {
         {[0, 1, 2].map((k) => <mesh key={k} geometry={g.box} scale={[0.02, 0.8, 0.3]} position={[0, -1.2, 0]} rotation={[0, k * 2.09, 0]} material={toon('#E8E0D0')} />)}
       </group>);
     case 'flute': return <group position={[0, -0.5, -0.3]} rotation={[0, 0, Math.PI / 2]}><mesh geometry={g.cyl} scale={[0.12, 4.2, 0.12]} material={toon('#B8822E')} />{[-1.4, 1.4].map((y) => <mesh key={y} geometry={g.cyl} scale={[0.14, 0.18, 0.14]} position={[0, y, 0]} material={toon('#C8202A')} />)}</group>;
+    case 'annapot': return ( // Annapurna's golden pot heaped with rice / kheer, held at the waist
+      <group position={[0, -1.2, -0.55]}>
+        <mesh geometry={g.sph} scale={[1.05, 0.8, 1.05]} material={toon(GOLD)} />
+        <mesh geometry={g.cyl} scale={[0.78, 0.18, 0.78]} position={[0, 0.62, 0]} material={toon(GOLD_L)} />
+        <mesh geometry={g.sph} scale={[0.72, 0.42, 0.72]} position={[0, 0.78, 0]} material={toon('#F6F0DE')} />
+        {[0, 1, 2, 3, 4].map((i) => <mesh key={i} geometry={g.sph} scale={0.12} position={[Math.sin(i * 1.3) * 0.4, 1.02 + (i % 2) * 0.06, Math.cos(i * 1.3) * 0.4]} material={toon('#E8A020')} />)}
+        {[0, 1, 2].map((i) => <mesh key={'s' + i} geometry={g.sph} scale={[0.14, 0.4, 0.14]} position={[-0.3 + i * 0.3, 1.5 + Math.sin(f / 9 + i) * 0.25, 0]} material={toon('#FFFFFF', { emissive: '#FFFFFF', ei: 0.3 })} />)}
+        <mesh geometry={g.tor} scale={[1.02, 1.02, 0.7]} position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon('#B07A1A')} />
+      </group>);
+    case 'ladle': return ( // Annapurna's golden darvi (ladle): long handle, deep cup
+      <group position={[0, 0.4, -0.2]}>
+        <mesh geometry={g.cyl} scale={[0.09, 2.6, 0.09]} position={[0, 0.9, 0]} material={toon(GOLD)} />
+        <mesh geometry={g.sph} scale={[0.17, 0.17, 0.17]} position={[0, 2.25, 0]} material={toon(GOLD_L)} />
+        <mesh geometry={g.sph} scale={[0.5, 0.32, 0.5]} position={[0, -0.5, -0.12]} material={toon(GOLD)} />
+        <mesh geometry={g.sph} scale={[0.36, 0.16, 0.36]} position={[0, -0.38, -0.12]} material={toon('#F6F0DE')} />
+      </group>);
+    case 'bhiksha': return ( // plain wooden begging bowl (bhikshapatra), held forward palm-up
+      <group position={[0, -0.6, -0.5]}>
+        <mesh geometry={g.sph} scale={[0.78, 0.4, 0.78]} position={[0, -0.05, 0]} material={toon('#7A4A26')} />
+        <mesh geometry={g.cyl} scale={[0.7, 0.05, 0.7]} position={[0, 0.28, 0]} material={toon('#3A2010')} />
+        <mesh geometry={g.tor} scale={[0.74, 0.74, 0.5]} position={[0, 0.3, 0]} rotation={[Math.PI / 2, 0, 0]} material={toon('#9A6030')} />
+      </group>);
     case 'kamandal': return ( // water pot with handle and spout
       <group position={[0, -1.6, -0.2]}>
         <mesh geometry={g.sph} scale={[0.85, 0.75, 0.85]} material={toon(GOLD)} />
@@ -1124,6 +1146,9 @@ export const SHIVA: Look = { skin: '#7FA4D8', skinD: '#5E84BC', neckC: '#3E5AA8'
 export const SADASHIVA: Look = { ...SHIVA, skin: '#F4F0E8', skinD: '#D6CEC2', neckC: '#8FA8D0', tilakC: '#8E949E', heads: 5, faceSkins: ['#F2EEE8', '#F6ECE6', '#F4EEDF', '#EEF0F4'], snake: true, build: 1.1, height: 1.04 }; // karpur-gauram: camphor-white
 
 /** Mata Parvati (Gauri, with Shiva on Kailash): fair, two arms, red saree with gold border + pallu, red blouse, gold crown, sindoor, bindi, maang-tikka, nath, jhumkas, gold necklace and bangles */
+/** Maa Annapurna (Kashi): Parvati as giver of food — red Banarasi saree with broad gold border, golden blouse, tall gold mukut, gold jewellery,
+ *  golden pot of food in one hand and golden ladle (darvi) in the other, golden glow; usually seated on a golden throne */
+export const ANNAPURNA = (): Look => ({ ...PARVATI, head: 'kirit', dhoti: '#B8141E', dhotiD: '#8A0E16', blouse: '#E8A020', border: '#F2C040', drape: '#C8202A', necklace: 'gold', malas: 0, halo: '#FFD86A', haloStyle: 'sun' });
 export const PARVATI: Look = { skin: '#F2C6A2', skinD: '#D8A282', head: 'devi', hair: '#140C0A', tilak: 'none', female: true, dhoti: '#E2401E', dhotiD: '#C02A14', blouse: '#1E9A3A', border: '#E8B02A', chest: 'drape', drape: '#D8281E', necklace: 'none', malas: 0, build: 0.86, height: 0.96 };
 
 /** Shri Ganesha: elephant head with curling trunk + broken tusk, pot belly, yellow dhoti, red uttariya, tall gold mukut, tripundra with red trishul tilak, flower garland */
