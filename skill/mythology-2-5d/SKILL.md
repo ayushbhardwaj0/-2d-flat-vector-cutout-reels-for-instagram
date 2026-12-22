@@ -68,8 +68,8 @@ Draw it in `art/cast.py` like `deva()` or `asura()` (parts: head, eyes_*, pupil_
 ## 4. Sound design
 Reference the user chose (three reels of one mythology page, measured 22 Dec 2026). Match the method, never reuse their audio:
 - **Film music runs through the whole reel and changes with every scene.** It is the main layer; weather and foley are small extras.
-- Music and effects sit about 10 dB under the voice while someone speaks. Whole reel about -14 LUFS.
-- A deep hit (70-150 Hz) on each big line or reveal, as loud as the voice or louder. In fear and power scenes a soft low pulse about every 2 s.
+- **The words come first (user's request, 22 Dec 2026).** `duck.py` holds music and effects about 15 dB under the narrator and lowest, almost 20 dB, while a character speaks; they rise only between lines, and stay moderate there. Put every character's spoken line in `talk` as `[start, end]` in `web/story.json`; `lines` covers the narrator. Whole reel about -14 LUFS.
+- A deep hit (70-150 Hz) on each big line or reveal, placed in the gap just after the line, because hits on the words are pushed down. In fear and power scenes a soft low pulse about every 2 s.
 - Near silence for 0.3-1 s just before or after the most important line, then the hit or the new music.
 - Conflict = orchestra; sorrow and grace = soft strings, choir pad, flute; scripture, temple and the closing जय = sitar, bells, dhol.
 
@@ -93,7 +93,7 @@ Reference the user chose (three reels of one mythology page, measured 22 Dec 202
 | Victory, जयकारा, finale | `conch`, `dhol`, `damru`, `manjira`, `ghanta`, `thunder` |
 
 - Put loud hits and laughs in gaps between spoken lines or on a line's last word, never on its first words.
-- `mix.sh` sets the voice level and dips the effects under the words. `MUSIC=`, `FX=` and `GAIN=` change the balance. Measure the balance; check with speech-to-text (for example faster-whisper `small`) that the mix still gives the same words as the bare voice.
+- `mix.sh` sets the voice level. `NARR=`, `TALK=`, `GAP=` (dB), `MUSIC=`, `FX=` and `GAIN=` change the balance. After every mix run `python3 tools/balance.py voice-file` (each line: at least 11 dB difference, character lines at least 16) and check with speech-to-text that the words are still understood.
 - When the user sends another page's video as a sound reference: split voice and background with `tools/separate.py`, name the sounds with `tools/listen.py`, measure levels, hits and silences, tell the user in simple Hindi what that page does, then build the same feel with our own sounds. Say plainly that this is measuring, not hearing.
 - Users listen on phones: `LOW` in `sfx.py` adds upper harmonics to deep sounds.
 - Better weather sounds: vidIQ `vidiq_sound_effect_search` (free, `includeAudioUrls:true`, download with `curl -L`; the network must allow `mcp.vidiq.com`). Save as `sounds/<name>.wav`: `thunder_roll`=nature-distant-rolling-thunder-6244, `thunder_clap`=nature-thunder-clap-01, `thunder_storm`=nature-thunder-clap-storm-01, `wind`=nature-desert-wind-0725, `waves`=nature-rough-ocean-waves-6246, `fire`=nature-open-campfire-crackle-6250, `tremor`=boom-earthquake-sustained-tremor-3881. Without them `sfx.py` makes its own. Do not commit those files.
