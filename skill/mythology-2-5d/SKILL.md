@@ -25,6 +25,14 @@ Needs node, python3, ffmpeg and Playwright Chromium. No GPU needed.
 3. Cut the story into shots of 1.5-4 s. Never hold one framing longer than 4 s without a clear camera move.
 4. Check the story against a real source. Tell the user which parts are folk tradition and not in the scripture shown on screen. Never invent a verse or a chapter number.
 
+### When the user asks for a script
+The user makes the voice in ElevenLabs from it. Offer 4-5 topics first (Ramayan, Mahabharat, Purans; check the panchang for events in the next days), write only the chosen one. 60-90 s, about 180-210 Hindi words, simple spoken Hindi, `...` for pauses. Order the user chose (22 Dec 2026):
+1. A shocking true-to-the-story opening line, then a second line that makes it stranger.
+2. "क्यों?" and "जवाब थोड़ी ही देर में।"
+3. **Say where the story comes from, in the voice** (user's rule): "शिव पुराण के अनुसार...", "महाभारत के ... पर्व में...", or "लोककथा के अनुसार...". Search first; name a scripture only when a source confirms that this episode is in it, otherwise call it लोककथा. If one part is scripture and another folk tradition, say so separately. Also show it as a small on-screen tag for 3-4 s when it is spoken.
+4. The story in short lines with 2-4 spoken dialogues, one twist, then the answer to the question.
+5. A link to today (temple, festival, custom), who to send it to, follow, and a जय.
+
 ## 3. Files to change for a new reel
 - `web/story.json` - `total` seconds, `mark` (watermark, "" = none), `music`, `quiet`, `sfx` (see section 4), `lines` as `[start, end, text]` (demo voice only).
 - `web/story.js` - the shots. It ships as the worked example "Neelkanth"; rewrite the `S.push({...})` blocks, keep the imports.
