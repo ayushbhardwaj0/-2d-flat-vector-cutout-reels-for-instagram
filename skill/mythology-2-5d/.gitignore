@@ -1,0 +1,5 @@
+node_modules/
+out/
+voice/
+__pycache__/
+*.onnx

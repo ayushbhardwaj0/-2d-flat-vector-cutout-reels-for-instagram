@@ -1,0 +1,82 @@
+---
+name: mythology-2-5d
+description: Makes 9:16 Hindi mythology reels (1080x1920 MP4) in a 2.5D style - puffy jewelled 2D cut-out puppets (Mahadev, Parvati, Indra, Agni, Varun, asuras, Halahal demon) moving inside a real 3D world with crane, low-angle and zoom cameras, gradient Hindi pop titles and shock rings. Everything is drawn by code. Use when the user sends an MP3 + SRT or a story and asks for the 2.5D / 3D cut-out / नीलकंठ style reel. Not for the flat 2D or 3D toon styles (mythology-viral-kit, 3d-reel).
+---
+
+# Mythology 2.5D reels (नई 2.5D वाली skill)
+
+Characters are flat jointed puppets with embossed shading. The world (mountains, ocean, temple, planets, city) is real three.js 3D. Look at `examples/neelkanth_sheet.jpg` first: it shows the look to match.
+
+The user is non-technical. Reply in short, simple Hindi. Do not ask technical questions.
+
+## 1. Setup: always start from the latest version on GitHub
+The code and the newest guide live in the user's repo `ayushbhardwaj0/-2d-flat-vector-cutout-reels-for-instagram`, folder `skill/mythology-2-5d`. In a cloud session attach it with `add_repo` first (access `push` if the skill will be updated), then:
+```
+git clone --depth 1 https://github.com/ayushbhardwaj0/-2d-flat-vector-cutout-reels-for-instagram /home/user/reels-repo
+cd /home/user/reels-repo/skill/mythology-2-5d && ./setup.sh     # prints "ready"
+```
+If a clone is already there, `git pull` in it. Then read the repo's `SKILL.md`; where it differs from an installed copy, the repo's one wins. Make each reel in a copy of the folder, so the worked example stays intact.
+
+Needs node, python3, ffmpeg and Playwright Chromium. No GPU needed.
+
+## 2. Plan from the voice
+1. The voice is the user's own MP3 + SRT. SRT times drive the shots; total = voice length + about 0.5 s.
+2. `voice.py` is a free computer voice for demos only. Its model comes from huggingface.co (`rhasspy/piper-voices`, `hi/hi_IN/pratham/medium`), saved as `voice/pratham.onnx` and `voice/pratham.onnx.json`; it needs `pip install piper-tts`. Run `python3 voice.py pratham`, which writes `voice/voice_pratham.wav`.
+3. Cut the story into shots of 1.5-4 s. Never hold one framing longer than 4 s without a clear camera move.
+4. Check the story against a real source. Tell the user which parts are folk tradition and not in the scripture shown on screen. Never invent a verse or a chapter number.
+
+## 3. Files to change for a new reel
+- `web/story.json` - `total` seconds, `mark` (watermark, "" = none), `sfx` as `[name, time, volume, ...args]`, `lines` as `[start, end, text]` (demo voice only).
+- `web/story.js` - the shots. It ships as the worked example "Neelkanth"; rewrite the `S.push({...})` blocks, keep the imports.
+
+Everything else is the engine; change it only to add a character, a world or an effect.
+
+### Shot format
+```js
+S.push({t0:0,t1:3.2,in:'zoom',out:'whipY',make(){const s=mk();W.kailash(s.bg,'violet');const P=mkShiva(s.fg,{halo:'halo_shiva'});
+ return{...s,up(t,p){drive(t,[[0,[0,3,14],[0,8,0],40,0],[3.2,[0,7,24],[0,6,0],34,0]]);P.std(t);P.expr('open','calm','closed',false,t)}}},
+ titles:()=>[title([['महादेव','blue']],.3,1.6)]});
+```
+- `t` is seconds inside the shot; `title(words,t0,t1)` uses whole-video seconds. Shots must touch: each `t1` = next `t0`, last `t1` = `total`.
+- `s.bg` = 3D world (blurred by depth of field), `s.fg` = characters and effects.
+- `drive(t,[[time,[camX,camY,camZ],[lookX,lookY,lookZ],fov,roll],...])` moves the camera smoothly with slight hand sway.
+- Transitions: `whipX whipY zoom flashG flashB beam curtain none end`.
+- `p` per frame: `dof` blur, `sh=shake(t,amount)`, `bloom`, `gr=[r,g,b]`, `vig`, `zm`.
+- Title colours are the names defined in `web/titles.js`. 1-4 words, on the spoken word.
+
+### Characters
+1 world unit = 100 art units. A figure is about 9 units tall, feet at y=0, face near y=8.
+- `mkShiva(scene,opts)` - Mahadev with four arms, trishul, cup, snake; `P.neel.visible=true` shows the blue throat; `P.std(t)` is his idle.
+- `K.human(name,scene,order,{halo,scarf,skirtOnly,items})` for `parv` (with `skirtOnly:true`), `indra`, `agni`, `varun`, `asur`, `asurb`. Call `P.idle(t,{lean,stance,walk,walkSp})` every frame.
+- `P.arms[0|1].pose(shoulderDeg,elbowDeg,'open'|'fist')`; `reach(P,P.arms[0],x,y)` puts a hand on a point (call after `pose`); `P.look(x,y)`; `P.expr(eyes,brows,mouth,thirdEye,t)`.
+- Moods that exist: read the part names in `web/parts/meta.json` (for example devas have brows `fear`, mouths `closed shout scared`).
+- Effects: `K.glow ring flame puffs motes shadow`. Worlds: `W.kailash(bg,'violet'|'dusk'|'green') ocean mandara snake space planet rocks temple city`.
+
+### New character
+Draw it in `art/cast.py` like `deva()` or `asura()` (parts: head, eyes_*, pupil_*, brows_*, mouth_*, torso, uarm, farm_open, farm_fist, thigh, shin, skirt), add it to the table at the bottom and to `build_parts.sh`, then run `./build_parts.sh`. The neck must always visibly join head and body.
+
+## 4. Check, render, deliver
+```
+node still.js out/s 540 1.0 4.2 7.5     # stills at those seconds
+node render.js 270 9 4                  # quick moving preview, about 15 s
+node render.js 1080 30 4                # final picture, about 6 min for 36 s: run in the background
+./mix.sh voice.mp3 out/reel.mp4         # voice + effects + picture
+```
+Look at a still from every shot, and at a contact sheet of the preview for the transitions, before the final render. Check: faces not covered by titles, effects or flames; heads joined by necks; hands really touching what they hold; Hindi letters joined correctly; no empty or overexposed frames. After mixing, check size 1080x1920, length and sound level.
+
+Send the MP4 to the user, with one line on what did not work well.
+
+## 5. Rules
+- No background music. No whoosh or ting on cuts. Effects only at key story moments (`boom water roar crack bell conch`), about one every 8-10 s at most. The example is denser than this; do not copy its count.
+- Show deities with respect: never comic.
+- Do not copy another page's characters, pictures, logo or watermark. Style and camera ideas are fine.
+- Never commit the user's voice files, or any key or personal detail.
+
+## 6. Keep GitHub up to date
+The user wants every improvement to this skill saved on GitHub, so they never re-upload it. When a character, world, effect, fix or rule is added or changed:
+1. Put it in `skill/mythology-2-5d` in the repo, and update this `SKILL.md` if the way of working changed.
+2. Check it with a still or the 270px preview.
+3. Commit only that folder and push to `main`. Never force-push. Leave the other skills in the repo alone.
+4. Tell the user in one Hindi line what was updated.
+
+Do not push finished videos, voices or one-off story files unless the user asks.

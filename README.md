@@ -20,3 +20,8 @@ npx remotion render src/index.ts StoryVideo out/reel.mp4 --codec h264 --crf 20
 ```
 
 `src/scenes.royal-sample.tsx` is the 12 s royal-style test; `src/scenes.example.tsx` is the original Vishnu example.
+
+## 2.5D style (`skill/mythology-2-5d`)
+Puffy cut-out puppets inside a real three.js 3D world, with its own code and guide in that folder.
+
+![2.5D example](skill/mythology-2-5d/examples/neelkanth_sheet.jpg)

@@ -1,0 +1,8 @@
+// node render.js width fps workers [t0 t1] -> out/video_<w>.mp4  (picture only)
+const {chromium}=require('playwright'),{spawn,execSync}=require('child_process'),fs=require('fs'),sv=require('./serve');
+(async()=>{const[W,F,N,A=0,B=JSON.parse(fs.readFileSync('web/story.json')).total]=process.argv.slice(2).map(Number);const s=await sv();const tot=Math.round((B-A)*F),part=Math.ceil(tot/N);const t0=Date.now();let done=0;
+ await Promise.all([...Array(N)].map(async(_,k)=>{const a=k*part,b=Math.min(tot,a+part);const br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await br.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.goto(`http://127.0.0.1:${s.address().port}/?w=${W}`);await p.waitForFunction('window.ready',{timeout:90000});
+  const ff=spawn('ffmpeg',['-y','-v','error','-f','image2pipe','-c:v','mjpeg','-framerate',F,'-i','-','-c:v','libx264','-preset','fast','-crf','16','-pix_fmt','yuv420p','-threads','2',`out/seg_${W}_${k}.mp4`],{stdio:['pipe','inherit','inherit']});
+  for(let i=a;i<b;i++){const d=await p.evaluate(t=>{const i=frame(t);free(i-1);return grab(.96)},A+i/F);if(!ff.stdin.write(Buffer.from(d,'base64')))await new Promise(r=>ff.stdin.once('drain',r));if(++done%60==0)console.log(done+'/'+tot,((Date.now()-t0)/1000|0)+'s')}
+  ff.stdin.end();await new Promise(r=>ff.on('close',r));await br.close()}));
+ fs.writeFileSync(`out/l_${W}.txt`,[...Array(N)].map((_,k)=>`file 'seg_${W}_${k}.mp4'`).join('\n'));execSync(`ffmpeg -y -v error -f concat -safe 0 -i out/l_${W}.txt -c copy out/video_${W}.mp4`);console.log('done',(Date.now()-t0)/1000|0,'s');s.close()})();
