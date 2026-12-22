@@ -1,6 +1,6 @@
 ---
 name: mythology-2-5d
-description: Makes 9:16 Hindi mythology reels (1080x1920 MP4) in a 2.5D style - puffy jewelled 2D cut-out puppets (Mahadev, Parvati, Indra, Agni, Varun, asuras, Halahal demon) moving inside a real 3D world with crane, low-angle and zoom cameras, gradient Hindi pop titles and shock rings. Everything is drawn by code. Use when the user sends an MP3 + SRT or a story and asks for the 2.5D / 3D cut-out / नीलकंठ style reel. Not for the flat 2D or 3D toon styles (mythology-viral-kit, 3d-reel).
+description: Makes 9:16 Hindi mythology reels (1080x1920 MP4) in a 2.5D style - puffy jewelled 2D cut-out puppets (Mahadev, Parvati, Brahma, Vishnu, Lakshmi, Saraswati, Dattatreya, Mata Anasuya, infants, rishis, sadhus, Indra, Agni, Varun, asuras, Halahal demon) moving inside a real 3D world with crane, low-angle and zoom cameras, gradient Hindi pop titles and shock rings. Everything is drawn by code. Use when the user sends an MP3 + SRT or a story and asks for the 2.5D / 3D cut-out / नीलकंठ style reel. Not for the flat 2D or 3D toon styles (mythology-viral-kit, 3d-reel).
 ---
 
 # Mythology 2.5D reels (नई 2.5D वाली skill)
@@ -58,10 +58,18 @@ S.push({t0:0,t1:3.2,in:'zoom',out:'whipY',make(){const s=mk();W.kailash(s.bg,'vi
 - `K.human(name,scene,order,{halo,scarf,skirtOnly,items})` for `parv` (with `skirtOnly:true`), `indra`, `agni`, `varun`, `asur`, `asurb`. Call `P.idle(t,{lean,stance,walk,walkSp})` every frame.
 - `P.arms[0|1].pose(shoulderDeg,elbowDeg,'open'|'fist')`; `reach(P,P.arms[0],x,y)` puts a hand on a point (call after `pose`); `P.look(x,y)`; `P.expr(eyes,brows,mouth,thirdEye,t)`.
 - Moods that exist: read the part names in `web/parts/meta.json` (for example devas have brows `fear`, mouths `closed shout scared`).
-- Effects: `K.glow ring flame puffs motes shadow`. Worlds: `W.kailash(bg,'violet'|'dusk'|'green') ocean mandara snake space planet rocks temple city`.
+- Effects: `K.glow ring flame puffs motes shadow`. Worlds: `W.kailash(bg,'violet'|'dusk'|'green') ocean mandara snake space planet rocks temple city ashram(bg,'day'|'gold'|'night'|'storm') girnar`.
+
+Ready people, all from `web/lib.js` (import what you need):
+- `god(scene,'brahma'|'vishnu'|'shiva'|'datta',order,x,z)` - call `P.go(t,{talk:true|false})` every frame. Dattatreya has three faces and six hands with their items.
+- `devi(scene,'anas'|'laks'|'saras'|'parv',order,x,z,{halo})` - `idle`, `pose`, `expr(eyes,'soft'|'fear',mouth,0,t)`. Sitting: `{skirt:'anas_seat',hy:1.5}`.
+- `nam(P,k)` joined palms (pranam) for `anas laks saras parv indra agni varun`; `say(t)` talking mouth for spoken lines; `items({r:'kamandal'})` puts something in a hand (`l`,`r`), `upright(arm)` keeps it straight (call after `pose`).
+- `K.human('atri'|'sad1'|'sad2'|'sad3',...)` rishi and sadhus, brows `calm angry`. `babies(s)` or `K.baby('babyb'|'babyv'|'babys',...)` infants, `cradle(s)`, `tula(s,order)` scales, `beam(scene)` light beam.
+- Items: `chakra shankh kamandal damruh trishul padma veda mala bowl milk paduka jhula_b jhula_f tula_beam tula_pan`. Halos: `halo_red halo_blue halo_deva halo_parv halo_shiva`.
+- Three gods need a camera about 33 away (x spacing 4.4) to fit in the frame; one figure waist-up needs 13-15; a face 9-11.
 
 ### New character
-Draw it in `art/cast.py` like `deva()` or `asura()` (parts: head, eyes_*, pupil_*, brows_*, mouth_*, torso, uarm, farm_open, farm_fist, thigh, shin, skirt), add it to the table at the bottom and to `build_parts.sh`, then run `./build_parts.sh`. The neck must always visibly join head and body.
+Draw it in `art/cast2.py` (newest examples) or like `deva()` or `asura()` in `art/cast.py` (parts: head, eyes_*, pupil_*, brows_*, mouth_*, torso, uarm, farm_open, farm_fist, thigh, shin, skirt), add it to the table at the bottom and to `build_parts.sh`, then run `./build_parts.sh`. The neck must always visibly join head and body.
 
 **Goddesses and gentle women** (user's correction, 22 Dec 2026: the first Parvati "looked like a rakshas"): never draw them with `body.head()`. Use `art/devi.py`: `skin=use(SKIN)`, `hair_back`, `head`, `face_set`, as `parvati()` in `art/cast.py` does. Soft V chin, bright warm skin with soft shading, big lotus eyes, thin brows, small nose, small smiling lips, hair close to the face with flowers. Always look at a close-up of the face before rendering.
 
@@ -102,7 +110,7 @@ Reference the user chose (three reels of one mythology page, measured 22 Dec 202
 ```
 node still.js out/s 540 1.0 4.2 7.5     # stills at those seconds
 node render.js 270 9 4                  # quick moving preview, about 15 s
-node render.js 1080 30 4                # final picture, about 6 min for 36 s: run in the background
+node render.js 1080 30 4                # final picture, about 10 s of work per second of reel, 4 workers: run in the background
 ./mix.sh voice.mp3 out/reel.mp4         # voice + score + effects + picture
 ```
 Look at a still from every shot, and at a contact sheet of the preview for the transitions, before the final render. Check: faces not covered by titles, effects or flames; heads joined by necks; hands really touching what they hold; Hindi letters joined correctly; no empty or overexposed frames. After mixing, check size 1080x1920, length and sound level.

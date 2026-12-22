@@ -30,7 +30,7 @@ export class Puppet{
  face(set){for(const k in this.f)this.f[k].visible=false;for(const s of set)if(this.f[s])this.f[s].visible=true}
 }
 const HY=-292;
-export function human(k,scene,order,o={}){const P=new Puppet(k,scene,order),sk=!!o.skirtOnly;
+export function human(k,scene,order,o={}){const P=new Puppet(k,scene,order),sk=!!o.skirtOnly;P.hy=o.hy??3.83;P.hip.position.y=P.hy;
  if(o.halo){P.halo=P.joint(null,0,o.haloY||-400,-.7);P.part(o.halo,P.halo)}
  P.chest=P.joint(null,0,0);
  if(o.scarf){P.sc=[P.joint(P.chest,-70,-230,-.45),P.joint(P.chest,70,-230,-.45)];P.part('scarfL',P.sc[0],{bend:[.32,3.2,1.5,0]});P.part('scarfR',P.sc[1],{bend:[.32,3.0,1.5,2]});P.sc2=[P.joint(null,-70,-20,-.4),P.joint(null,70,-20,-.4)];P.part('scarfL',P.sc2[0],{bend:[.32,2.8,1.5,1]});P.part('scarfR',P.sc2[1],{bend:[.32,3.1,1.5,3]})}
@@ -38,8 +38,10 @@ export function human(k,scene,order,o={}){const P=new Puppet(k,scene,order),sk=!
  P.arms=[];const mk=(sx,hand,z,y=-246,par=P.chest,xx=102)=>{const u=P.joint(par,sx*xx,y,z),f=P.joint(u,0,128,.03);const hold=P.joint(f,0,142,.02);return{u,f,sx,hand,hold}};
  const draw=a=>{a.parts={};a.item=o.items&&o.items(P,a);a.pf={};for(const h of['open','fist'])a.pf[h]=P.part(`${k}_farm_${h}`,a.f,{flip:a.sx});P.part(k+'_uarm',a.u,{flip:a.sx});a.pose=(s,e,h)=>{a.u.rotation.z=a.sx*s*Math.PI/180;a.f.rotation.z=a.sx*e*Math.PI/180;a.pf.open.visible=h=='open';a.pf.fist.visible=h!='open'};a.pose(20,20,a.hand)};
  if(o.four){P.back=[mk(-1,'open',-.2,-232),mk(1,'fist',-.2,-232)];P.back[0].id='bl';P.back[1].id='br';P.back.forEach(draw)}
+ if(o.six){P.back=[mk(-1,'fist',-.24,-228),mk(1,'fist',-.24,-228),mk(-1,'fist',-.2,-238),mk(1,'fist',-.2,-238)];P.back.forEach((a,i)=>a.id='b'+i);P.back.forEach(draw)}
  if(!sk){P.legs=[-1,1].map(sx=>{const h=P.joint(null,sx*40,0),kn=P.joint(h,sx*4,186);P.part(k+'_shin',kn,{flip:sx});return{h,kn,sx}});P.legs.forEach(l=>P.part(k+'_thigh',l.h,{flip:l.sx}))}
- P.part(k+'_torso',P.chest); P.part(k+'_skirt',null,{bend:sk?[.05,2,1,0]:[.05,2.4,1,0]});
+ P.part(k+'_torso',P.chest); P.part(o.skirt||k+'_skirt',null,{bend:sk?[.05,2,1,0]:[.05,2.4,1,0]});
+ P.sides=(o.sides||[]).map((q,i)=>{const sx=i?1:-1,j=P.joint(P.chest,sx*(o.sideX||80),HY+4,-.05);j.scale.set(.84*sx,.95,1);j.sx=sx;for(const n of['head','eyes_open','pupil_open','brows_calm','mouth_closed'])if(META[q+'_'+n]){const m=P.part(q+'_'+n,j);if(n=='pupil_open')m.position.x+=.035}return j});
  P.head=P.joint(P.chest,0,HY,.12);P.part(k+'_head',P.head);P.f={};
  for(const n in META)if(n.startsWith(k+'_eyes_')||n.startsWith(k+'_brows_')||n.startsWith(k+'_mouth_')){const s=n.slice(k.length+1);P.f[s]=P.part(n,P.head);if(s.startsWith('eyes_')){const pn=n.replace('eyes','pupil');if(META[pn])P.f[s.replace('eyes','pupil')]=P.part(pn,P.head)}}
  if(k=='shiva'){P.f.eye3=P.part('shiva_eye3',P.head);P.f.eye3c=P.part('shiva_eye3c',P.head);P.neel=P.part('shiva_neel',P.head);P.naag=P.joint(P.chest,0,HY,.16);P.part('shiva_naag',P.naag,{bend:[.05,1.8,1,0]});P.neel.visible=false}
@@ -47,9 +49,17 @@ export function human(k,scene,order,o={}){const P=new Puppet(k,scene,order),sk=!
  P.look=(x,y)=>{for(const s in P.f)if(s.startsWith('pupil')){const m=P.f[s];m.userData.b=m.userData.b||m.position.clone();m.position.x=m.userData.b.x+x*.05;m.position.y=m.userData.b.y+y*.035}};
  P.expr=(eye,brow,mouth,third,t=0,bl=true)=>{const e=bl&&P.f.eyes_closed&&((t+order*.7)%2.7)<.11?'closed':eye;P.face([`eyes_${e}`,`pupil_${e}`,`brows_${brow}`,`mouth_${mouth}`,third?'eye3':'eye3c'])};
  /* idle: breathing bob + slow march, like a hand-animated puppet */
- P.idle=(t,o2={})=>{const a=o2.amp??1,ph=order*1.3,s=o2.sp??1;P.u.uT.value=t;P.hip.position.y=3.83+Math.sin(t*3.2*s+ph)*.05*a-(o2.crouch||0);P.hip.rotation.z=Math.sin(t*1.6*s+ph)*.018*a+(o2.lean||0);P.chest.rotation.z=Math.sin(t*1.6*s+ph+.6)*.022*a;P.chest.scale.y=1+Math.sin(t*3.2*s+ph)*.008*a;P.head.rotation.z=Math.sin(t*1.5*s+ph+1.2)*.035*a+(o2.head||0);
+ P.idle=(t,o2={})=>{const a=o2.amp??1,ph=order*1.3,s=o2.sp??1;P.u.uT.value=t;P.hip.position.y=P.hy+Math.sin(t*3.2*s+ph)*.05*a-(o2.crouch||0);P.hip.rotation.z=Math.sin(t*1.6*s+ph)*.018*a+(o2.lean||0);P.chest.rotation.z=Math.sin(t*1.6*s+ph+.6)*.022*a;P.chest.scale.y=1+Math.sin(t*3.2*s+ph)*.008*a;P.head.rotation.z=Math.sin(t*1.5*s+ph+1.2)*.035*a+(o2.head||0);P.sides.forEach(j=>j.rotation.z=P.head.rotation.z);
   if(P.halo)P.halo.rotation.z=t*.25;if(P.legs){const st=o2.stance??14;P.legs.forEach((l,i)=>{const m=Math.max(0,Math.sin(t*(o2.walkSp||0)+i*Math.PI))*(o2.walk||0);l.h.rotation.z=l.sx*(st/57)-l.sx*m*.35;l.kn.rotation.z=-l.sx*(st/57)*.9+l.sx*m*.5;l.h.position.y=m*.35;l.kn.scale.y=1-m*.18});
    P.hip.position.y-=(1-Math.cos(st/57))*2.}};
+ return P}
+/* sitting infant: 'babyb' | 'babyv' | 'babys'. pose with P.idle(t,{wave}), P.expr(eyes,mouth,t) */
+export function baby(k,scene,order,sc=.8){const P=new Puppet(k,scene,order);P.hip.position.y=.45;P.root.scale.setScalar(sc);
+ const b=P.part(k+'_body',null,{bend:[.02,2,1,0]});P.arms=[-1,1].map(sx=>{const j=P.joint(null,sx*50,-140,.05);P.part(k+'_arm',j,{flip:sx});return{u:j,sx}});P.head=P.joint(null,0,-158,.1);P.part(k+'_head',P.head);P.f={};
+ for(const n in META)for(const q of['_eyes_','_pupil_','_brows_','_mouth_'])if(n.startsWith(k+q))P.f[n.slice(k.length+1)]=null;for(const q of['eyes','pupil','brows','mouth'])for(const n in P.f)if(n.startsWith(q))P.f[n]=P.part(k+'_'+n,P.head);
+ P.expr=(e,m,t=0)=>{if(e!='closed'&&((t+order*.6)%2.4)<.11)e='closed';P.face(['eyes_'+e,'pupil_'+e,'brows_soft','mouth_'+m])};P.expr('open','closed');
+ P.look=(x,y)=>{for(const n in P.f)if(n.startsWith('pupil')){const m=P.f[n];m.userData.b=m.userData.b||m.position.clone();m.position.x=m.userData.b.x+x*.06;m.position.y=m.userData.b.y+y*.04}};
+ P.idle=(t,{wave=1,sp=1}={})=>{const q=order*1.7;P.u.uT.value=t;P.hip.position.y=.45+Math.abs(Math.sin(t*2.6*sp+q))*.05*wave;P.hip.rotation.z=Math.sin(t*2.6*sp+q)*.04*wave;P.head.rotation.z=Math.sin(t*2*sp+q+1)*.09*wave;P.arms.forEach((a,i)=>a.u.rotation.z=a.sx*(.35+wave*(.55+.6*Math.sin(t*5*sp+q+i*2))))};
  return P}
 /* ---------- fx ---------- */
 const FV=`varying vec2 vU;void main(){vU=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;

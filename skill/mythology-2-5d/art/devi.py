@@ -41,7 +41,7 @@ def head(k,skin,H,crown=None,neckw=22,nath=True):
         p.shape(skia.Op(ell(-12,-61,8),ell(-12,-61,6.5),skia.PathOp.kDifference_PathOp),GOLD,puff=2,line=.8); p.shape(ell(-14,-53.5,2.2),RUBY,puff=2,line=.8)
     p.save()
 def svg_bell(x,y): return smooth([(x-4,y-8),(x+4,y-8),(x+10,y+4),(x+12,y+12),(x,y+14),(x-12,y+12),(x-10,y+4)],k=.9)
-def eyes(name,state='open',y=-109,x=30,w=23,iris='#6B3414',kajal='#2A1018',lid='#F2A98E',sc=5):
+def eyes(name,state='open',y=-109,x=30,w=23,iris='#6B3414',kajal='#2A1018',lid='#F2A98E',sc=5,lash=True):
     p=Part(name,-85,-165,85,-65,sc); pu=Part(name.replace('eyes','pupil'),-85,-165,85,-65,sc) if state!='closed' else None
     h={'open':13,'wide':15.5,'closed':0}[state]
     for sx in(-1,1):
@@ -58,7 +58,8 @@ def eyes(name,state='open',y=-109,x=30,w=23,iris='#6B3414',kajal='#2A1018',lid='
         q=Q(0,-1.5); r=11.8 if state=='open' else 11
         pu.c.save(); pu.c.clipPath(e,True); pu.shape(ell(*q,r),iris,puff=r*.8,line=1.4,ink='#2a0f10',grain=0); pu.flat(ell(q[0],q[1]+r*.45,r*.62,r*.36),'#E39A4A',.6,1.5); pu.flat(ell(*q,r*.48),'#140608'); pu.flat(ell(q[0]-r*.32,q[1]-r*.38,r*.3),'#ffffff'); pu.flat(ell(q[0]+r*.34,q[1]+r*.36,r*.15),'#ffffff',.85); pu.c.restore()
         p.flat(tube([Q(-w-1.5,5),Q(-w*.5,-h*.68),Q(w*.15,-h*1.06),Q(w*.75,-h*.68),Q(w*1.32,-9)],1.6,1.6,34,3.6),kajal); p.flat(tube([Q(-w,5),Q(-w*.3,h*.78),Q(w*.45,h*.6),Q(w*1.05,-4)],.8,1.2,24,1),kajal,.85)
-        for u,l in((.62,5),(.86,6),(1.08,6)): p.line([Q(w*u,-h*(1.0-u*.42)),Q(w*u+l*.9,-h*(1.0-u*.42)-l*.8)],kajal,1.4)
+        if lash:
+         for u,l in((.62,5),(.86,6),(1.08,6)): p.line([Q(w*u,-h*(1.0-u*.42)),Q(w*u+l*.9,-h*(1.0-u*.42)-l*.8)],kajal,1.4)
     p.save(); pu and pu.save()
 def brows(name,col,mood='soft',y=-137,sc=5):
     p=Part(name,-85,-185,85,-95,sc); s={'soft':[(12,1),(26,-7),(41,-8),(56,2)],'fear':[(11,-8),(26,-9),(42,-4),(55,6)],'angry':[(9,8),(26,-1),(42,-9),(57,-6)]}[mood]
