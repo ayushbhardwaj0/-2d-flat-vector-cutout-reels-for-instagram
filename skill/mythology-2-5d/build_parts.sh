@@ -5,4 +5,5 @@ python3 art/shiva.py & for x in parv indra agni; do python3 art/cast.py $x & don
 for x in varun asur asurb misc; do python3 art/cast.py $x & done; wait
 printf '%s\n' laks saras anas brahma vishnu datta items atri sad1 sad2 sad3 joins babies | xargs -P4 -I{} python3 art/cast2.py {}
 python3 art/cast2.py males   # always last: gentle eyes and brows for the male gods and rishis
+printf '%s\n' hanu tulsi budh pret boy | xargs -P4 -I{} python3 art/cast3.py {}
 python3 meta.py

@@ -57,7 +57,7 @@ def tilak(p,kind):
     elif kind=='vishnu': p.stroke(smooth([(-9,-178),(-7,-146),(0,-136),(7,-146),(9,-178)],closed=False),'#FFF3D0',4.5); p.line([(0,-172),(0,-144)],RUBY,3.6)
     else: p.shape(ell(0,-158,6,9),'#F08A2C',puff=3,line=.8)
 def rishi(k,skin,hair,cloth,sash,tl,full=True):
-    s=devi.use(skin); p=Part(k+'_head',-140,-420,140,90,3.2); curls(p,hair,lo=-140,hi=20,n=7,w=18); soft=k=='atri'; devi.soft_head(p,s,hair,'#C87A5A',ear=False) if soft else head(p,s,jaw=.98,ears=True,ear=None,lip='#B8566A')
+    s=devi.use(skin); p=Part(k+'_head',-140,-420,140,90,3.2); curls(p,hair,lo=-140,hi=20,n=7,w=18); soft=k in('atri','tulsi','budh'); devi.soft_head(p,s,hair,'#C87A5A',ear=False) if soft else head(p,s,jaw=.98,ears=True,ear=None,lip='#B8566A')
     for i in range(-6,7): p.shape(tube([(i*9,-196+abs(i)*4.6),(i*6,-214),(i*3,-222)],15,9,14),hair,puff=6,line=1.2)
     bun(p,hair); beard(p,hair,True)
     for i in range(-3,4): p.tuft(i*8,-6-abs(i)*5,90-i*6,58-abs(i)*7,15,hair,curl=(-1)**i*3,line=1.3)

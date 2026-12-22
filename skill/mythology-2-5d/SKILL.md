@@ -58,7 +58,11 @@ S.push({t0:0,t1:3.2,in:'zoom',out:'whipY',make(){const s=mk();W.kailash(s.bg,'vi
 - `K.human(name,scene,order,{halo,scarf,skirtOnly,items})` for `parv` (with `skirtOnly:true`), `indra`, `agni`, `varun`, `asur`, `asurb`. Call `P.idle(t,{lean,stance,walk,walkSp})` every frame.
 - `P.arms[0|1].pose(shoulderDeg,elbowDeg,'open'|'fist')`; `reach(P,P.arms[0],x,y)` puts a hand on a point (call after `pose`); `P.look(x,y)`; `P.expr(eyes,brows,mouth,thirdEye,t)`.
 - Moods that exist: read the part names in `web/parts/meta.json` (for example devas have brows `fear`, mouths `closed shout scared`).
-- Effects: `K.glow ring flame puffs motes shadow`. Worlds: `W.kailash(bg,'violet'|'dusk'|'green') ocean mandara snake space planet rocks temple city ashram(bg,'day'|'gold'|'night'|'storm') girnar`.
+- Effects: `K.glow ring flame puffs motes shadow`. Worlds: `W.kailash(bg,'violet'|'dusk'|'green') ocean mandara snake space planet rocks temple city ashram(bg,'day'|'gold'|'night'|'storm') girnar banyan(bg,x,z,'day'|'night') room(bg,warm)`. `W.ashram(bg,mode,{huts:false})` gives an empty forest.
+
+More people from `web/people3.js`: `hanu(s,order,x,z,scale)` (gada, tail, halo; `go(t,{eye,brow,mouth,nam})`), `ghost(...)` (a thirsty preta: `go(t,{eye:'open|wide',brow:'sad|fear|angry',mouth:'closed|open|scared',shake,arms,look})`), `tulsi`, `baba` (old man, shawl and stick), `boy` (in bed: `cover pray e b`), `stream` (poured water), `dark` (silhouette).
+
+`cutvoice.py in.mp3 out.wav [--echo 28.2-30.2,33.5-39.9]` shortens long pauses, speeds the voice up 5%, puts an echo on the listed seconds of the original (ghosts, voices from the sky), and writes `voice/map.json` with old and new line times. Use the new times for `lines` in story.json.
 
 Ready people, all from `web/lib.js` (import what you need):
 - `god(scene,'brahma'|'vishnu'|'shiva'|'datta',order,x,z)` - call `P.go(t,{talk:true|false})` every frame. Dattatreya has three faces and six hands with their items.
