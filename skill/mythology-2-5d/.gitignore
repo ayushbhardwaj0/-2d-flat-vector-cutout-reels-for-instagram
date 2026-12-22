@@ -3,3 +3,4 @@ out/
 voice/
 __pycache__/
 *.onnx
+sounds/

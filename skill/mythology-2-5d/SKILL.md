@@ -26,7 +26,7 @@ Needs node, python3, ffmpeg and Playwright Chromium. No GPU needed.
 4. Check the story against a real source. Tell the user which parts are folk tradition and not in the scripture shown on screen. Never invent a verse or a chapter number.
 
 ## 3. Files to change for a new reel
-- `web/story.json` - `total` seconds, `mark` (watermark, "" = none), `sfx` as `[name, time, volume, ...args]`, `lines` as `[start, end, text]` (demo voice only).
+- `web/story.json` - `total` seconds, `mark` (watermark, "" = none), `sfx` as `[name, start, peak volume 0-1, ...args]` (see section 4), `lines` as `[start, end, text]` (demo voice only).
 - `web/story.js` - the shots. It ships as the worked example "Neelkanth"; rewrite the `S.push({...})` blocks, keep the imports.
 
 Everything else is the engine; change it only to add a character, a world or an effect.
@@ -55,7 +55,28 @@ S.push({t0:0,t1:3.2,in:'zoom',out:'whipY',make(){const s=mk();W.kailash(s.bg,'vi
 ### New character
 Draw it in `art/cast.py` like `deva()` or `asura()` (parts: head, eyes_*, pupil_*, brows_*, mouth_*, torso, uarm, farm_open, farm_fist, thigh, shin, skirt), add it to the table at the bottom and to `build_parts.sh`, then run `./build_parts.sh`. The neck must always visibly join head and body.
 
-## 4. Check, render, deliver
+## 4. Sound design (`sfx.py`, all sounds listed there with their arguments)
+Never deliver a plain voice. Every scene needs its own ambience, plus an instrument or a hit that fits the meaning:
+
+| Scene | Sounds |
+|---|---|
+| Anger, third eye, curse | `thunder` (near=1 is a sharp crack), `storm`, `rumble`, `damru`, `boom` |
+| Mahadev enters, Kailash | `wind`, `damru`, `ghanta`, `tanpura` |
+| Asura laughing, pride | `laugh` in a gap between spoken lines |
+| Demon, danger | `roar`, `storm`, `rumble` |
+| Fear | `heartbeat`, `wind`, far `thunder` (near .4) |
+| Sea, churning, group effort | `ocean`, `water`, `dhol`, `manjira` |
+| Fire, destruction | `fire`, `crack`, `rumble` |
+| Scripture, temple, prayer | `tanpura`, `ghanta`, `page`, soft `manjira` |
+| Goddess, tenderness, blessing | `ghungroo`, `tanpura`, `shimmer`, `bell` |
+| Victory, जयकारा, finale | `conch`, `dhol`, `damru`, `manjira`, `ghanta`, `thunder` |
+
+- Put loud hits and laughs in gaps between spoken lines or on a line's last word, never on its first words.
+- `mix.sh` sets the voice level and dips the effects under the words. While someone speaks the effects should sit about 4-8 dB below the voice, and rise above it in the gaps. Measure this; check with speech-to-text (for example faster-whisper `small`) that the mix still gives the same words as the bare voice.
+- Users listen on phones: `LOW` in `sfx.py` adds upper harmonics to deep sounds.
+- Better weather sounds: vidIQ `vidiq_sound_effect_search` (free, `includeAudioUrls:true`, download with `curl -L`; the network must allow `mcp.vidiq.com`). Save as `sounds/<name>.wav`: `thunder_roll`=nature-distant-rolling-thunder-6244, `thunder_clap`=nature-thunder-clap-01, `thunder_storm`=nature-thunder-clap-storm-01, `wind`=nature-desert-wind-0725, `waves`=nature-rough-ocean-waves-6246, `fire`=nature-open-campfire-crackle-6250, `tremor`=boom-earthquake-sustained-tremor-3881. Without them `sfx.py` makes its own. Do not commit those files.
+
+## 5. Check, render, deliver
 ```
 node still.js out/s 540 1.0 4.2 7.5     # stills at those seconds
 node render.js 270 9 4                  # quick moving preview, about 15 s
@@ -66,13 +87,13 @@ Look at a still from every shot, and at a contact sheet of the preview for the t
 
 Send the MP4 to the user, with one line on what did not work well.
 
-## 5. Rules
-- No background music. No whoosh or ting on cuts. Effects only at key story moments (`boom water roar crack bell conch`), about one every 8-10 s at most. The example is denser than this; do not copy its count.
+## 6. Rules
+- Sound must be rich in this style (user's request, 22 Dec 2026): see section 4. Still no whoosh or ting on every cut or caption.
 - Show deities with respect: never comic.
 - Do not copy another page's characters, pictures, logo or watermark. Style and camera ideas are fine.
 - Never commit the user's voice files, or any key or personal detail.
 
-## 6. Keep GitHub up to date
+## 7. Keep GitHub up to date
 The user wants every improvement to this skill saved on GitHub, so they never re-upload it. When a character, world, effect, fix or rule is added or changed:
 1. Put it in `skill/mythology-2-5d` in the repo, and update this `SKILL.md` if the way of working changed.
 2. Check it with a still or the 270px preview.
