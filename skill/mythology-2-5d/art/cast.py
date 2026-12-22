@@ -87,19 +87,9 @@ def asura(k,skin,cloth,sash,hair,horn,iris):
     face_set(k,skin,'#1A0A14',iris,'#5A1F3A',hx(skin)*.6,moods=('angry','wide'),brm=('angry','fear'),mo=('closed','shout'),fang=True,white='#FFE9A8')
     male_torso(k,skin,cloth,sash,EMER); arm(k,skin,gold_bands(EMER),w=1.12); leg(k,skin,None,cloth); dhoti(k,cloth,gem=EMER,sash=sash)
 def parvati():
-    k='parv'; SKN='#F2B98C'; H='#2A1424'; S=['#E0305E','#F0587E']; G2='#12A06A'
-    p=Part(k+'_hairL',-200,-260,200,330,2.2)
-    for sx in(-1,1):
-        for i in range(8): x=sx*(8+i*11); pts=[(x,-190),(sx*(60+i*8),-90),(sx*(58+i*11),40),(sx*(40+i*14),210+20*(i%2))]; p.shape(tube(pts,32,3,40),H,puff=13); p.line([(a+3,b) for a,b in pts],'#7a4a6a',1.2,.5)
-    p.save()
-    p=Part(k+'_head',-140,-400,140,60,4)
-    f=head(p,SKN,jaw=.9,neckw=25)
-    for sx in(-1,1): p.shape(smooth([(0,-222),(sx*46,-206),(sx*70,-160),(sx*70,-104),(sx*58,-138),(sx*34,-176),(0,-196)]),H,puff=11)
-    for k2 in range(1,7): [p.line([(0,-208+0),(sx*k2*6,-200+k2*2),(sx*(20+k2*7),-184+k2*9)],'#7a4a6a',1,.45) for sx in(-1,1)]
-    p.shape(tube([(0,-222),(0,-194)],7,4),RUBY,puff=3,line=1); p.beads([(-52,-176),(-26,-192),(0,-190),(26,-192),(52,-176)],3.6,PEARL); p.gem(0,-176,7.5,RUBY,ry=9); p.shape(ell(0,-160,4),PEARL,puff=3,line=1)
-    crown(p,h=.9); p.shape(ell(0,-148,6.5),RUBY,puff=5,line=1.2)
-    p.shape(skia.Op(ell(-17,-60,12),ell(-17,-60,9.4),skia.PathOp.kDifference_PathOp),GOLD,puff=2,line=1); p.shape(ell(-22,-50,3),RUBY,puff=3,line=1); p.save()
-    face_set(k,SKN,H,'#5A2A10','#D22A50','#C97A9A',('open','closed','wide'),('soft','fear'),('closed','open'))
+    import devi
+    k='parv'; SKN=devi.use(devi.SKIN); H='#2A1424'; S=['#E0305E','#F0587E']; G2='#12A06A'
+    devi.hair_back(k,H); devi.head(k,SKN,H,lambda p:crown(p,h=.9)); devi.face_set(k,H)
     p=Part(k+'_torso',-140,-330,140,60,3.2)
     t=smooth([(0,-300),(28,-292),(60,-280),(92,-264),(100,-234),(84,-190),(66,-130),(56,-90),(70,-30),(84,24),(0,32),(-84,24),(-70,-30),(-56,-90),(-66,-130),(-84,-190),(-100,-234),(-92,-264),(-60,-280),(-28,-292)]); p.shape(t,SKN,puff=36)
     p.clip(t); b=smooth([(-104,-268),(-46,-262),(0,-236),(46,-262),(104,-268),(100,-190),(74,-138),(0,-128),(-74,-138),(-100,-190)]); p.shape(b,G2,puff=26); 

@@ -89,10 +89,10 @@ def hand(p,skin,kind,x=0,y=0):
         p.shape(tube([(x-20,y+12),(x-8,y+22),(x+8,y+21)],12,9),skin,puff=6,line=1.8)
 def arm(name,skin,bands,sleeve=None,hands=('open','fist'),w=1.0,forearm_extra=None):
     p=Part(name+'_uarm',-60,-50,60,160,3); s=smooth([(-22*w,-14),(0,-30),(25*w,-12),(27*w,30),(20*w,80),(17*w,130),(0,140),(-17*w,130),(-21*w,80),(-26*w,30)],k=1.0)
-    p.shape(s,skin,puff=17); p.hatch(s,hx(skin)*.5,26,.7,.25); bands(p,'u',w); p.save()
+    p.shape(s,skin,puff=17); skin in SOFT or p.hatch(s,hx(skin)*.5,26,.7,.25); bands(p,'u',w); p.save()
     for h in hands:
         p=Part(f'{name}_farm_{h}',-70,-40,70,210,3.4); hand(p,skin,h,0,120)
-        s=smooth([(-17*w,-8),(0,-18),(17*w,-8),(21*w,25),(16*w,80),(13*w,122),(0,127),(-13*w,122),(-15*w,80),(-20*w,25)],k=1.0); p.shape(s,skin,puff=15); p.hatch(s,hx(skin)*.5,26,.7,.25); bands(p,'f',w); p.save()
+        s=smooth([(-17*w,-8),(0,-18),(17*w,-8),(21*w,25),(16*w,80),(13*w,122),(0,127),(-13*w,122),(-15*w,80),(-20*w,25)],k=1.0); p.shape(s,skin,puff=15); skin in SOFT or p.hatch(s,hx(skin)*.5,26,.7,.25); bands(p,'f',w); p.save()
 def gold_bands(gc=RUBY,c=GOLD):
     def f(p,k,w):
         ys=((26,27*w),(48,24*w)) if k=='u' else ((92,17*w),(110,15.5*w))

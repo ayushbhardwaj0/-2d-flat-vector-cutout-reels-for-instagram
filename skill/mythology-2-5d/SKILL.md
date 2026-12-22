@@ -63,6 +63,8 @@ S.push({t0:0,t1:3.2,in:'zoom',out:'whipY',make(){const s=mk();W.kailash(s.bg,'vi
 ### New character
 Draw it in `art/cast.py` like `deva()` or `asura()` (parts: head, eyes_*, pupil_*, brows_*, mouth_*, torso, uarm, farm_open, farm_fist, thigh, shin, skirt), add it to the table at the bottom and to `build_parts.sh`, then run `./build_parts.sh`. The neck must always visibly join head and body.
 
+**Goddesses and gentle women** (user's correction, 22 Dec 2026: the first Parvati "looked like a rakshas"): never draw them with `body.head()`. Use `art/devi.py`: `skin=use(SKIN)`, `hair_back`, `head`, `face_set`, as `parvati()` in `art/cast.py` does. Soft V chin, bright warm skin with soft shading, big lotus eyes, thin brows, small nose, small smiling lips, hair close to the face with flowers. Always look at a close-up of the face before rendering.
+
 ## 4. Sound design
 Reference the user chose (three reels of one mythology page, measured 22 Dec 2026). Match the method, never reuse their audio:
 - **Film music runs through the whole reel and changes with every scene.** It is the main layer; weather and foley are small extras.

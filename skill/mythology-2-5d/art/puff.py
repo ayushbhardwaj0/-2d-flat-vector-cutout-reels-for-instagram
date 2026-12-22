@@ -31,6 +31,7 @@ def tube(pts,w0,w1,n=40,bulge=0):
     for i,(x,y,tx,ty) in enumerate(s):
         t=i/n; w=(w0*(1-t)+w1*t+bulge*math.sin(math.pi*t))/2; L.append((x-ty*w,y+tx*w)); R.append((x+ty*w,y-tx*w))
     return poly(L+R[::-1])
+SOFT=set()  # skins drawn with soft light, no grain and a gentle outline (see devi.py)
 class Part:
     def __init__(s,name,l,t,r,b,sc=2.5):
         s.name,s.l,s.t,s.sc=name,l,t,sc; s.W=int((r-l)*sc); s.H=int((b-t)*sc)
@@ -48,6 +49,7 @@ class Part:
         s.c.save(); s.c.resetMatrix(); s.c.drawImage(img,x0,y0); s.c.restore()
     def shape(s,path,col,puff=14,line=2.4,ink=None,col2=None,ang=90,spec=.35,grain=.03,depth=1.0,alpha=1):
         """col->col2 gradient, puff = inflate radius in units"""
+        if isinstance(col,str) and col in SOFT: depth*=.5; grain=0; spec*=.5; ink=hx(col)*np.array([.52,.27,.27]) if ink is None else ink
         m=s.mask(path)
         if m is None: return path
         x0,y0,a=m; h,w=a.shape; r=max(1.5,puff*s.sc); f=max(1,int(max(h,w)/650)); al=a[::f,::f]; rr=r/f
