@@ -26,7 +26,7 @@ Needs node, python3, ffmpeg and Playwright Chromium. No GPU needed.
 4. Check the story against a real source. Tell the user which parts are folk tradition and not in the scripture shown on screen. Never invent a verse or a chapter number.
 
 ## 3. Files to change for a new reel
-- `web/story.json` - `total` seconds, `mark` (watermark, "" = none), `sfx` as `[name, start, peak volume 0-1, ...args]` (see section 4), `lines` as `[start, end, text]` (demo voice only).
+- `web/story.json` - `total` seconds, `mark` (watermark, "" = none), `music`, `quiet`, `sfx` (see section 4), `lines` as `[start, end, text]` (demo voice only).
 - `web/story.js` - the shots. It ships as the worked example "Neelkanth"; rewrite the `S.push({...})` blocks, keep the imports.
 
 Everything else is the engine; change it only to add a character, a world or an effect.
@@ -55,8 +55,19 @@ S.push({t0:0,t1:3.2,in:'zoom',out:'whipY',make(){const s=mk();W.kailash(s.bg,'vi
 ### New character
 Draw it in `art/cast.py` like `deva()` or `asura()` (parts: head, eyes_*, pupil_*, brows_*, mouth_*, torso, uarm, farm_open, farm_fist, thigh, shin, skirt), add it to the table at the bottom and to `build_parts.sh`, then run `./build_parts.sh`. The neck must always visibly join head and body.
 
-## 4. Sound design (`sfx.py`, all sounds listed there with their arguments)
-Never deliver a plain voice. Every scene needs its own ambience, plus an instrument or a hit that fits the meaning:
+## 4. Sound design
+Reference the user chose (three reels of one mythology page, measured 22 Dec 2026). Match the method, never reuse their audio:
+- **Film music runs through the whole reel and changes with every scene.** It is the main layer; weather and foley are small extras.
+- Music and effects sit about 10 dB under the voice while someone speaks. Whole reel about -14 LUFS.
+- A deep hit (70-150 Hz) on each big line or reveal, as loud as the voice or louder. In fear and power scenes a soft low pulse about every 2 s.
+- Near silence for 0.3-1 s just before or after the most important line, then the hit or the new music.
+- Conflict = orchestra; sorrow and grace = soft strings, choir pad, flute; scripture, temple and the closing जय = sitar, bells, dhol.
+
+**Score: `score.py`**, needs `fluidsynth` and `fluid-soundfont-gm` (setup.sh installs them). In `web/story.json`:
+- `music`: `[mood, start, end, level]`, one entry per scene or feeling, cut exactly on scene changes. Moods: `hook` opening, `drive` effort or journey, `battle` conflict, `danger` demon or anger, `doom` destruction, `fear`, `sacred` scripture or temple, `build` rising tension, `tender` love, sorrow or grace, `victory` finale. Never keep one mood longer than about 8 s without a change.
+- `quiet`: `[start, end, level]`, the drops before the big hits (level .03 = almost silent).
+
+**Effects: `sfx.py`** (all sounds are listed there with their arguments), key `sfx`. A few per scene:
 
 | Scene | Sounds |
 |---|---|
@@ -72,7 +83,8 @@ Never deliver a plain voice. Every scene needs its own ambience, plus an instrum
 | Victory, जयकारा, finale | `conch`, `dhol`, `damru`, `manjira`, `ghanta`, `thunder` |
 
 - Put loud hits and laughs in gaps between spoken lines or on a line's last word, never on its first words.
-- `mix.sh` sets the voice level and dips the effects under the words. While someone speaks the effects should sit about 4-8 dB below the voice, and rise above it in the gaps. Measure this; check with speech-to-text (for example faster-whisper `small`) that the mix still gives the same words as the bare voice.
+- `mix.sh` sets the voice level and dips the effects under the words. `MUSIC=`, `FX=` and `GAIN=` change the balance. Measure the balance; check with speech-to-text (for example faster-whisper `small`) that the mix still gives the same words as the bare voice.
+- When the user sends another page's video as a sound reference: split voice and background with `tools/separate.py`, name the sounds with `tools/listen.py`, measure levels, hits and silences, tell the user in simple Hindi what that page does, then build the same feel with our own sounds. Say plainly that this is measuring, not hearing.
 - Users listen on phones: `LOW` in `sfx.py` adds upper harmonics to deep sounds.
 - Better weather sounds: vidIQ `vidiq_sound_effect_search` (free, `includeAudioUrls:true`, download with `curl -L`; the network must allow `mcp.vidiq.com`). Save as `sounds/<name>.wav`: `thunder_roll`=nature-distant-rolling-thunder-6244, `thunder_clap`=nature-thunder-clap-01, `thunder_storm`=nature-thunder-clap-storm-01, `wind`=nature-desert-wind-0725, `waves`=nature-rough-ocean-waves-6246, `fire`=nature-open-campfire-crackle-6250, `tremor`=boom-earthquake-sustained-tremor-3881. Without them `sfx.py` makes its own. Do not commit those files.
 
@@ -81,14 +93,14 @@ Never deliver a plain voice. Every scene needs its own ambience, plus an instrum
 node still.js out/s 540 1.0 4.2 7.5     # stills at those seconds
 node render.js 270 9 4                  # quick moving preview, about 15 s
 node render.js 1080 30 4                # final picture, about 6 min for 36 s: run in the background
-./mix.sh voice.mp3 out/reel.mp4         # voice + effects + picture
+./mix.sh voice.mp3 out/reel.mp4         # voice + score + effects + picture
 ```
 Look at a still from every shot, and at a contact sheet of the preview for the transitions, before the final render. Check: faces not covered by titles, effects or flames; heads joined by necks; hands really touching what they hold; Hindi letters joined correctly; no empty or overexposed frames. After mixing, check size 1080x1920, length and sound level.
 
 Send the MP4 to the user, with one line on what did not work well.
 
 ## 6. Rules
-- Sound must be rich in this style (user's request, 22 Dec 2026): see section 4. Still no whoosh or ting on every cut or caption.
+- Sound must be rich in this style, with a scene-following score (user's request, 22 Dec 2026): see section 4. Still no whoosh or ting on every cut or caption.
 - Show deities with respect: never comic.
 - Do not copy another page's characters, pictures, logo or watermark. Style and camera ideas are fine.
 - Never commit the user's voice files, or any key or personal detail.
