@@ -1,9 +1,9 @@
 /* runtime: loads the parts, runs story.js, post effects, transitions */
-import * as T from 'three'; import * as K from './kit.js'; import {Post} from './post.js'; import {title,mark} from './titles.js'; import {R,cam,cv,w,h} from './lib.js';
+import * as T from 'three'; import * as K from './kit.js'; import {Post} from './post.js'; import {title,mark,tag} from './titles.js'; import {R,cam,cv,w,h} from './lib.js';
 const {cl}=K; const ST=await(await fetch('story.json')).json();
-await document.fonts.load('800 90px Baloo','म');await document.fonts.load('800 90px BalooL','a!');await document.fonts.load('600 40px Mukta','म');await document.fonts.load('800 40px Mukta','म');
+await document.fonts.load('800 90px Baloo','म');await document.fonts.load('800 90px BalooL','a!');await document.fonts.load('600 40px Mukta','म');await document.fonts.load('800 40px Mukta','म');await document.fonts.load('600 34px MuktaL','a@_');await document.fonts.load('800 40px MuktaL','a@_');
 
-const {S}=await import('./story.js'); await K.load(); const post=new Post(R,w,h); const ov=new T.Scene(),ovc=new T.OrthographicCamera(-540,540,960,-960,-10,10); const TT=S.flatMap(s=>s.titles()); TT.forEach(m=>ov.add(m)); if(ST.mark)ov.add(mark(ST.mark));
+const {S}=await import('./story.js'); await K.load(); const post=new Post(R,w,h); const ov=new T.Scene(),ovc=new T.OrthographicCamera(-540,540,960,-960,-10,10); const TT=S.flatMap(s=>s.titles()); for(const[x,a,b]of ST.tags||[])TT.push(tag(x,a,b)); if(ST.mark)TT.push(tag(ST.mark,ST.total-3.2,ST.total)); TT.forEach(m=>ov.add(m)); if(ST.mark)ov.add(mark(ST.mark));
 const X=.2, live=new Map();
 window.frame=t=>{let i=S.findIndex(s=>t>=s.t0&&t<s.t1);if(i<0)i=S.length-1;const s=S[i];if(!live.has(i))live.set(i,s.make());const L=live.get(i),lt=t-s.t0;
  const p={dof:2,dir:[0,0],ctr:[.5,.5],sh:[0,0],zm:0,t,vig:.62,bloom:.9,rot:0,dark:1,iris:9,fl:[0,0,0,0],gr:[1,1,1],ca:.003};L.up(lt,p);K.tick(L.bg,lt+3);K.tick(L.fg,lt+3);

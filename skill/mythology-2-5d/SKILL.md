@@ -34,7 +34,7 @@ The user makes the voice in ElevenLabs from it. Offer 4-5 topics first (Ramayan,
 5. A link to today (temple, festival, custom), who to send it to, follow, and a जय.
 
 ## 3. Files to change for a new reel
-- `web/story.json` - `total` seconds, `mark` (watermark, "" = none), `music`, `quiet`, `sfx` (see section 4), `lines` as `[start, end, text]` (demo voice only).
+- `web/story.json` - `total` seconds, `mark` (the user's Instagram handle `@sanatan_rahasya2`, always; shown small all through and as a label in the last 3 s), `tags` as `[text, start, end]` (small label under the title: the story's source when it is spoken, or a character's name), `music`, `quiet`, `sfx` (see section 4), `lines` as `[start, end, text]` (demo voice only).
 - `web/story.js` - the shots. It ships as the worked example "Neelkanth"; rewrite the `S.push({...})` blocks, keep the imports.
 
 Everything else is the engine; change it only to add a character, a world or an effect.
