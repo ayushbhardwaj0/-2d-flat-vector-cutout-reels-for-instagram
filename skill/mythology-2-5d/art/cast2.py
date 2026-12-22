@@ -57,12 +57,12 @@ def tilak(p,kind):
     elif kind=='vishnu': p.stroke(smooth([(-9,-178),(-7,-146),(0,-136),(7,-146),(9,-178)],closed=False),'#FFF3D0',4.5); p.line([(0,-172),(0,-144)],RUBY,3.6)
     else: p.shape(ell(0,-158,6,9),'#F08A2C',puff=3,line=.8)
 def rishi(k,skin,hair,cloth,sash,tl,full=True):
-    s=devi.use(skin); p=Part(k+'_head',-140,-420,140,90,3.2); curls(p,hair,lo=-140,hi=20,n=7,w=18); head(p,s,jaw=.98,ears=True,ear=None,lip='#B8566A')
+    s=devi.use(skin); p=Part(k+'_head',-140,-420,140,90,3.2); curls(p,hair,lo=-140,hi=20,n=7,w=18); soft=k=='atri'; devi.soft_head(p,s,hair,'#C87A5A',ear=False) if soft else head(p,s,jaw=.98,ears=True,ear=None,lip='#B8566A')
     for i in range(-6,7): p.shape(tube([(i*9,-196+abs(i)*4.6),(i*6,-214),(i*3,-222)],15,9,14),hair,puff=6,line=1.2)
     bun(p,hair); beard(p,hair,True)
     for i in range(-3,4): p.tuft(i*8,-6-abs(i)*5,90-i*6,58-abs(i)*7,15,hair,curl=(-1)**i*3,line=1.3)
     tilak(p,tl); p.save()
-    face_set(k,s,hair,'#6B3414','#B8566A',hx(skin)*.8)
+    devi.soft_faces(k,s,'#A79B8C','#6B3414','#C8566A') if soft else face_set(k,s,hair,'#6B3414','#B8566A',hx(skin)*.8)
     p=Part(k+'_torso',-170,-330,170,60,3)
     t=smooth([(0,-300),(34,-294),(70,-282),(112,-266),(120,-232),(102,-186),(86,-110),(80,-40),(84,20),(0,30),(-84,20),(-80,-40),(-86,-110),(-102,-186),(-120,-232),(-112,-266),(-70,-282),(-34,-294)])
     p.shape(t,s,puff=42); d=hx(skin)*.6
@@ -71,27 +71,26 @@ def rishi(k,skin,hair,cloth,sash,tl,full=True):
     p.beads([(-52,-282),(-36,-210),(0,-176),(36,-210),(52,-282)],7,'#7A3A1C'); p.beads([(-40,-288),(-22,-250),(0,-238),(22,-250),(40,-288)],5.5,'#7A3A1C'); p.save()
     arm(k,s,rudra_bands); leg(k,s,None,cloth,trim=sash,anklet='rudra',long=True); dhoti(k,cloth,belt=sash,gem='#7A3A1C',sash=sash)
 def brahma():
-    k='brahma'; s=devi.use('#FFC49A'); H='#F2EEE6'; p=Part(k+'_head',-140,-420,140,90,3.2); curls(p,H,hi=0,w=18); head(p,s,jaw=1.0); beard(p,H,True)
+    k='brahma'; s=devi.use('#FFC49A'); H='#F2EEE6'; p=Part(k+'_head',-140,-420,140,90,3.2); curls(p,H,hi=0,w=18); devi.soft_head(p,s,H,'#D98A6A',j=1.03); beard(p,H,True)
     for i in range(-3,4): p.tuft(i*8,-6-abs(i)*5,90-i*6,50-abs(i)*7,15,H,curl=(-1)**i*3,line=1.3)
-    crown(p,base=RUBY); tilak(p,'brahma'); p.save(); face_set(k,s,'#D8D2C8','#6B3414','#C0505E',hx('#FFC49A')*.8)
+    crown(p,base=RUBY); tilak(p,'brahma'); p.save(); devi.soft_faces(k,s,'#A79B8C','#6B3414','#D0566A')
     male_torso(k,s,['#E03A3A','#F0584A'],'#F2A63A',RUBY); arm(k,s,gold_bands(RUBY)); leg(k,s,None,['#FFF3E0','#FFFFFF']); dhoti(k,['#E03A3A','#F0584A'],gem=RUBY,sash='#F2A63A')
+SOFT={'vishnu':('#7CBEF6','#3E74B8'),'datta':('#96CCF6','#4A80BC')}
 def vis_head(k,s,cst,tl,H='#1E1228'):
-    p=Part(k+'_head',-140,-420,140,60,3.2); curls(p,H); head(p,s,jaw=.95)
-    if cst: crown(p,base=EMER)
+    p=Part(k+'_head',-140,-420,140,60,3.2); curls(p,H); devi.soft_head(p,s,H,SOFT[k][1])
+    if cst: crown(p,base=EMER,h=.9)
     else:
-        for i in range(-6,7): p.shape(tube([(i*9,-196+abs(i)*4.6),(i*6,-214),(i*3,-222)],15,9,14),H,puff=6,line=1.2)
-        bun(p,'#3A2028','#F2B93B'); p.shape(tube([(-66,-170),(0,-198),(66,-170)],15,15),GOLD,puff=6); p.gem(0,-192,9,RUBY,ry=11)
-    tilak(p,tl); p.save(); face_set(k,s,H,'#5A2A10','#C8506A',hx(s)*.8,moods=('open','closed','wide'),brm=('fear',),mo=('closed','shout'))
-    mouth(k+'_mouth_smile','smile','#C8506A',sc=4)
+        bun(p,'#3A2028','#F2B93B'); p.shape(tube([(-68,-168),(0,-198),(68,-168)],14,14),GOLD,puff=6); p.gem(0,-192,9,RUBY,ry=11)
+    tilak(p,tl); p.save(); devi.soft_faces(k,s,smile=True)
 def vishnu():
-    k='vishnu'; s=devi.use('#6FB4F0'); vis_head(k,s,True,'vishnu'); male_torso(k,s,None,'#F05A9A',EMER)
+    k='vishnu'; s=devi.use(SOFT[k][0]); vis_head(k,s,True,'vishnu'); male_torso(k,s,None,'#F05A9A',EMER)
     arm(k,s,gold_bands(EMER)); leg(k,s,None,['#F6B62C','#FFD25A']); dhoti(k,['#F6B62C','#FFD25A'],gem=EMER,sash='#E0406E')
 def datta():
-    k='datta'; s=devi.use('#8CC4F2'); vis_head(k,s,False,'vishnu'); male_torso(k,s,None,'#FF9A3C',RUBY)
+    k='datta'; s=devi.use(SOFT[k][0]); vis_head(k,s,False,'vishnu'); male_torso(k,s,None,'#FF9A3C',RUBY)
     arm(k,s,gold_bands(RUBY)); leg(k,s,None,['#F08A2C','#FFAE4E']); dhoti(k,['#F08A2C','#FFAE4E'],gem=RUBY,sash='#D8342E')
     for kk in('brahma','shiva'): pass
-def males():   # gentle eyes, calm brows and a speaking mouth for gods and rishis
-    for k,c,ir,sk in(('brahma','#D8D2C8','#6B3414','#FFC49A'),('vishnu','#1E1228','#4A2A12','#6FB4F0'),('datta','#1E1228','#4A2A12','#8CC4F2'),('atri','#EDE8DE','#6B3414','#F2B98C'),('sad1','#E8E2D8','#6B3414','#F0B488'),('sad2','#3A2028','#5A2A10','#E0A070'),('sad3','#2E1A20','#4A2A12','#C98C64')):
+def males():   # gentle eyes, calm brows and a speaking mouth for the sadhus
+    for k,c,ir,sk in(('sad1','#E8E2D8','#6B3414','#F0B488'),('sad2','#3A2028','#5A2A10','#E0A070'),('sad3','#2E1A20','#4A2A12','#C98C64')):
         brows(k+'_brows_calm',c,'calm',sc=4); brows(k+'_brows_angry',c,'angry',sc=4); mouth(k+'_mouth_open','open','#B8566A',sc=4)
         for m in('open','closed','wide'): devi.eyes(f'{k}_eyes_{m}',m,y=-112,x=31,w=23,iris=ir,lid=hx(sk)*.8,sc=4,lash=False)
 # ---------- infants: sitting, about 330 units tall ----------

@@ -1,5 +1,7 @@
 from body import *
+import devi
 SK='#8FB4F0'; HAIR='#33203F'; HAIR2='#7A4526'; ASH='#F6F4FF'; RUD='#7A3A1C'; RED='#C81E4A'
+devi.use(SK)
 def dread(p,pts,w0,w1,c1=HAIR,c2=HAIR2):
     n=200; s=spline(pts,n); L=skia.PathMeasure(smooth(pts,False,1.0),False).getLength(); d=0; i=0
     while d<L:
@@ -18,7 +20,7 @@ def headp():
     p=Part('shiva_head',-130,-400,130,50,4)
     for sx in(-1,1):
         for k in range(4): dread(p,[(sx*(48+k*6),-188+k*8),(sx*(72+k*5),-130+k*10),(sx*(70+k*8),-60+k*12),(sx*(66+k*13),10+k*4)],17,10,HAIR,HAIR)
-    f=head(p,SK,jaw=.97)
+    f=devi.soft_head(p,SK,HAIR,'#5A78C0',ear=False,hair=False)
     # hairline
     h=sym([(0,-190),(30,-186),(54,-160),(68,-120),(78,-130),(80,-176),(58,-214),(0,-232)],1.0)
     p.shape(h,HAIR,puff=16); 
@@ -40,9 +42,8 @@ def headp():
     p=Part('shiva_eye3',-30,-205,30,-135,6)
     e=smooth([(0,-193),(10,-171),(0,-149),(-10,-171)],k=.8); p.shape(e,'#FFF3CF',puff=5,line=2,ink='#7a2a10'); p.shape(ell(0,-171,5.2,8),'#F2701A',puff=5,line=1); p.flat(ell(0,-171,2,4.2),'#FFFBE0'); p.save()
     p=Part('shiva_eye3c',-30,-205,30,-135,6); p.shape(sym([(0,-193),(4.5,-171),(0,-151)],1.0),RUBY,puff=4,line=1.6); p.save()
-    for st in('open','closed','angry'): eyes(f'shiva_eyes_{st}',st,lid='#6E90D8',iris='#B5651D')
-    for m in('calm','angry'): brows(f'shiva_brows_{m}','#20122B',m)
-    for m in('closed','open','shout'): mouth(f'shiva_mouth_{m}',m,'#9A5C9E')
+    devi.soft_faces('shiva',SK,'#20122B','#7A3E16','#C4587E',eye=('open','closed'),bro=('calm',),mo=('closed','open'))   # peaceful form
+    eyes('shiva_eyes_angry','angry',lid='#6E90D8',iris='#B5651D'); brows('shiva_brows_angry','#20122B','angry'); mouth('shiva_mouth_shout','shout','#9A5C9E')   # fierce form
 def torso():
     p=Part('shiva_torso',-160,-340,160,40,3.4)
     t=smooth([(0,-300),(34,-296),(66,-280),(112,-268),(120,-236),(104,-190),(84,-120),(74,-50),(76,14),(0,24),(-76,14),(-74,-50),(-84,-120),(-104,-190),(-120,-236),(-112,-268),(-66,-280),(-34,-296)],k=1.0)

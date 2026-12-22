@@ -79,3 +79,32 @@ def face_set(k,H,iris='#6B3414',lip='#DE4A5E'):
     for m in('open','closed','wide'): eyes(f'{k}_eyes_{m}',m,iris=iris,sc=4)
     for m in('soft','fear','angry'): brows(f'{k}_brows_{m}',H,m,sc=4)
     for m in('closed','open','shout','scared'): mouth(f'{k}_mouth_{m}',m,lip,sc=4)
+# ---------- gentle male gods and rishis: soft oval face, small nose, hair close to the face ----------
+def soft_head(p,skin,H,warm,ear=True,hair=True,j=1.0):
+    d=hx(warm); nw=26
+    p.shape(smooth([(-nw*.9,-30),(nw*.9,-30),(nw*.95,10),(nw*1.3,38),(0,54),(-nw*1.3,38),(-nw*.95,10)],k=.8),skin,puff=16,line=0); p.flat(ell(0,6,nw,15),d,.5,6)
+    for sx in(-1,1):
+        p.shape(ell(sx*66*j,-102,10,20,sx*8),skin,puff=8,line=1.6)
+        if ear: p.shape(ell(sx*70,-72,12,13),GOLD,puff=6); p.gem(sx*70,-72,6,RUBY); p.shape(ell(sx*70,-48,7,11),GOLD,puff=6,line=1.5); p.shape(ell(sx*70,-32,4),PEARL,puff=3,line=1)
+    f=sym([(0,-2),(15*j,-4),(36*j,-18),(54*j,-44),(66*j,-78),(70*j,-114),(66*j,-156),(52,-193),(26,-212),(0,-217)],1.0); p.shape(f,skin,puff=44,line=2.2); p.clip(f)
+    for sx in(-1,1):
+        p.flat(ell(sx*37,-68,20,14),'#FF8FB0',.36,9); p.flat(ell(sx*60,-58,9,42,sx*22),d,.28,9); p.flat(ell(sx*30,-122,24,11),d,.16,6); p.flat(ell(sx*28,-81,14,7),'#ffffff',.28,6)
+    p.flat(ell(0,-180,38,16),'#ffffff',.26,10); p.flat(ell(0,-100,4.5,24),'#ffffff',.38,3); p.flat(ell(0,-14,10,5),'#ffffff',.30,3); p.flat(ell(0,-27,12,3),d,.35,3)
+    p.flat(ell(0,-66,12,5),d,.34,3); p.flat(ell(0,-74,8,6),'#ffffff',.42,3)
+    for sx in(-1,1): p.line([(sx*9,-77),(sx*12.5,-72),(sx*10,-67.5)],d*.8,1.8,.85); p.flat(ell(sx*5,-67,2.8,1.5,sx*-15),d*.6,.8)
+    p.line([(-4,-65),(0,-64),(4,-65)],d*.8,1.3,.6); p.unclip()
+    if not hair: return f
+    for sx in(-1,1):
+        p.shape(smooth([(0,-224),(sx*44,-212),(sx*72,-168),(sx*75,-112),(sx*68,-86),(sx*63,-124),(sx*50,-164),(sx*24,-188),(0,-198)]),H,puff=11,line=1.8)
+        for j in range(1,6): p.line([(0,-216),(sx*(14+j*6),-207+j*3),(sx*(36+j*6),-184+j*8),(sx*(60+j*2),-140+j*8)],mix(H,'#8A7AAA' if lum(H)<.5 else '#7A6A80',.55),1,.5)
+    return f
+def lum(c): return float(np.mean(hx(c)))/(255 if np.max(hx(c))>1.01 else 1)
+def soft_faces(k,skin,brow='#1E1228',iris='#5A2E14',lip='#D8506E',eye=('open','closed','wide'),bro=('calm','fear','angry'),mo=('closed','open','shout'),smile=False):
+    for m in eye: eyes(f'{k}_eyes_{m}',m,y=-110,x=31,w=24,iris=iris,lid=hx(skin)*.86,sc=4,lash=False)
+    for m,q in(('calm',[(12,-2),(27,-9),(43,-9),(58,1)]),('fear',[(11,-8),(26,-9),(42,-4),(56,6)]),('angry',[(10,6),(26,-1),(42,-8),(58,-5)])):
+        if m not in bro: continue
+        b=Part(f'{k}_brows_{m}',-85,-185,85,-95,4)
+        for sx in(-1,1): b.flat(tube([(sx*a,-138+c) for a,c in q],2.8,1.3,28,3.8),brow,.95,.3)
+        b.save()
+    for m in mo: mouth(f'{k}_mouth_{m}',m,lip,y=-42,sc=4)
+    if smile: mouth(k+'_mouth_smile','closed',lip,y=-42,sc=4)

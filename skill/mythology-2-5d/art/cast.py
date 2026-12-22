@@ -63,10 +63,10 @@ def face_set(k,skin,brow,iris,lip,lid,moods=('open','wide','closed'),brm=('fear'
     mouth_scared(f'{k}_mouth_scared',lip,fang=fang)
     for m in mo: mouth(f'{k}_mouth_{m}',m,lip,fang=fang,sc=4)
 def deva(k,skin,cloth,sash,hair,cst,brd,gem):
-    p=Part(k+'_head',-140,-420,140,60,3.2); curls(p,hair); head(p,skin,jaw=1.02)
+    import devi; skin=devi.use(skin); p=Part(k+'_head',-140,-420,140,60,3.2); curls(p,hair); devi.soft_head(p,skin,hair,hx(skin)*np.array([.72,.6,.68]),j=1.03)
     if brd: beard(p,hair,brd=='full')
     p.shape(sym([(0,-150),(4,-142),(0,-128)]),RUBY,puff=3,line=1); crown(p,base=gem,style=cst); p.save()
-    face_set(k,skin,hair,'#7A3B12','#A8444E',hx(skin)*.75)
+    devi.soft_faces(k,skin,hair,'#6B3414','#D0566A'); mouth_scared(k+'_mouth_scared','#B84A5E')
     male_torso(k,skin,cloth,sash,gem,robe=True); arm(k,skin,gold_bands(gem),hands=('open','fist')); leg(k,skin,None,cloth); dhoti(k,cloth,gem=gem,sash=sash)
 def asura(k,skin,cloth,sash,hair,horn,iris):
     p=Part(k+'_hairL',-300,-330,300,200,2)

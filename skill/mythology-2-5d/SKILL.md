@@ -73,6 +73,8 @@ Draw it in `art/cast2.py` (newest examples) or like `deva()` or `asura()` in `ar
 
 **Goddesses and gentle women** (user's correction, 22 Dec 2026: the first Parvati "looked like a rakshas"): never draw them with `body.head()`. Use `art/devi.py`: `skin=use(SKIN)`, `hair_back`, `head`, `face_set`, as `parvati()` in `art/cast.py` does. Soft V chin, bright warm skin with soft shading, big lotus eyes, thin brows, small nose, small smiling lips, hair close to the face with flowers. Always look at a close-up of the face before rendering.
 
+**Gods and rishis are gentle too** (user's request, 22 Dec 2026): use `devi.soft_head()` and `devi.soft_faces()` for every deity and kind rishi (soft oval face, thin brows, small smile), as `vis_head()` in `art/cast2.py` does. Mahadev has both forms: `P.expr('open','calm','closed',false,t)` is peaceful, `P.expr('angry','angry','shout',true,t)` is the fierce one for tandav and anger. Only asuras, and people who must look stern in the story (the testing sadhus), use the harder `body.head()` faces. Choose the expression by scene.
+
 ## 4. Sound design
 Reference the user chose (three reels of one mythology page, measured 22 Dec 2026). Match the method, never reuse their audio:
 - **Film music runs through the whole reel and changes with every scene.** It is the main layer; weather and foley are small extras.
@@ -111,6 +113,7 @@ Reference the user chose (three reels of one mythology page, measured 22 Dec 202
 node still.js out/s 540 1.0 4.2 7.5     # stills at those seconds
 node render.js 270 9 4                  # quick moving preview, about 15 s
 node render.js 1080 30 4                # final picture, about 10 s of work per second of reel, 4 workers: run in the background
+node patch.js old.mp4 new.mp4 0-3.5 5.6-9  # after a small change: re-render only these seconds of a finished video
 ./mix.sh voice.mp3 out/reel.mp4         # voice + score + effects + picture
 ```
 Look at a still from every shot, and at a contact sheet of the preview for the transitions, before the final render. Check: faces not covered by titles, effects or flames; heads joined by necks; hands really touching what they hold; Hindi letters joined correctly; no empty or overexposed frames. After mixing, check size 1080x1920, length and sound level.
