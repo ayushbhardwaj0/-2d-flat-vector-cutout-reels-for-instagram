@@ -70,6 +70,8 @@ People from `web/people4.js` (first argument is the scene, call `P.go(t,{...})` 
 
 **Hands never touch a deity's face or body** in a two-shot unless the story needs it.
 
+**Naming the source (user's rule).** Whenever the voice names a Purana or granth, show the unrolling paper with its name written on it: `scroll(s.fg,'ब्रह्मवैवर्त','पुराण',['गणपति खंड',...])` from `web/scroll.js`, `Q.go(t)` every frame, no separate title. Never a blank book prop.
+
 **Everything must be alive (user's rule).** Nothing in a shot stands frozen: plants sway leaf by leaf, lamps really burn, water flows, cloth and hair move in the wind, ears, trunk and chakra move, people breathe and blink. Add birds, butterflies, petals or leaves where they fit.
 
 `cutvoice.py in.mp3 out.wav [--echo 28.2-30.2,33.5-39.9]` shortens long pauses, speeds the voice up 5%, puts an echo on the listed seconds of the original (ghosts, voices from the sky), and writes `voice/map.json` with old and new line times. Use the new times for `lines` in story.json.
