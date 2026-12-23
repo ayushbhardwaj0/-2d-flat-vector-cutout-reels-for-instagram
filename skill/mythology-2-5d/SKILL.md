@@ -20,6 +20,8 @@ If a clone is already there, `git pull` in it. Then read the repo's `SKILL.md`; 
 Needs node, python3, ffmpeg and Playwright Chromium. No GPU needed.
 
 ## 2. Plan from the voice
+**Character sheet first (user's rule, 23 Dec 2026).** Before every reel, draw all the characters of the story (full body, plus the main faces and moods), put them on one labelled image, send it and stop. Make scenes and render only after the user says OK.
+
 1. The voice is the user's own MP3 + SRT. SRT times drive the shots; total = voice length + about 0.5 s.
 2. `voice.py` is a free computer voice for demos only. Its model comes from huggingface.co (`rhasspy/piper-voices`, `hi/hi_IN/pratham/medium`), saved as `voice/pratham.onnx` and `voice/pratham.onnx.json`; it needs `pip install piper-tts`. Run `python3 voice.py pratham`, which writes `voice/voice_pratham.wav`.
 3. Cut the story into shots of 1.5-4 s. Never hold one framing longer than 4 s without a clear camera move.
