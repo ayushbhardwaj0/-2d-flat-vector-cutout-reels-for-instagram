@@ -64,6 +64,10 @@ S.push({t0:0,t1:3.2,in:'zoom',out:'whipY',make(){const s=mk();W.kailash(s.bg,'vi
 
 More people from `web/people3.js`: `hanu(s,order,x,z,scale)` (gada, tail, halo; `go(t,{eye,brow,mouth,nam})`), `ghost(...)` (a thirsty preta: `go(t,{eye:'open|wide',brow:'sad|fear|angry',mouth:'closed|open|scared',shake,arms,look})`), `tulsi`, `baba` (old man, shawl and stick), `boy` (in bed: `cover pray e b`), `stream` (poured water), `dark` (silhouette).
 
+People from `web/people4.js` (first argument is the scene, call `P.go(t,{...})` every frame): `vrin(s.fg,order,x,z)` Tulsi devi (`eye brow mouth nam wind arms look`), `ganesh(s.fg,order,x,z,{seat:true})` (`med` meditating, `talk`, `nomodak`; ears flap, trunk sways), `shank` danav king Shankhachud, `plant(s.fg,order,x,z,scale,altar)` tulsi on its altar (each leaf clump moves, the lamp burns), `leaves(scene,n)` loose tulsi leaves, `prop(scene,'diya'|'patra'|'bhog'|...)`. Places from `web/worlds2.js`: `ganga(s.bg,'day'|'gold'|'storm'|'dusk')` river bank, `aangan(s.bg,'dusk')` home courtyard, plus `lampFire` (a flame that flickers) and `wings` (birds, butterflies).
+
+**Everything must be alive (user's rule).** Nothing in a shot stands frozen: plants sway leaf by leaf, lamps really burn, water flows, cloth and hair move in the wind, ears, trunk and chakra move, people breathe and blink. Add birds, butterflies, petals or leaves where they fit.
+
 `cutvoice.py in.mp3 out.wav [--echo 28.2-30.2,33.5-39.9]` shortens long pauses, speeds the voice up 5%, puts an echo on the listed seconds of the original (ghosts, voices from the sky), and writes `voice/map.json` with old and new line times. Use the new times for `lines` in story.json.
 
 Ready people, all from `web/lib.js` (import what you need):
