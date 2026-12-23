@@ -70,6 +70,9 @@ def mouth(name,state,lip='#DE4A5E',y=-43,sc=5):
     if state=='closed':
         p.shape(smooth([(-17,y-2),(-7,y-6),(0,y-4),(7,y-6),(17,y-2),(0,y+2)],k=1.0),lip,puff=4,line=0,depth=.7); p.shape(smooth([(-15,y),(0,y+2),(15,y),(7,y+8),(-7,y+8)],k=1.0),mix(lip,'#ffffff',.2),puff=5,line=0,depth=.7); p.flat(ell(0,y+4.5,5,1.6),'#ffffff',.45,1)
         p.line([(-20,y-4),(-10,y),(0,y+1.4),(10,y),(20,y-4)],hx(lip)*.42,1.5)
+    elif state=='smile':      # lips together, corners lifted
+        p.shape(smooth([(-21,y-6),(-8,y-5),(0,y-3),(8,y-5),(21,y-6),(10,y+1),(0,y+3),(-10,y+1)],k=1.0),lip,puff=4,line=0,depth=.7); p.shape(smooth([(-18,y-3),(0,y+3),(18,y-3),(9,y+7),(0,y+9.5),(-9,y+7)],k=1.0),mix(lip,'#ffffff',.2),puff=5,line=0,depth=.7); p.flat(ell(0,y+5.5,6,1.6),'#ffffff',.45,1)
+        p.line([(-25,y-9),(-12,y-1),(0,y+2),(12,y-1),(25,y-9)],hx(lip)*.42,1.6)
     else:
         w,h={'open':(15,11),'shout':(18,19),'scared':(14,13)}[state]; c=-3 if state!='scared' else 5
         o=smooth([(-w-3,y+c),(-w*.45,y-6),(0,y-4.5),(w*.45,y-6),(w+3,y+c),(w*.7,y+h*.75),(0,y+h+3),(-w*.7,y+h*.75)],k=1.0); p.shape(o,lip,puff=5,line=0,depth=.7); p.stroke(o,hx(lip)*.5,1.1,.7)
@@ -78,7 +81,7 @@ def mouth(name,state,lip='#DE4A5E',y=-43,sc=5):
 def face_set(k,H,iris='#6B3414',lip='#DE4A5E'):
     for m in('open','closed','wide'): eyes(f'{k}_eyes_{m}',m,iris=iris,sc=4)
     for m in('soft','fear','angry'): brows(f'{k}_brows_{m}',H,m,sc=4)
-    for m in('closed','open','shout','scared'): mouth(f'{k}_mouth_{m}',m,lip,sc=4)
+    for m in('closed','open','shout','scared','smile'): mouth(f'{k}_mouth_{m}',m,lip,sc=4)
 # ---------- gentle male gods and rishis: soft oval face, small nose, hair close to the face ----------
 def soft_head(p,skin,H,warm,ear=True,hair=True,j=1.0):
     d=hx(warm); nw=26

@@ -47,7 +47,9 @@ export function human(k,scene,order,o={}){const P=new Puppet(k,scene,order),sk=!
  if(k=='shiva'){P.f.eye3=P.part('shiva_eye3',P.head);P.f.eye3c=P.part('shiva_eye3c',P.head);P.neel=P.part('shiva_neel',P.head);P.naag=P.joint(P.chest,0,HY,.16);P.part('shiva_naag',P.naag,{bend:[.05,1.8,1,0]});P.neel.visible=false}
  P.arms=[mk(-1,'open',.25),mk(1,'fist',.25)];P.arms[0].id='l';P.arms[1].id='r';P.arms.forEach(draw);
  P.look=(x,y)=>{for(const s in P.f)if(s.startsWith('pupil')){const m=P.f[s];m.userData.b=m.userData.b||m.position.clone();m.position.x=m.userData.b.x+x*.05;m.position.y=m.userData.b.y+y*.035}};
- P.expr=(eye,brow,mouth,third,t=0,bl=true)=>{const e=bl&&P.f.eyes_closed&&((t+order*.7)%2.7)<.11?'closed':eye;P.face([`eyes_${e}`,`pupil_${e}`,`brows_${brow}`,`mouth_${mouth}`,third?'eye3':'eye3c'])};
+ /* a face never loses a feature: a mood that was not drawn falls back to one that was */
+ const has=(q,m,...alt)=>[m,...alt].find(v=>P.f[q+'_'+v])||m;
+ P.expr=(eye,brow,mouth,third,t=0,bl=true)=>{eye=has('eyes',eye,'open','angry','wide');brow=has('brows',brow,'calm','soft','sad','angry');mouth=has('mouth',mouth,...(mouth=='smile'?['closed']:mouth=='scared'?['shout','open']:mouth=='shout'?['open','scared']:['shout']),'closed');const e=bl&&P.f.eyes_closed&&((t+order*.7)%2.7)<.11?'closed':eye;P.face([`eyes_${e}`,`pupil_${e}`,`brows_${brow}`,`mouth_${mouth}`,third?'eye3':'eye3c'])};
  /* idle: breathing bob + slow march, like a hand-animated puppet */
  P.idle=(t,o2={})=>{const a=o2.amp??1,ph=order*1.3,s=o2.sp??1;P.u.uT.value=t;P.hip.position.y=P.hy+Math.sin(t*3.2*s+ph)*.05*a-(o2.crouch||0);P.hip.rotation.z=Math.sin(t*1.6*s+ph)*.018*a+(o2.lean||0);P.chest.rotation.z=Math.sin(t*1.6*s+ph+.6)*.022*a;P.chest.scale.y=1+Math.sin(t*3.2*s+ph)*.008*a;P.head.rotation.z=Math.sin(t*1.5*s+ph+1.2)*.035*a+(o2.head||0);P.sides.forEach(j=>j.rotation.z=P.head.rotation.z);
   if(P.halo)P.halo.rotation.z=t*.25;if(P.legs){const st=o2.stance??14;P.legs.forEach((l,i)=>{const m=Math.max(0,Math.sin(t*(o2.walkSp||0)+i*Math.PI))*(o2.walk||0);l.h.rotation.z=l.sx*(st/57)-l.sx*m*.35;l.kn.rotation.z=-l.sx*(st/57)*.9+l.sx*m*.5;l.h.position.y=m*.35;l.kn.scale.y=1-m*.18});
