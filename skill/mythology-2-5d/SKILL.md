@@ -74,7 +74,7 @@ People from `web/people5.js` (king and temple stories; call `P.go(t,{...})` ever
 
 **A real place** (temple, ghat): ask the user for photographs, or find some, before drawing it, and show them the result from several sides.
 
-**Covers are made at 2160x3840.** Render the still with `node still.js x 2160 t`, with film grain and colour fringe off (`p.ca=0`, grain in `web/post.js` near 0 in the cover copy), and take the text screenshot with `deviceScaleFactor:2`. At 1080 the user saw rough edges.
+**Covers are made at 2160x3840.** Render the still with `node still.js x 2160 t`, with film grain and colour fringe off (`p.ca=0`, grain in `web/post.js` near 0 in the cover copy), and take the text screenshot with `deviceScaleFactor:2`. At 1080 the user saw rough edges. Cover text: solid bright yellow or red with a thick black stroke, no white outline (the user could not read gold on white), moderate size, never over a face.
 
 **Hands never touch a deity's face or body** in a two-shot unless the story needs it.
 
