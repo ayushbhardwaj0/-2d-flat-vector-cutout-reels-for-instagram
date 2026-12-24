@@ -13,16 +13,18 @@ export async function load(){META=await(await fetch('parts/meta.json')).json();a
 const PV=`varying vec2 vU;varying vec3 vW;uniform vec4 uB;uniform vec2 uPv;uniform vec2 uSz;uniform float uT;
 void main(){vU=uv;vec3 p=position;vec2 a=(uv-uPv)*uSz;float d=length(a);float k=uB.x*pow(d/3.,1.5);vec2 n=vec2(-a.y,a.x)/max(d,.001);
 float w=sin(uT*uB.y-d*uB.z+uB.w);p.xy+=n*w*k/uSz;vec4 m=modelMatrix*vec4(p,1.);vW=m.xyz;gl_Position=projectionMatrix*viewMatrix*m;}`;
-const PF=N+`varying vec2 vU;varying vec3 vW;uniform sampler2D map;uniform vec3 uTint,uRim,uDkC,uAdd;uniform vec2 uRD,uTx;uniform float uDk,uDis,uA,uT;uniform vec4 uGl;
+const PF=N+`varying vec2 vU;varying vec3 vW;uniform sampler2D map;uniform vec3 uTint,uRim,uDkC,uAdd;uniform vec2 uRD,uTx;uniform float uDk,uDis,uA,uT;uniform vec4 uGl;uniform float uSt,uSil;
 void main(){vec4 c=texture2D(map,vU);if(c.a<.004)discard;vec3 r=c.rgb*uTint;
 float e=c.a-texture2D(map,vU+uRD*uTx).a;r+=uRim*clamp(e,0.,1.)*c.a;
-r=mix(r,uDkC*c.a*(.55+.8*dot(c.rgb,vec3(.33))),uDk);r+=uAdd*c.a;
+r=mix(r,uDkC*c.a*(.55+.8*dot(c.rgb,vec3(.33))),uDk);
+if(uSt>-90.){float q=fbm(vW.xy*1.3);float st=smoothstep(.12,-.12,vW.y-uSt+(q-.5)*1.6);float l=dot(c.rgb,vec3(.3,.5,.2));vec3 g=mix(vec3(.24,.23,.27),vec3(.78,.75,.72),smoothstep(.02,.95,l*1.05))*(.72+.55*fbm(vW.xy*5.))*c.a;g*=1.-.55*smoothstep(.93,.99,ridg(vW.xy*.9+3.))*smoothstep(.0,.6,uSt-vW.y);r=mix(r,g,st);r+=c.a*vec3(1.,.75,.35)*smoothstep(.16,.0,abs(vW.y-uSt+(q-.5)*1.6));}
+if(uSil>0.){r=mix(r,uDkC*c.a,uSil)+uRim*clamp(e,0.,1.)*c.a*uSil;}r+=uAdd*c.a;
 float g=smoothstep(uGl.w,0.,distance(vW.xy,uGl.xy));r+=c.a*c.rgb*vec3(.25,1.,.45)*g*uGl.z;
 float al=1.;if(uDis>0.){float n=fbm(vW.xy*1.7)*.75+vn(vW.xy*9.)*.25;float k=n-uDis*1.15+.08;if(k<0.)discard;r+=c.a*vec3(1.6,.75,.2)*smoothstep(.07,0.,k);}
 gl_FragColor=vec4(r,c.a)*uA;}`;
 export class Puppet{
  constructor(k,scene,order=1){this.k=k;this.root=new T.Group();this.order=order*200;this.i=0;scene.add(this.root);this.mats=[];this.n={};
-  this.u={uTint:{value:C('#ffffff')},uRim:{value:C('#000000')},uDkC:{value:C('#241038')},uAdd:{value:C('#000000')},uRD:{value:new T.Vector2(.6,.8)},uDk:{value:0},uDis:{value:0},uA:{value:1},uT:{value:0},uGl:{value:new T.Vector4(0,0,0,1)}};
+  this.u={uTint:{value:C('#ffffff')},uRim:{value:C('#000000')},uDkC:{value:C('#241038')},uAdd:{value:C('#000000')},uRD:{value:new T.Vector2(.6,.8)},uDk:{value:0},uDis:{value:0},uSt:{value:-99},uSil:{value:0},uA:{value:1},uT:{value:0},uGl:{value:new T.Vector4(0,0,0,1)}};
   this.hip=new T.Group();this.root.add(this.hip);this.hip.position.y=3.83;}
  joint(p,x,y,z=0){const g=new T.Group();g.position.set(x/100,-y/100,z);(p||this.hip).add(g);return g}
  part(tex,p,{x=0,y=0,z=0,flip=1,bend=null}={}){const m=META[tex],M=new T.ShaderMaterial({vertexShader:PV,fragmentShader:PF,transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{...this.u,map:{value:TEX[tex]},uB:{value:new T.Vector4(...(bend||[0,0,0,0]))},uPv:{value:new T.Vector2(-m.x/m.w,1+m.y/m.h)},uSz:{value:new T.Vector2(m.w/100,m.h/100)},uTx:{value:new T.Vector2(.045*100/m.w*flip,.045*100/m.h)}}});
@@ -86,10 +88,29 @@ export function sky(s,{top,mid,bot,cl1,cl2,amt=.8,stars=0,scale=1,swirl=1,sun=nu
 const vnj=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,u=f*f*(3-2*f),v=g*g*(3-2*g),h=(a,b)=>rnd(a*57.3+b*131.9);return mix(mix(h(i,j),h(i+1,j),u),mix(h(i,j+1),h(i+1,j+1),u),v)};
 export const fbj=(x,y,o=5)=>{let a=.5,s=0;for(let i=0;i<o;i++){s+=a*vnj(x,y);const X=x*1.6+y*1.2+3.7;y=-x*1.2+y*1.6+3.7;x=X;a*=.5}return s};
 export const ridge=(x,y)=>{let a=.55,s=0;for(let i=0;i<5;i++){s+=a*(1-Math.abs(vnj(x,y)*2-1));x=x*2.03+5.1;y=y*2.03+1.7;a*=.48}return s};
-const LAMB=`varying vec3 vN,vW;varying vec2 vU;void main(){vU=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
-export function mat(frag,u={}){const o={uT:{value:0},fogC:{value:C(u.fog||'#885599')},fogD:{value:new T.Vector2(...(u.fogD||[30,140]))},L:{value:V(-.5,.75,.45).normalize()}};let dec='';for(const k in u)if(!k.startsWith('fog')){const v=u[k];o[k]={value:typeof v=='string'?C(v):v};dec+=`uniform ${typeof v=='string'?'vec3':'float'} ${k};`}
- return new T.ShaderMaterial({side:T.DoubleSide,uniforms:o,vertexShader:LAMB,fragmentShader:N+`varying vec3 vN,vW;varying vec2 vU;uniform float uT;uniform vec3 fogC,L;uniform vec2 fogD;${dec}void main(){vec3 nn=normalize(vN);if(!gl_FrontFacing)nn=-nn;vec3 ee=normalize(cameraPosition-vW);float df=max(0.,dot(nn,L)*.5+.5);float fr=pow(1.-max(0.,dot(nn,ee)),3.);vec3 col=vec3(1.);${frag}
- float fg=smoothstep(fogD.x,fogD.y,distance(cameraPosition,vW));gl_FragColor=vec4(mix(col,fogC,fg),1.);}`})}
+/* shared light state: LIT.lamps = up to 14 warm lamps [x,y,z,power], LIT.sun = shadow map of the low sun. main.js clears it every frame, a place switches it on in its userData.up */
+const NL=14;export const LIT={uLp:{value:[...Array(NL)].map(()=>new T.Vector4(0,0,0,0))},uLc:{value:C('#ff8c34')},uShM:{value:null},uShP:{value:new T.Matrix4()},uShK:{value:0},uSnD:{value:V(0,1,0)},uSnC:{value:C('#ffb070')},uCut:{value:new T.Vector4(0,0,0,999)}};
+export const litOff=()=>{LIT.uLp.value.forEach(v=>v.w=0);LIT.uShK.value=0;LIT.uCut.value.set(0,0,0,999)};
+export const lamps=(a,t=0)=>a.slice(0,NL).forEach((l,i)=>LIT.uLp.value[i].set(l[0],l[1],l[2],l[3]*(.88+.12*Math.sin(t*9+i*2.1)*Math.sin(t*5.7+i))));
+/* renders the shadow map of a still place once. returns on(k) to call every frame */
+export function sunShadow(R,s,dir,{at=[0,0,-27],size=34,k=.62,color='#ffb070'}={}){const D=V(...dir).normalize(),c=new T.OrthographicCamera(-size,size,size,-size,1,220);c.position.set(...at).addScaledVector(D,110);c.lookAt(...at);c.updateMatrixWorld();c.updateProjectionMatrix();const rt=new T.WebGLRenderTarget(2048,2048,{type:T.FloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
+ const m=new T.ShaderMaterial({side:T.DoubleSide,vertexShader:`varying float z;void main(){vec4 q=vec4(position,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nq=projectionMatrix*modelViewMatrix*q;z=q.z*.5+.5;gl_Position=q;}`,fragmentShader:`varying float z;void main(){gl_FragColor=vec4(z,0.,0.,1.);}`}),hid=[];
+ s.updateMatrixWorld(true);s.traverse(o=>{if(o.visible&&(o.isPoints||(o.isMesh&&!(o.material.uniforms&&o.material.uniforms.fogC)))){o.visible=false;hid.push(o)}});const bg=s.background;s.background=null;s.overrideMaterial=m;const pc=new T.Color();R.getClearColor(pc);const pa=R.getClearAlpha(),pt=R.getRenderTarget();R.setClearColor('#ffffff',1);R.setRenderTarget(rt);R.clear();R.render(s,c);R.setRenderTarget(pt);R.setClearColor(pc,pa);s.overrideMaterial=null;s.background=bg;hid.forEach(o=>o.visible=true);
+ const P=new T.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse),cc=C(color);return(q=1)=>{LIT.uShM.value=rt.texture;LIT.uShP.value.copy(P);LIT.uShK.value=k*q;LIT.uSnD.value.copy(D);LIT.uSnC.value.copy(cc)}}
+const LAMB=`varying vec3 vN,vW;varying vec2 vU;void main(){vU=uv;vec4 lp=vec4(position,1.);vec3 ln=normal;
+#ifdef USE_INSTANCING
+lp=instanceMatrix*lp;ln=mat3(instanceMatrix)*ln;
+#endif
+vec4 w=modelMatrix*lp;vW=w.xyz;vN=normalize(mat3(modelMatrix)*ln);gl_Position=projectionMatrix*viewMatrix*w;}`;
+export function mat(frag,u={}){const o={...LIT,uT:{value:0},fogC:{value:C(u.fog||'#885599')},fogD:{value:new T.Vector2(...(u.fogD||[30,140]))},L:{value:V(-.5,.75,.45).normalize()}};let dec='';for(const k in u)if(!k.startsWith('fog')){const v=u[k];o[k]={value:typeof v=='string'?C(v):v};dec+=`uniform ${typeof v=='string'?'vec3':'float'} ${k};`}
+ return new T.ShaderMaterial({side:T.DoubleSide,uniforms:o,vertexShader:LAMB,fragmentShader:N+`varying vec3 vN,vW;varying vec2 vU;uniform float uT;uniform vec3 fogC,L;uniform vec2 fogD;uniform vec4 uLp[14];uniform vec3 uLc,uSnD,uSnC;uniform sampler2D uShM;uniform mat4 uShP;uniform float uShK;uniform vec4 uCut;${dec}void main(){float zC=99.;if(uCut.z>0.&&distance(vW.xz,uCut.xy)<uCut.z&&vW.y>.25){zC=uCut.w+(vn(vW.xz*.45+vec2(vW.y*.3,0.))-.5)*5.+(vn(vW.xz*2.1+vW.y*1.7)-.5)*1.3-vW.y;if(zC<0.)discard;}vec3 nn=normalize(vN);if(!gl_FrontFacing)nn=-nn;vec3 ee=normalize(cameraPosition-vW);float df=max(0.,dot(nn,L)*.5+.5);float fr=pow(1.-max(0.,dot(nn,ee)),3.);vec3 col=vec3(1.);${frag}
+ vec3 zBase=col;
+ if(uShK>0.){vec4 q=uShP*vec4(vW+nn*.12,1.);vec3 u=q.xyz*.5+.5;float sh=0.;float r=h21(gl_FragCoord.xy)*6.28;if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){for(int i=0;i<12;i++){float a=float(i)*2.4+r;vec2 o=vec2(cos(a),sin(a))*sqrt((float(i)+.5)/12.)*.0042;sh+=step(texture2D(uShM,u.xy+o).r+.0016,u.z);}sh/=12.;}
+  float nl=dot(nn,uSnD);sh=max(sh,smoothstep(.12,-.1,nl));col=mix(col,zBase*vec3(.34,.33,.58),sh*uShK);col+=zBase*uSnC*(1.-sh)*max(0.,nl)*.20*uShK/.62;
+  vec3 hv=normalize(uSnD+ee);col+=uSnC*pow(max(0.,dot(nn,hv)),26.)*(1.-sh)*.12*dot(zBase,vec3(.4));}
+ vec3 zWl=vec3(0.);for(int i=0;i<14;i++){float pw=uLp[i].w;if(pw>0.){vec3 d=uLp[i].xyz-vW;float r2=dot(d,d);float nl=dot(nn,d/sqrt(r2+.001))*.6+.4;zWl+=uLc*pw*max(0.,nl)/(1.+r2*.30);}}
+ zWl/=1.+dot(zWl,vec3(.4));col+=(zBase*1.25+.03)*zWl*(1.-.55*smoothstep(.35,1.,dot(col,vec3(.4))));
+ col+=vec3(1.6,.9,.3)*smoothstep(.55,.0,zC);float fg=smoothstep(fogD.x,fogD.y,distance(cameraPosition,vW));gl_FragColor=vec4(mix(col,fogC,fg),1.);}`})}
 export function terrain(s,h,{size=160,seg=250,cz=-40,lo='#7a4ab0',hi='#ffd6f0',shade='#3a1a6a',fog='#c890d8',fogD=[30,130],hs=16,extra=''}){const g=new T.PlaneGeometry(size,size,seg,seg);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++){p.setY(i,h(p.getX(i),p.getZ(i)+cz))}g.computeVertexNormals();
  const m=new T.Mesh(g,mat(`float y=clamp(vW.y/${hs.toFixed(1)},0.,1.);float st=fbm(vW.xz*vec2(.35,.35)+vW.y*.5);float tx=vn(vW.xz*3.+vW.y*4.);float ck=ridg(vec2(vW.x*.9+vW.z*.35,vW.y*.55+vW.z*.2));df+=(ck-.62)*.55*smoothstep(1.,4.,vW.y);col=mix(lo,hi,clamp(y*1.1+(st-.5)*.9,0.,1.));col=mix(sh,col,smoothstep(.38,.88,df+(st-.5)*.45));col=mix(col,hi*1.02,smoothstep(.55,.8,st+y*.35-.12)*smoothstep(.5,.8,df)*.7);col*=.9+.2*tx;col+=hi*fr*.12;${extra}`,{lo,hi,sh:shade,fog,fogD}));m.position.z=cz;s.add(m);return m}
 export const tick=(s,t)=>{if(s.userData.up)s.userData.up(t);if(s.userData.wg)s.userData.wg.forEach(f=>f(t));s.traverse(o=>{const u=o.material&&o.material.uniforms;if(u&&u.uT)u.uT.value=t})};

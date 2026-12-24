@@ -43,7 +43,7 @@ def head(k,skin,H,crown=None,neckw=22,nath=True):
 def svg_bell(x,y): return smooth([(x-4,y-8),(x+4,y-8),(x+10,y+4),(x+12,y+12),(x,y+14),(x-12,y+12),(x-10,y+4)],k=.9)
 def eyes(name,state='open',y=-109,x=30,w=23,iris='#6B3414',kajal='#2A1018',lid='#F2A98E',sc=5,lash=True):
     p=Part(name,-85,-165,85,-65,sc); pu=Part(name.replace('eyes','pupil'),-85,-165,85,-65,sc) if state!='closed' else None
-    h={'open':13,'wide':15.5,'closed':0}[state]
+    h={'open':13,'wide':15.5,'tiny':16.5,'half':8,'closed':0}[state]
     for sx in(-1,1):
         Q=lambda u,v:(sx*x+sx*u,y+v)
         if state=='closed':
@@ -55,7 +55,7 @@ def eyes(name,state='open',y=-109,x=30,w=23,iris='#6B3414',kajal='#2A1018',lid='
         p.flat(tube([Q(-w,0),Q(-w*.4,-h*1.05),Q(w*.25,-h*1.35),Q(w*1.05,-9)],3,4,30,6),lid,.75,1.2)
         e=poly([(a,b) for a,b,_,_ in spline(A,20)]+[(a,b) for a,b,_,_ in spline(B,20)])
         p.shape(e,'#FFFDF8',puff=9,line=0,grain=0,depth=.35); p.clip(e); p.flat(tube(A,7,7),'#8A5A6A',.34,2.5); p.unclip()
-        q=Q(0,-1.5); r=11.8 if state=='open' else 11
+        q=Q(0,-1.5); r={'open':11.8,'half':10.8,'tiny':6.4}.get(state,11)
         pu.c.save(); pu.c.clipPath(e,True); pu.shape(ell(*q,r),iris,puff=r*.8,line=1.4,ink='#2a0f10',grain=0); pu.flat(ell(q[0],q[1]+r*.45,r*.62,r*.36),'#E39A4A',.6,1.5); pu.flat(ell(*q,r*.48),'#140608'); pu.flat(ell(q[0]-r*.32,q[1]-r*.38,r*.3),'#ffffff'); pu.flat(ell(q[0]+r*.34,q[1]+r*.36,r*.15),'#ffffff',.85); pu.c.restore()
         p.flat(tube([Q(-w-1.5,5),Q(-w*.5,-h*.68),Q(w*.15,-h*1.06),Q(w*.75,-h*.68),Q(w*1.32,-9)],1.6,1.6,34,3.6),kajal); p.flat(tube([Q(-w,5),Q(-w*.3,h*.78),Q(w*.45,h*.6),Q(w*1.05,-4)],.8,1.2,24,1),kajal,.85)
         if lash:
@@ -73,6 +73,12 @@ def mouth(name,state,lip='#DE4A5E',y=-43,sc=5):
     elif state=='smile':      # lips together, corners lifted
         p.shape(smooth([(-21,y-6),(-8,y-5),(0,y-3),(8,y-5),(21,y-6),(10,y+1),(0,y+3),(-10,y+1)],k=1.0),lip,puff=4,line=0,depth=.7); p.shape(smooth([(-18,y-3),(0,y+3),(18,y-3),(9,y+7),(0,y+9.5),(-9,y+7)],k=1.0),mix(lip,'#ffffff',.2),puff=5,line=0,depth=.7); p.flat(ell(0,y+5.5,6,1.6),'#ffffff',.45,1)
         p.line([(-25,y-9),(-12,y-1),(0,y+2),(12,y-1),(25,y-9)],hx(lip)*.42,1.6)
+    elif state=='sad':
+        p.shape(smooth([(-20,y+5),(-8,y-5),(0,y-4),(8,y-5),(20,y+5),(9,y+2),(0,y+1),(-9,y+2)],k=1.0),lip,puff=4,line=0,depth=.7); p.shape(smooth([(-15,y+3),(0,y+1),(15,y+3),(8,y+9),(-8,y+9)],k=1.0),mix(lip,'#ffffff',.2),puff=5,line=0,depth=.7)
+        p.line([(-23,y+8),(-11,y+2),(0,y+.6),(11,y+2),(23,y+8)],hx(lip)*.42,1.6)
+    elif state=='cry':        # open, corners pulled down
+        o=smooth([(-24,y+14),(-19,y-1),(-7,y-7),(0,y-6),(7,y-7),(19,y-1),(24,y+14),(11,y+15),(0,y+13),(-11,y+15)]); p.shape(o,lip,puff=5,line=0,depth=.7); p.stroke(o,hx(lip)*.5,1.2,.7)
+        i=smooth([(-19,y+11),(-15,y+1),(-6,y-3),(0,y-2),(6,y-3),(15,y+1),(19,y+11),(9,y+11),(0,y+9.5),(-9,y+11)]); p.flat(i,'#5A0F22'); p.clip(i); p.flat(ell(0,y+12,10,4.5),'#F0707F'); p.flat(smooth([(-19,y-6),(19,y-6),(15,y+2),(0,y+1),(-15,y+2)]),'#FFFDF8'); p.unclip()
     else:
         w,h={'open':(15,11),'shout':(18,19),'scared':(14,13)}[state]; c=-3 if state!='scared' else 5
         o=smooth([(-w-3,y+c),(-w*.45,y-6),(0,y-4.5),(w*.45,y-6),(w+3,y+c),(w*.7,y+h*.75),(0,y+h+3),(-w*.7,y+h*.75)],k=1.0); p.shape(o,lip,puff=5,line=0,depth=.7); p.stroke(o,hx(lip)*.5,1.1,.7)

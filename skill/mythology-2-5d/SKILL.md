@@ -66,6 +66,14 @@ More people from `web/people3.js`: `hanu(s,order,x,z,scale)` (gada, tail, halo; 
 
 People from `web/people4.js` (first argument is the scene, call `P.go(t,{...})` every frame): `vrin(s.fg,order,x,z)` Tulsi devi (`eye brow mouth nam wind arms look`), `ganesh(s.fg,order,x,z,{seat:true})` (`med` meditating, `talk`, `nomodak`; ears flap, trunk sways), `shank` danav king Shankhachud, `plant(s.fg,order,x,z,scale,altar)` tulsi on its altar (each leaf clump moves, the lamp burns), `leaves(scene,n)` loose tulsi leaves, `prop(scene,'diya'|'patra'|'bhog'|...)`. Places from `web/worlds2.js`: `ganga(s.bg,'day'|'gold'|'storm'|'dusk')` river bank, `aangan(s.bg,'dusk')` home courtyard, plus `lampFire` (a flame that flickers) and `wings` (birds, butterflies).
 
+People from `web/people5.js` (king and temple stories; call `P.go(t,{...})` every frame): `raja(s.fg,order,x,z)` crowned king (`eye brow mouth look arms nam shake crouch`, `cry:1` = running tears), `puj(...)` white-bearded priest with a burning thali (`P.stone(y)` turns him to stone up to height y, `frozen:1` stops him, `noth` hides the thali), `chhaya(...)` a goddess as a dancing shadow only, never with a face (`e` 0..1 = energy). `P.u.uSil.value=1` makes any person a flat silhouette in the colour `P.u.uDkC`. Places from `web/worlds3.js`: `nilachal(s.bg,'dusk'|'night'|'day',{ry,x,z,people,lamps})` Kamakhya temple built from photographs, `dwar(s.bg)` hall with great doors (`s.bg.userData.open` 0..1, `.hot`), `bhitar(s.bg)` inner room of light (no idol), `chhed(s.fg)` looking through a hole in the wall.
+
+**Light and life.** `K.lamps([[x,y,z,power],...],t)` warm lamps that light the stone near them; `K.sunShadow(...)` soft real shadows; `K.LIT.uCut.value.set(x,z,radius,height)` in `up` hides a building above that height with a golden edge (raise the height = the temple is rebuilt); `p.hold=seconds` freezes the whole world, petals and fire included; `p.split` 0..1 golden lights and blue shadows (default 1, use .5 by day). Lamps blow out easily at dusk: keep power under 1.
+
+**Lips follow the real voice.** `python3 lips.py voice.mp3` writes `web/lip.json`; its header shows the two lines for `story.js`. Use it instead of `say(t)` whenever the reel has the user's MP3.
+
+**A real place** (temple, ghat): ask the user for photographs, or find some, before drawing it, and show them the result from several sides.
+
 **Covers are made at 2160x3840.** Render the still with `node still.js x 2160 t`, with film grain and colour fringe off (`p.ca=0`, grain in `web/post.js` near 0 in the cover copy), and take the text screenshot with `deviceScaleFactor:2`. At 1080 the user saw rough edges.
 
 **Hands never touch a deity's face or body** in a two-shot unless the story needs it.
