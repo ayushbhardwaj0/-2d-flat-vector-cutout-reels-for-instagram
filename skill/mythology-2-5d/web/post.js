@@ -18,9 +18,10 @@ export class Post{constructor(r,W,H){this.r=r;this.W=W;this.H=H;const rt=(s,o={}
  if(irisR<2.){vec2 a=(v-ctr)*vec2(.5625,1.);float d=length(a);k=mix(vec3(.02,.0,.05),k,smoothstep(irisR+.03,irisR,d));}
  k+=(j-.5)*.028;gl_FragColor=vec4(k*dark,1.);}`,{g1:{value:null},g2:{value:null},dir:{value:new T.Vector2()},ctr:{value:new T.Vector2(.5,.5)},sh:{value:new T.Vector2()},zm:{value:0},ti:{value:0},vig:{value:.5},bl:{value:1},ca:{value:.004},fr:{value:0},rot:{value:0},dark:{value:1},irisR:{value:9},split:{value:0},fl:{value:new T.Vector4()},gr:{value:new T.Vector3(1,1,1)}});}
  pass(m,src,dst){m.uniforms.t.value=src.texture;this.quad.material=m;this.r.setRenderTarget(dst);this.r.render(this.sc,this.cam)}
- render(bg,fg,cam,p,ov,ovc){const r=this.r;r.autoClear=true;r.setRenderTarget(this.bg);r.setClearColor(0,1);r.clear();r.render(bg,cam);const b=(a,z,s)=>{this.blur.uniforms.d.value.set(s/a.width,0);this.pass(this.blur,a,z);this.blur.uniforms.d.value.set(0,s/a.height);this.pass(this.blur,z,a)};
+ render(bg,fg,cam,p,ov,ovc,dst=null){const r=this.r;r.autoClear=true;r.setRenderTarget(this.bg);r.setClearColor(0,1);r.clear();r.render(bg,cam);const b=(a,z,s)=>{this.blur.uniforms.d.value.set(s/a.width,0);this.pass(this.blur,a,z);this.blur.uniforms.d.value.set(0,s/a.height);this.pass(this.blur,z,a)};
  if(p.dof>.05)b(this.bg,this.b1,p.dof*.42);
  r.setRenderTarget(this.main);r.clear();r.autoClear=false;this.copy.uniforms.t.value=this.bg.texture;this.quad.material=this.copy;r.render(this.sc,this.cam);r.clearDepth();r.render(fg,cam);r.autoClear=true;
  this.pass(this.bright,this.main,this.q1);b(this.q1,this.q2,1);this.pass(this.copy,this.q1,this.e1);b(this.e1,this.e2,1.6);
  const u=this.fin.uniforms;u.g1.value=this.q1.texture;u.g2.value=this.e1.texture;u.dir.value.set(...p.dir);u.ctr.value.set(...p.ctr);u.sh.value.set(...p.sh);u.zm.value=p.zm;u.ti.value=p.t%7;u.vig.value=p.vig;u.bl.value=p.bloom;u.rot.value=p.rot;u.dark.value=p.dark;u.irisR.value=p.iris;u.fl.value.set(...p.fl);u.gr.value.set(...p.gr);u.ca.value=p.ca;u.split.value=p.split??1;
- this.pass(this.fin,this.main,null);r.autoClear=false;r.render(ov,ovc);r.autoClear=true}}
+ this.pass(this.fin,this.main,dst);if(!dst)this.over(ov,ovc)}
+ over(ov,ovc){const r=this.r;r.setRenderTarget(null);r.autoClear=false;r.render(ov,ovc);r.autoClear=true}}

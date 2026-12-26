@@ -137,6 +137,46 @@ def ghungroo(d=2,bpm=112,step=2):
         for _ in range(15): f=g.uniform(3400,8200); t=tt(.16); add(y,(np.sin(2*np.pi*f*t)+.5*np.sin(2*np.pi*f*1.47*t))*np.exp(-t*g.uniform(28,60)),max(0,i*s+abs(g.normal(0,.022))),g.uniform(.25,1)*(1 if i%2==0 else .6))
         i+=1
     return verb(y,.6,.12)
+# ---- transition and action sounds: one per kind, so no two cuts sound alike -----
+def sweep(d,path,q=.45):
+    """noise whose pitch follows path=[(time 0..1, Hz)...]"""
+    n=int(d*SR); u=np.arange(n)/n; f=np.interp(u,[a for a,_ in path],[np.log2(b) for _,b in path]); y=np.zeros(n); w=ns(n)
+    for c in np.arange(6.2,13.2,.5): y+=bp(w,2**(c-.3),2**(c+.3))*np.exp(-((f-c)/q)**2)*2**(-(c-6)*.22)
+    return y
+def whoosh(d=.55): u=tt(d)/d; return verb(sweep(d,[(0,250),(.55,2600),(1,400)])*np.sin(np.pi*u**.8)**2,.6,.25)
+def suck(d=.7): u=tt(d)/d; return sweep(d,[(0,180),(1,5200)])*u**3*np.minimum(1,(1-u)*30)
+def rip(d=.7): t=tt(d); z=np.sign(np.sin(2*np.pi*(95+40*np.sin(t*37))*t))*slow(len(t),60,0,1)**2; return verb((bp(z,900,7000)+.7*bp(ns(len(t)),1500,9000)*slow(len(t),45,0,1)**3)*np.exp(-t*4.5),.8,.4)
+def twang(f=150): t=tt(1.1); fr=f*(1+.5*np.exp(-t*30)); ph=np.cumsum(fr)/SR; return verb(sum(np.sin(2*np.pi*ph*k*(1+.0006*k*k))*np.exp(-t*(3+1.6*k))/k**.7 for k in range(1,14))+.8*ns(len(t))*np.exp(-t*160),.7,.3)
+def shatter(d=1.4):
+    y=np.zeros(int((d+.6)*SR)); add(y,bp(ns(int(.25*SR)),1800,9000)*np.exp(-np.arange(int(.25*SR))/SR*22),0,1.2)
+    for _ in range(38): t=tt(.35); f=g.uniform(1900,7600); add(y,(np.sin(2*np.pi*f*t)+.6*np.sin(2*np.pi*f*1.47*t))*np.exp(-t*g.uniform(14,34)),g.beta(1,3.2)*d,g.uniform(.05,.3))
+    return verb(y,1.2,.35)
+def gallop(d=2.,bpm=135):
+    y=np.zeros(int((d+.4)*SR)); b=60/bpm; k=0.
+    while k<d:
+        for o,v in((0,.7),(.17*b*2,.8),(.33*b*2,1.)): t=tt(.13); add(y,(np.sin(2*np.pi*(150*np.exp(-t*22)+70)*t)+.35*bp(ns(len(t)),600,2600))*np.exp(-t*34),k+o,v*g.uniform(.85,1))
+        k+=b*2
+    return y
+def swing(d=.38): u=tt(d)/d; return sweep(d,[(0,700),(.6,5200),(1,1500)],.35)*np.sin(np.pi*u)**3
+def clang(f=620): t=tt(1.5); return verb(sum(np.sin(2*np.pi*f*r*t)*np.exp(-t*k)*a for r,k,a in((1,5,1),(2.32,6,.8),(3.86,8,.7),(5.27,11,.6),(7.9,16,.5)))+ns(len(t))*np.exp(-t*110),1,.35)
+def nibble(d=1.5):
+    y=np.zeros(int((d+.1)*SR)); k=0.
+    while k<d: n=int(g.uniform(.008,.022)*SR); add(y,bp(np.r_[ns(n)*np.exp(-np.arange(n)/n*4),np.zeros(400)],900,6500),k,g.uniform(.3,1)); k+=g.uniform(.03,.13)
+    return y
+def trans(k='portal'):
+    """the sound of a picture transition (web/trans.js). Put it .1 s before the shot starts"""
+    y=np.zeros(int(2.6*SR)); a=lambda x,t,v:add(y,x/np.abs(x).max(),t,v)
+    if k=='portal': a(suck(.3),0,.6); a(fire(1.),.22,.8); a(boom(1.2,80,38),.26,.6)
+    elif k=='swirl': a(sweep(.9,[(0,300),(.25,1800),(.45,500),(.7,2400),(1,300)])*np.sin(np.pi*tt(.9)/.9),0,1)
+    elif k=='tear': a(rip(.8),0,.9); a(boom(1.1,70,36),.14,.5)
+    elif k=='smoke': a(sweep(1.2,[(0,120),(.5,620),(1,140)],.8)*np.sin(np.pi*tt(1.2)/1.2)**2,0,1)
+    elif k=='eye': a(boom(1.2,120,46),0,.8); a(suck(.45),0,.45); a(fire(.8),.12,.4)
+    elif k=='flower': a(shimmer(1.4),.05,.7); a(whoosh(.7),0,.35)
+    elif k=='cloth': a(sweep(.75,[(0,500),(.5,1500),(1,380)],.9)*np.sin(np.pi*tt(.75)/.75)**2*(.6+.4*slow(int(.75*SR),24)),0,1)
+    elif k=='warp': a(suck(.38),0,.9); a(whoosh(.5),.22,.8); a(boom(1.,85,38),.36,.6)
+    elif k=='rings': a(bell(2.,660),.08,.7); a(bell(1.6,990),.2,.3); a(whoosh(.6),0,.25)
+    elif k=='burn': a(fire(1.3),0,1); a(boom(1.2,75,34),.1,.5)
+    return y
 LOW={'boom','dhol','heartbeat','rumble','thunder','storm'}   # deep sounds get upper harmonics so phone speakers play them
 def phone(x): x=x/np.abs(x).max(); h=bp(np.tanh(7*lp(x,400)),170,1100); return x*.8+.5*h/np.abs(h).max()
 WIDE={'wind','ocean','fire','storm','rumble','thunder','tanpura','manjira','ghungroo','shimmer','crack'}; PAN={'damru':.25,'ghungroo':-.3,'manjira':.35,'laugh':.15}

@@ -51,6 +51,7 @@ S.push({t0:0,t1:3.2,in:'zoom',out:'whipY',make(){const s=mk();W.kailash(s.bg,'vi
 - `s.bg` = 3D world (blurred by depth of field), `s.fg` = characters and effects.
 - `drive(t,[[time,[camX,camY,camZ],[lookX,lookY,lookZ],fov,roll],...])` moves the camera smoothly with slight hand sway.
 - Transitions: `whipX whipY zoom flashG flashB beam curtain none end`.
+- Story transitions (`web/trans.js`), both pictures alive: `portal swirl tear smoke eye flower cloth warp rings burn`, as `in` of the new shot, with `out:'none'` before it. **Read `CINEMA.md` before planning any reel**: which transition, close-up, camera move, light and sound fits which moment. The user asked for this level on 26 Dec 2026.
 - `p` per frame: `dof` blur, `sh=shake(t,amount)`, `bloom`, `gr=[r,g,b]`, `vig`, `zm`.
 - Title colours are the names defined in `web/titles.js`. 1-4 words, on the spoken word.
 
