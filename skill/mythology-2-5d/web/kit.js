@@ -41,6 +41,7 @@ export function human(k,scene,order,o={}){const P=new Puppet(k,scene,order),sk=!
  const draw=a=>{a.parts={};a.item=o.items&&o.items(P,a);a.pf={};for(const h of['open','fist'])a.pf[h]=P.part(`${k}_farm_${h}`,a.f,{flip:a.sx});P.part(k+'_uarm',a.u,{flip:a.sx});a.pose=(s,e,h)=>{a.u.rotation.z=a.sx*s*Math.PI/180;a.f.rotation.z=a.sx*e*Math.PI/180;a.pf.open.visible=h=='open';a.pf.fist.visible=h!='open'};a.pose(20,20,a.hand)};
  if(o.four){P.back=[mk(-1,'open',-.2,-232),mk(1,'fist',-.2,-232)];P.back[0].id='bl';P.back[1].id='br';P.back.forEach(draw)}
  if(o.six){P.back=[mk(-1,'fist',-.24,-228),mk(1,'fist',-.24,-228),mk(-1,'fist',-.2,-238),mk(1,'fist',-.2,-238)];P.back.forEach((a,i)=>a.id='b'+i);P.back.forEach(draw)}
+ if(o.eight){P.back=[[-1,-.32,-222],[1,-.32,-222],[-1,-.28,-230],[1,-.28,-230],[-1,-.24,-238],[1,-.24,-238]].map(([sx,z,y])=>mk(sx,'fist',z,y));P.back.forEach((a,i)=>a.id='b'+i);P.back.forEach(draw)}
  if(!sk){P.legs=[-1,1].map(sx=>{const h=P.joint(null,sx*40,0),kn=P.joint(h,sx*4,186);P.part(k+'_shin',kn,{flip:sx});return{h,kn,sx}});P.legs.forEach(l=>P.part(k+'_thigh',l.h,{flip:l.sx}))}
  P.part(k+'_torso',P.chest); P.part(o.skirt||k+'_skirt',null,{bend:sk?[.05,2,1,0]:[.05,2.4,1,0]});
  P.sides=(o.sides||[]).map((q,i)=>{const sx=i?1:-1,j=P.joint(P.chest,sx*(o.sideX||80),HY+4,-.05);j.scale.set(.84*sx,.95,1);j.sx=sx;for(const n of['head','eyes_open','pupil_open','brows_calm','mouth_closed'])if(META[q+'_'+n]){const m=P.part(q+'_'+n,j);if(n=='pupil_open')m.position.x+=.035}return j});

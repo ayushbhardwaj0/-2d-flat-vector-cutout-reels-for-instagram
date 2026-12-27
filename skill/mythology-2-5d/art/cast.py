@@ -69,7 +69,7 @@ def deva(k,skin,cloth,sash,hair,cst,brd,gem):
     devi.soft_faces(k,skin,hair,'#6B3414','#D0566A'); mouth_scared(k+'_mouth_scared','#B84A5E')
     male_torso(k,skin,cloth,sash,gem,robe=True); arm(k,skin,gold_bands(gem),hands=('open','fist')); leg(k,skin,None,cloth); dhoti(k,cloth,gem=gem,sash=sash)
 def asura(k,skin,cloth,sash,hair,horn,iris):
-    p=Part(k+'_hairL',-300,-330,300,200,2)
+    p=Part(k+'_hairL',-320,-430,320,240,2)
     for i in range(30):
         a=-200+i*220/29; p.tuft(math.cos(math.radians(a))*40,-120+math.sin(math.radians(a))*50,a,170+30*(i%3),42,hair,mix(hair,'#C0392B',.45),curl=(-1)**i*22)
     p.save()
@@ -97,7 +97,7 @@ def parvati():
     p.shape(tube([(-74,-136),(0,-126),(74,-136)],11,11),GOLD,puff=5); p.unclip(); p.stroke(t,'#4a1a2a',2.4); p.line([(0,-66),(0,-58)],'#8a4a3a',3)
     p.pleats([(58,-274),(20,-190),(-40,-90),(-90,-10)],[(102,-256),(80,-180),(20,-60),(-70,30)],6,S,puff=8); p.line([(102,-256),(80,-180),(20,-60),(-70,30)],GOLD,6)
     p.beads([(-48,-284),(-30,-236),(0,-216),(30,-236),(48,-284)],5,GOLD); p.gem(0,-206,8,RUBY); p.beads([(-56,-280),(-40,-200),(0,-160),(40,-200),(56,-280)],4.2,PEARL); p.save()
-    p=Part(k+'_skirt',-230,-50,230,390,2.6)
+    p=Part(k+'_skirt',-230,-50,230,390,2.6); devi.feet(p,SKN)
     p.pleats([(-74,-14),(-112,120),(-142,250),(-164,350)],[(74,-14),(112,120),(142,250),(164,350)],15,S,trim=GOLD,wave=6)
     for i in range(70): y=rng.uniform(30,330); w=70+y*.26; p.shape(ell(rng.uniform(-w,w),y,3.6),GOLD,puff=3,line=.9)
     p.pleats([(-18,0),(-26,150),(-34,340)],[(18,0),(26,150),(34,340)],5,[G2,'#2BC48A'],trim=GOLD)

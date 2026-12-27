@@ -14,7 +14,7 @@ def devi_body(k,skin,S,blouse,gem=EMER,cover=False,dots=GOLD,panel=None):
     p.pleats([(58,-274),(20,-190),(-40,-90),(-90,-10)],[(102,-256),(88,-180),(40,-60),(-60,34)],7,S,puff=8); p.line([(102,-256),(88,-180),(40,-60),(-60,34)],GOLD,6)
     p.beads([(-48,-284),(-30,-240),(0,-222),(30,-240),(48,-284)],5,GOLD if not cover else '#8A3A1C'); p.gem(0,-212,8,RUBY)
     p.beads([(-56,-280),(-40,-200),(0,-160),(40,-200),(56,-280)],4.4,PEARL if not cover else '#FF9A3C',cols=None); p.save()
-    p=Part(k+'_skirt',-230,-50,230,390,2.6)
+    p=Part(k+'_skirt',-230,-50,230,390,2.6); devi.feet(p,skin)
     p.pleats([(-74,-14),(-112,120),(-142,250),(-164,350)],[(74,-14),(112,120),(142,250),(164,350)],15,S,trim=GOLD,wave=6)
     for i in range(70): y=rng.uniform(30,330); w=70+y*.26; p.shape(ell(rng.uniform(-w,w),y,3.4),dots,puff=3,line=.8)
     q=panel or [blouse,mix(blouse,'#ffffff',.2)]; p.pleats([(-18,0),(-26,150),(-34,340)],[(18,0),(26,150),(34,340)],5,q,trim=GOLD)
@@ -38,7 +38,7 @@ def anasuya():
     def band(p):   # flower band and simple gold tika, no crown: an ashram mother
         for i in range(-6,7): x=i*11; p.shape(ell(x,-206+abs(i)**1.6*2.1,8.5),'#FFF8EE' if i%2 else '#FF9A3C',puff=6,line=1.1); p.shape(ell(x,-206+abs(i)**1.6*2.1,2.6),'#F2B93B',puff=2,line=0)
     devi.head(k,s,H,band); devi.face_set(k,H); devi_body(k,s,C,'#FFE9C0',RUBY,cover=True,dots='#E0702A',panel=['#C8402A','#E86A3A'])
-    p=Part(k+'_seat',-330,-60,330,200,2.6)   # sitting cross-legged under the sari
+    p=Part(k+'_seat',-330,-60,330,230,2.6); devi.feet(p,s,y=170,x=62,k=.95)   # sitting cross-legged under the sari
     p.shape(smooth([(-84,-20),(0,-28),(84,-20),(150,60),(120,150),(0,170),(-120,150),(-150,60)]),C[0],puff=30,col2='#C84E1A')
     lap=smooth([(0,-26),(70,-18),(150,14),(232,62),(284,116),(286,152),(240,174),(140,180),(0,186),(-140,180),(-240,174),(-286,152),(-284,116),(-232,62),(-150,14),(-70,-18)])
     p.shape(lap,C[0],puff=46,col2='#D9601E')
@@ -98,15 +98,15 @@ def baby(k,skin,hair,wrap,kind):
     s=devi.use(skin); d=hx(skin)*np.array([.75,.5,.55])
     p=Part(k+'_body',-170,-190,170,60,3)
     for sx in(-1,1):
-        p.shape(tube([(sx*40,-6),(sx*96,8),(sx*112,30),(sx*62,40)],58,38,30),s,puff=20,line=2); p.shape(ell(sx*46,38,28,17,sx*-10),s,puff=11,line=1.8); [p.shape(ell(sx*(24+i*3)-sx*0,29+i*6,5.4-i*.4),s,puff=4,line=1.2) for i in range(4)]
+        p.shape(smooth([(sx*20,-30),(sx*66,-26),(sx*108,-8),(sx*128,20),(sx*118,44),(sx*88,54),(sx*50,54),(sx*22,36)]),s,puff=22,line=2); p.shape(ell(sx*46,38,28,17,sx*-10),s,puff=11,line=1.8); [p.shape(ell(sx*(24+i*3)-sx*0,29+i*6,5.4-i*.4),s,puff=4,line=1.2) for i in range(4)]
         p.shape(tube([(sx*86,14),(sx*94,24),(sx*88,38)],9,9),GOLD,puff=4,line=1.2)
     p.shape(smooth([(0,-170),(40,-160),(62,-110),(70,-50),(58,8),(0,24),(-58,8),(-70,-50),(-62,-110),(-40,-160)]),s,puff=40,line=2)
     p.shape(smooth([(-70,-36),(0,-24),(70,-36),(66,14),(30,34),(0,40),(-30,34),(-66,14)]),wrap[0],puff=18,col2=wrap[1]); [p.line([(i*14,-24),(i*11,8),(i*5,34)],hx(wrap[1])*.7,1.6,.6) for i in range(-3,4)]
     p.shape(tube([(-70,-36),(0,-22),(70,-36)],13,13),GOLD,puff=6); p.gem(0,-24,7,RUBY); p.flat(ell(0,-52,3,4.5),d,.8,.6)
-    if kind=='shiva': p.beads([(-40,-150),(-26,-108),(0,-92),(26,-108),(40,-150)],6.5,'#7A3A1C')
+    if kind in('shiva','plain'): p.beads([(-40,-150),(-26,-108),(0,-92),(26,-108),(40,-150)],6.5,'#7A3A1C')
     else: p.beads([(-40,-150),(-26,-112),(0,-98),(26,-112),(40,-150)],5,PEARL); p.gem(0,-90,8,RUBY if kind=='brahma' else EMER)
     p.save()
-    p=Part(k+'_arm',-40,-30,40,130,3.4); p.shape(tube([(0,0),(6,40),(0,84)],42,28,24),s,puff=14,line=1.9); p.shape(ell(0,96,17,18),s,puff=10,line=1.8); [p.shape(ell(-11+i*7.4,110,5,7),s,puff=4,line=1.2) for i in range(4)]; p.shape(tube([(-15,74),(0,80),(15,74)],9,9),GOLD if kind!='shiva' else '#7A3A1C',puff=4,line=1.2); p.save()
+    p=Part(k+'_arm',-40,-30,40,130,3.4); p.shape(smooth([(-19,-4),(-10,-20),(8,-21),(21,-5),(23,24),(19,56),(14,86),(-13,86),(-14,56),(-18,26)]),s,puff=14,line=1.9); p.shape(ell(0,96,17,18),s,puff=10,line=1.8); [p.shape(ell(-11+i*7.4,110,5,7),s,puff=4,line=1.2) for i in range(4)]; p.shape(tube([(-15,74),(0,80),(15,74)],9,9),GOLD if kind not in('shiva','plain') else '#7A3A1C',puff=4,line=1.2); p.save()
     p=Part(k+'_head',-150,-330,150,40,3.6)
     for sx in(-1,1): p.shape(ell(sx*98,-86,18,24,sx*8),s,puff=10,line=1.8); p.flat(ell(sx*98,-86,9,14),d,.4,3); p.gem(sx*102,-58,6,GOLD)
     hb=smooth([(0,-206),(66,-194),(104,-146),(106,-104),(0,-150),(-106,-104),(-104,-146),(-66,-194)])
@@ -117,6 +117,9 @@ def baby(k,skin,hair,wrap,kind):
     if kind=='shiva':
         bun(_Off(p,18),hair); [p.line([(-24,y),(0,y+3),(24,y)],'#ffffff',4.4,.95) for y in(-128,-137,-146)]; p.shape(ell(0,-136,5),RUBY,puff=3,line=.8)
         m=skia.Op(ell(46,-232,20),ell(54,-240,18),skia.PathOp.kDifference_PathOp); p.shape(m,'#FFF6D8',puff=5,line=1.2)
+    elif kind=='plain':
+        for i in range(-3,4): p.tuft(i*11,-196+abs(i)*4,-90+i*20,46-abs(i)*5,20,hair,mix(hair,'#8A5A7A',.4),curl=9*(-1)**i)
+        [p.flat(ell(x,y,r,r*.6),'#F6F4FF',.55,3) for x,y,r in((-58,-34,11),(64,-70,8),(38,-18,7))]
     else:
         p.shape(tube([(-92,-150),(0,-190),(92,-150)],20,20),GOLD,puff=9,col2=GOLD2); [p.shape(sym([(0,-236+abs(i)*9),(9,-210+abs(i)*7),(0,-186+abs(i)*7)]) if i==0 else poly([(i*30-10,-182+abs(i)*8),(i*32,-226+abs(i)*11),(i*30+10,-182+abs(i)*8)]),GOLD,puff=7) for i in(-2,-1,0,1,2)]; p.gem(0,-186,10,RUBY if kind=='brahma' else EMER,ry=12); [p.gem(x,-176+abs(x)*.16,6,SAPH) for x in(-46,46)]
         if kind=='vishnu': p.stroke(smooth([(-9,-156),(-7,-128),(0,-118),(7,-128),(9,-156)],closed=False),'#FFF3D0',4.5); p.line([(0,-150),(0,-126)],RUBY,3.6)

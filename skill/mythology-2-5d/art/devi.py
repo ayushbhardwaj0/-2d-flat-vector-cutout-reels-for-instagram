@@ -40,10 +40,21 @@ def head(k,skin,H,crown=None,neckw=22,nath=True):
     if nath:
         p.shape(skia.Op(ell(-12,-61,8),ell(-12,-61,6.5),skia.PathOp.kDifference_PathOp),GOLD,puff=2,line=.8); p.shape(ell(-14,-53.5,2.2),RUBY,puff=2,line=.8)
     p.save()
+def feet(p,skin,y=350,x=48,k=1.0,ink='#5A1420'):
+    """Front half of both feet peeping out below the hem: alta, anklet, toe ring. Draw BEFORE the cloth; y = hem line, needs about 36*k units below it."""
+    d=lum(skin)<.35; nail='#E8364E' if not d else '#F2566A'
+    for sx in(-1,1):
+        X=lambda u:sx*(x+u*k); Y=lambda v:y+v*k
+        p.shape(smooth([(X(-19),Y(-30)),(X(17),Y(-30)),(X(27),Y(-2)),(X(33),Y(17)),(X(20),Y(25)),(X(-20),Y(27)),(X(-29),Y(18)),(X(-25),Y(-4))]),skin,puff=13*k,line=2)
+        p.line([(X(-29),Y(14)),(X(-10),Y(10)),(X(14),Y(9)),(X(33),Y(14))],'#D8142E',3.4*k,.85)      # alta
+        for i in range(5):                                                                            # big toe on the inner side
+            r=(9.6,7.6,7.1,6.5,5.8)[i]*k; cx=X((-20,-5,7.5,19,29)[i]); cy=Y((24,25.5,24,21,16.5)[i]); p.shape(ell(cx,cy,r*.86,r*1.12),skin,puff=6*k,line=1.7,ink=ink if not d else '#08060C'); p.flat(ell(cx,cy+r*.45,r*.5,r*.48),nail,.95); p.flat(ell(cx-r*.15,cy+r*.28,r*.17),'#ffffff',.8)
+        p.shape(tube([(X(-12),Y(20)),(X(-5),Y(18)),(X(2),Y(20))],4.4*k,4.4*k,10),GOLD,puff=2,line=.9)  # toe ring
+        p.beads([(X(-27),Y(1)),(X(0),Y(8)),(X(28),Y(1))],3.4*k,GOLD,1.8)
 def svg_bell(x,y): return smooth([(x-4,y-8),(x+4,y-8),(x+10,y+4),(x+12,y+12),(x,y+14),(x-12,y+12),(x-10,y+4)],k=.9)
-def eyes(name,state='open',y=-109,x=30,w=23,iris='#6B3414',kajal='#2A1018',lid='#F2A98E',sc=5,lash=True):
+def eyes(name,state='open',y=-109,x=30,w=23,iris='#6B3414',kajal='#2A1018',lid='#F2A98E',sc=5,lash=True,white='#FFFDF8'):
     p=Part(name,-85,-165,85,-65,sc); pu=Part(name.replace('eyes','pupil'),-85,-165,85,-65,sc) if state!='closed' else None
-    h={'open':13,'wide':15.5,'tiny':16.5,'half':8,'closed':0}[state]
+    h={'open':13,'wide':15.5,'tiny':16.5,'half':8,'angry':13,'closed':0}[state]
     for sx in(-1,1):
         Q=lambda u,v:(sx*x+sx*u,y+v)
         if state=='closed':
@@ -51,13 +62,14 @@ def eyes(name,state='open',y=-109,x=30,w=23,iris='#6B3414',kajal='#2A1018',lid='
             for u in(.35,.65,.95): p.line([Q(w*u,8-u*7),Q(w*u+5,12-u*8)],kajal,1.3)
             continue
         A=[Q(-w,4),Q(-w*.5,-h*.62),Q(w*.12,-h),Q(w*.7,-h*.6),Q(w,-4)]; B=[Q(w,-4),Q(w*.45,h*.52),Q(-w*.3,h*.7),Q(-w,4)]
+        if state=='angry': A=[Q(-w,5),Q(-w*.45,-h*.18),Q(w*.12,-h*.62),Q(w*.68,-h*.86),Q(w*1.04,-9)]; B[0]=A[-1]
         # upper lid colour, then the white
-        p.flat(tube([Q(-w,0),Q(-w*.4,-h*1.05),Q(w*.25,-h*1.35),Q(w*1.05,-9)],3,4,30,6),lid,.75,1.2)
+        state!='angry' and p.flat(tube([Q(-w,0),Q(-w*.4,-h*1.05),Q(w*.25,-h*1.35),Q(w*1.05,-9)],3,4,30,6),lid,.75,1.2)
         e=poly([(a,b) for a,b,_,_ in spline(A,20)]+[(a,b) for a,b,_,_ in spline(B,20)])
-        p.shape(e,'#FFFDF8',puff=9,line=0,grain=0,depth=.35); p.clip(e); p.flat(tube(A,7,7),'#8A5A6A',.34,2.5); p.unclip()
+        p.shape(e,white,puff=9,line=0,grain=0,depth=.35); p.clip(e); p.flat(tube(A,7,7),'#8A5A6A',.34,2.5); p.unclip()
         q=Q(0,-1.5); r={'open':11.8,'half':10.8,'tiny':6.4}.get(state,11)
         pu.c.save(); pu.c.clipPath(e,True); pu.shape(ell(*q,r),iris,puff=r*.8,line=1.4,ink='#2a0f10',grain=0); pu.flat(ell(q[0],q[1]+r*.45,r*.62,r*.36),'#E39A4A',.6,1.5); pu.flat(ell(*q,r*.48),'#140608'); pu.flat(ell(q[0]-r*.32,q[1]-r*.38,r*.3),'#ffffff'); pu.flat(ell(q[0]+r*.34,q[1]+r*.36,r*.15),'#ffffff',.85); pu.c.restore()
-        p.flat(tube([Q(-w-1.5,5),Q(-w*.5,-h*.68),Q(w*.15,-h*1.06),Q(w*.75,-h*.68),Q(w*1.32,-9)],1.6,1.6,34,3.6),kajal); p.flat(tube([Q(-w,5),Q(-w*.3,h*.78),Q(w*.45,h*.6),Q(w*1.05,-4)],.8,1.2,24,1),kajal,.85)
+        p.flat(tube([Q(-w-1.5,5),Q(-w*.5,-h*.68),Q(w*.15,-h*1.06),Q(w*.75,-h*.68),Q(w*1.32,-9)] if state!='angry' else [Q(-w-3,6),Q(-w*.45,-h*.26),Q(w*.12,-h*.72),Q(w*.7,-h*.98),Q(w*1.5,-19)],1.6,1.6,34,3.6 if state!='angry' else 5.5),kajal); p.flat(tube([Q(-w,5),Q(-w*.3,h*.78),Q(w*.45,h*.6),Q(w*1.05,-4)],.8,1.2,24,1),kajal,.85)
         if lash:
          for u,l in((.62,5),(.86,6),(1.08,6)): p.line([Q(w*u,-h*(1.0-u*.42)),Q(w*u+l*.9,-h*(1.0-u*.42)-l*.8)],kajal,1.4)
     p.save(); pu and pu.save()

@@ -8,4 +8,5 @@ python3 art/cast2.py males   # always last: gentle eyes and brows for the male g
 printf '%s\n' hanu tulsi budh pret boy | xargs -P4 -I{} python3 art/cast3.py {}
 printf '%s\n' vrin gan shank plant props | xargs -P4 -I{} python3 art/cast4.py {}
 printf '%s\n' king priest shadow props | xargs -P4 -I{} python3 art/cast5.py {}
+printf '%s\n' kali daruk bal | xargs -P4 -I{} python3 art/cast6.py {}
 python3 meta.py
