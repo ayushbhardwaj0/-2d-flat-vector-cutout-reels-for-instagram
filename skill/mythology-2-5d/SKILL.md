@@ -77,7 +77,7 @@ People from `web/people6.js` (Kali story, 27 Dec 2026): `kali(s.fg,order,x,z)` =
 
 **A real place** (temple, ghat): ask the user for photographs, or find some, before drawing it, and show them the result from several sides.
 
-**Covers are made at 2160x3840.** Render the still with `node still.js x 2160 t`, with film grain and colour fringe off (`p.ca=0`, grain in `web/post.js` near 0 in the cover copy), and take the text screenshot with `deviceScaleFactor:2`. At 1080 the user saw rough edges. Cover text: solid bright yellow or red with a thick black stroke, no white outline (the user could not read gold on white), moderate size, never over a face.
+**Covers are made at 2160x3840.** Render the still with `node still.js x 2160 t`, with film grain and colour fringe off (`p.ca=0`, grain in `web/post.js` near 0 in the cover copy), and take the text screenshot with `deviceScaleFactor:2`. At 1080 the user saw rough edges. Cover text: solid bright yellow letters with a **thin** black stroke; the one red line may have a thin white stroke; moderate size, never over a face, all of it between 13% and 88% of the height (the Instagram grid crops the rest). The same cover serves Instagram and YouTube. Page template: `cover/cover.html`, `cover/shot2.js`.
 
 **Ordinary gods have fair, clean skin (user's rule, 27 Dec 2026).** Any group of devas (`indra agni varun`) keeps simple fair skin; never red, teal or mixed colours. Only a special god who is named in the story (Chandra Dev, Surya Dev) gets a skin colour of their own: draw that one separately in `art/cast.py`.
 
@@ -152,6 +152,11 @@ node patch.js old.mp4 new.mp4 0-3.5 5.6-9  # after a small change: re-render onl
 Look at a still from every shot, and at a contact sheet of the preview for the transitions, before the final render. Check: faces not covered by titles, effects or flames; heads joined by necks; hands really touching what they hold; Hindi letters joined correctly; no empty or overexposed frames. After mixing, check size 1080x1920, length and sound level.
 
 Send the MP4 to the user, with one line on what did not work well.
+
+### After the reel, when the user asks
+- **Instagram caption:** Hinglish, 2-3 lines with the lesson of the story, the name of the granth (or "lok katha"), no false clickbait ("99% log nahi jaante"), 5-8 fitting hashtags, plus a pinned comment that asks people for their opinion.
+- **YouTube:** a title (plus one alternative) with #Shorts, a short Hindi + Hinglish description with source, lesson, "जय ..." comment and subscribe line, and comma-separated tags ready to paste.
+- **Topics:** only stories that really stand in a granth or a known lok katha; say openly what is confirmed and what is not. Use plain web search, not paid tools.
 
 ## 6. Rules
 - Sound must be rich in this style, with a scene-following score (user's request, 22 Dec 2026): see section 4. Still no whoosh or ting on every cut or caption.
