@@ -81,6 +81,19 @@ def laugh(n=6,f0=128,rate=4.6):
             x=src*np.minimum(1,t/.035)+br; o=sum(bp(x,q*(1-w),q*(1+w),1)*a for q,w,a in((720,.10,1.),(1180,.08,.75),(2500,.07,.32),(3400,.07,.16)))
             add(y,o*np.minimum(1,t/.008)*np.minimum(1,(L-t)/.06),dl+i/rate,vol*(1-.05*i))
     return verb(np.tanh(y/np.abs(y).max()*1.8),1.5,.4)
+def cry(d=3,f0=440,first=.0):
+    """small child crying: 'waaa' bursts with a rising-falling pitch, moving mouth, a rasp at the top and a gasp in between"""
+    s=sample('baby_cry',d,a=.02,b=.4)
+    if s is not None: return s
+    y=np.zeros(int((d+.8)*SR)); b=first; r=np.random.default_rng(11)
+    while b<d-.35:
+        L=min(r.uniform(.72,1.15),d-b); t=tt(L); u=t/L; f=f0*r.uniform(.94,1.08)*(.80+.34*np.sin(np.pi*np.minimum(1,u*1.12)**.6)-.13*u)*(1+.012*np.sin(2*np.pi*6.3*t+r.uniform(0,6))+.006*slow(len(t),38,-1,1)); ph=np.cumsum(f)/SR
+        o=np.minimum(1,t/.16)*np.minimum(1,(L-t)/.22); F=((560+620*o,190,1.),(1250+560*o,230,.75),(3150+250*o,380,.42),(4300,500,.16)); x=np.zeros(len(t))
+        for k in range(1,17): q=f*k; x+=np.sin(2*np.pi*k*ph)*sum(a*np.exp(-.5*((q-c)/w)**2) for c,w,a in F)/k**.25
+        rasp=np.clip(np.sin(np.pi*u),0,1)**4; x*=1+.45*rasp*np.sin(np.pi*ph)*r.uniform(.3,1); x+=.10*bp(ns(len(t)),1500,5200)*(.3+rasp)
+        add(y,x*np.minimum(1,t/.05)*np.minimum(1,(L-t)/.12)*(.75+.25*np.sin(np.pi*u)),b,r.uniform(.8,1)); b+=L
+        g2=tt(.17); add(y,bp(ns(len(g2)),900,3600)*np.sin(np.pi*g2/.17)**2,b+.03,.22); b+=r.uniform(.22,.34)
+    return verb(y,.9,.22)
 def gulp(n=2):
     y=np.zeros(int((n*.42+.3)*SR)); t=tt(.16)
     for i in range(n): f=210+420*(t/.16)**2; add(y,np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*t/.16)**2+.12*lp(ns(len(t)),900)*np.sin(np.pi*t/.16),i*.42)

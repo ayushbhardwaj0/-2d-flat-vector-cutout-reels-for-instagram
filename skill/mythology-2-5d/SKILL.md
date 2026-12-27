@@ -79,6 +79,10 @@ People from `web/people6.js` (Kali story, 27 Dec 2026): `kali(s.fg,order,x,z)` =
 
 **Covers are made at 2160x3840.** Render the still with `node still.js x 2160 t`, with film grain and colour fringe off (`p.ca=0`, grain in `web/post.js` near 0 in the cover copy), and take the text screenshot with `deviceScaleFactor:2`. At 1080 the user saw rough edges. Cover text: solid bright yellow or red with a thick black stroke, no white outline (the user could not read gold on white), moderate size, never over a face.
 
+**Ordinary gods have fair, clean skin (user's rule, 27 Dec 2026).** Any group of devas (`indra agni varun`) keeps simple fair skin; never red, teal or mixed colours. Only a special god who is named in the story (Chandra Dev, Surya Dev) gets a skin colour of their own: draw that one separately in `art/cast.py`.
+
+**More tools (Kali reel).** `K.firewall(scene,dark,light,{order,wd})` one wide burning wall (`u.k` 0..1 height) - use it instead of a row of `K.flame`. `P.eyeDk` in `people6.js`: keep only the eyes lit while the face is black. `cry(seconds,pitch)` in `sfx.py` is a small child crying: keep it .12-.34. `markEnd` in story.json hides the page tag before a loop ending. A roar uses the open downturned mouth `cry` with angry brows; `shout` looks like a smile on a goddess. Put a `prop(...,'diya')` under every `lampFire`.
+
 **Hands never touch a deity's face or body** in a two-shot unless the story needs it.
 
 **Naming the source (user's rule).** Whenever the voice names a Purana or granth, show the unrolling paper with its name written on it: `scroll(s.fg,'ब्रह्मवैवर्त','पुराण',['गणपति खंड',...])` from `web/scroll.js`, `Q.go(t)` every frame, no separate title. Never a blank book prop.

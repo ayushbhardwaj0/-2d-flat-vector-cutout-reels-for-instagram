@@ -139,9 +139,9 @@ def vasuki():
 if __name__=='__main__':
     import sys
     J=dict(parv=parvati,misc=lambda:(vish(),vasuki(),halo('halo_deva','#FFD76A','#F59B3A'),halo('halo_parv','#FF9CC0','#E0305E',165)),
-     indra=lambda:deva('indra','#EFB48A',['#F0A23A','#E88428'],'#D9307A','#33160F','dome','mus',RUBY),
-     agni=lambda:deva('agni','#EE6A4A',['#C8283C','#E04A3A'],'#F2A63A','#7A1F14','flame','full',EMER),
-     varun=lambda:deva('varun','#4FC0C4',['#2B7FD0','#35A0E0'],'#7A4AD0','#123A52','spikes','full',SAPH),
+     indra=lambda:deva('indra','#FFDCC0',['#F0A23A','#E88428'],'#D9307A','#33160F','dome','mus',RUBY),
+     agni=lambda:deva('agni','#FBD3B4',['#C8283C','#E04A3A'],'#F2A63A','#3B1C14','flame','full',EMER),
+     varun=lambda:deva('varun','#FFE2CC',['#2B7FD0','#35A0E0'],'#7A4AD0','#1E1A2C','spikes','full',SAPH),
      asur=lambda:asura('asur','#A04A6E',['#4A2A7A','#6A3AA0'],'#1F9A6A','#22101E','#E8C890','#D01818'),
      asurb=lambda:asura('asurb','#5E8A4A',['#7A2A22','#A03C2A'],'#D08A2A','#1C140E','#D8D0C0','#D05A00'))
     n=sys.argv[1]; J[n](); flush(n)

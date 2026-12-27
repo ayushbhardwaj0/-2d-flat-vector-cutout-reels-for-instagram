@@ -182,6 +182,6 @@ def join(k,skin,band=GOLD):
     for sx in(-1,1): p.shape(tube([(sx*39,17),(sx*28,32),(sx*20,45)],11,11),band,puff=5,line=1.4)
     p.save()
 def joins():
-    for k,c,b in(('anas',devi.SKIN,GOLD),('laks','#FFD0A0',GOLD),('saras','#FFDDBE',GOLD),('parv',devi.SKIN,GOLD),('indra','#EFB48A',GOLD),('agni','#EE6A4A',GOLD),('varun','#4FC0C4',GOLD)): join(k,c,b)
+    for k,c,b in(('anas',devi.SKIN,GOLD),('laks','#FFD0A0',GOLD),('saras','#FFDDBE',GOLD),('parv',devi.SKIN,GOLD),('indra','#FFDCC0',GOLD),('agni','#FBD3B4',GOLD),('varun','#FFE2CC',GOLD)): join(k,c,b)
 J['joins']=joins
 if __name__=='__main__': J[sys.argv[1]](); flush('c2_'+('z_' if sys.argv[1]=='males' else '')+sys.argv[1])

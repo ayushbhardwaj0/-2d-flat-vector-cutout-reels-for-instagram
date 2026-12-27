@@ -3,7 +3,7 @@ import * as T from 'three'; import * as K from './kit.js'; import {Post} from '.
 const {cl}=K; const ST=await(await fetch('story.json')).json();
 await document.fonts.load('800 90px Baloo','म');await document.fonts.load('800 90px BalooL','a!');await document.fonts.load('600 40px Mukta','म');await document.fonts.load('800 40px Mukta','म');await document.fonts.load('600 34px MuktaL','a@_');await document.fonts.load('800 40px MuktaL','a@_');
 
-const {S}=await import('./story.js'); await K.load(); const post=new Post(R,w,h); const ov=new T.Scene(),ovc=new T.OrthographicCamera(-540,540,960,-960,-10,10); const TT=S.flatMap(s=>s.titles()); for(const[x,a,b]of ST.tags||[])TT.push(tag(x,a,b)); if(ST.mark)TT.push(tag(ST.mark,ST.total-3.2,ST.total)); TT.forEach(m=>ov.add(m)); if(ST.mark)ov.add(mark(ST.mark));
+const {S}=await import('./story.js'); await K.load(); const post=new Post(R,w,h); const ov=new T.Scene(),ovc=new T.OrthographicCamera(-540,540,960,-960,-10,10); const TT=S.flatMap(s=>s.titles()); for(const[x,a,b]of ST.tags||[])TT.push(tag(x,a,b)); if(ST.mark)TT.push(tag(ST.mark,ST.total-3.2,ST.markEnd||ST.total)); TT.forEach(m=>ov.add(m)); if(ST.mark)ov.add(mark(ST.mark));
 const X=.2, live=new Map();
 const tr=new Trans(w,h);
 const draw=(i,t,dst,plain)=>{const s=S[i];if(!live.has(i))live.set(i,s.make());const L=live.get(i),lt=t-s.t0;
